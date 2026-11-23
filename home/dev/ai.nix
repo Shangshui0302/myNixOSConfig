@@ -13,6 +13,8 @@ let
   opencli = pkgsLatest.callPackage ../../local-deriv/opencli.nix { };
   dsh-x = pkgsLatest.callPackage ../../local-deriv/dsh-x.nix { };
   mnemon = pkgsLatest.callPackage ../../local-deriv/mnemon.nix { };
+  computerUseLinux = pkgsLatest.callPackage ../../local-deriv/computer-use-linux.nix { };
+  hypruse = pkgsLatest.callPackage ../../local-deriv/hypruse.nix { };
 in
 {
   # DSH-X generates its CLI entry point outside the Nix store.
@@ -36,7 +38,12 @@ in
     # `dsh plugin` forwards to pnpm inside the profile directory.
     dsh-x
     mnemon
+    computerUseLinux
+    hypruse
   ];
+
+  # Pi 扩展按这个变量定位 Nix 提供的二进制，跳过 npm 包的联网下载。
+  home.sessionVariables.COMPUTER_USE_LINUX_BIN = "${computerUseLinux}/bin/computer-use-linux";
 
   # Start the desktop app once the graphical session processes XDG autostart.
   xdg.autostart = {

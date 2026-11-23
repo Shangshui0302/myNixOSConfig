@@ -122,6 +122,8 @@
         mnemon = pkgsLatest.callPackage ./local-deriv/mnemon.nix { };
         agent-reach = pkgsLatest.callPackage ./local-deriv/agent-reach.nix { };
         opencli = pkgsLatest.callPackage ./local-deriv/opencli.nix { };
+        computer-use-linux = pkgsLatest.callPackage ./local-deriv/computer-use-linux.nix { };
+        hypruse = pkgsLatest.callPackage ./local-deriv/hypruse.nix { };
         material-gnome-theme = materialGnomeTheme;
         modernz-mpv = pkgs.callPackage ./local-deriv/modernz.nix { };
         hypr-dynamic-cursors = import ./local-deriv/hypr-dynamic-cursors.nix {

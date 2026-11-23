@@ -86,6 +86,9 @@ docs:
   dev/dsh-x.md:
     sources: [flake.nix, local-deriv/dsh-x.nix, local-deriv/dsh-x, local-deriv/dsh-x-node.nix, local-deriv/mnemon.nix, home/dev/ai.nix, home/dev/tools.nix, home/env/shell/programs.nix]
     memory:  []
+  dev/computer-use.md:
+    sources: [flake.nix, local-deriv/computer-use-linux.nix, local-deriv/hypruse.nix, home/dev/ai.nix, host/base/desktop.nix]
+    memory:  []
   dev/agent-reach.md:
     sources: [flake.nix, home/dev/ai.nix, home/dev/agent-reach/SKILL.md, home/dev/tools.nix, local-deriv/agent-reach.nix, local-deriv/opencli.nix]
     memory:  []
