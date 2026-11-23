@@ -68,7 +68,10 @@ pi mcp list          # 期望 hypruse: connected, 7 tools
 `~/.local/share/chrome-agent` 是 playwright-cdp 与 OpenCLI 共用的 Chrome profile，
 与日常工作 profile 隔离：
 
-- 启动：`~/.pi/agent/tools/chrome-agent`（端口 9223，窗口自动移到隐藏工作区 99）
+- 启动：`~/.pi/agent/tools/chrome-agent`（端口 9223）；窗口由
+  `home/de/hyprland.nix` 的 `chrome-agent-hidden` 规则放到隐藏工作区 99
+- 自定义 profile 下 Chrome 不写 `DevToolsActivePort`，启动脚本查询 `/json/version`
+  后在 profile 根目录补写一份，playwright 包装器按 `CHROME_USER_DATA_DIR` 读取
 - playwright-cdp：`~/.pi/agent/mcp.json` 的 `CHROME_USER_DATA_DIR` 指向该目录
 - OpenCLI：`opencli profile use agent` 选中该 profile
 - 扩展由 `/etc/opt/chrome/policies/managed/opencli.json` 强制安装；Chrome 137+ 已移除
