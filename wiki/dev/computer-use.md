@@ -62,3 +62,15 @@ pi mcp list          # 期望 hypruse: connected, 7 tools
 - 截图失败：portal 需要授权；`doctor` 的 `screenshot_capture_status` 只是“未验证”，
   以实际 `screenshot` 输出为准。
 - 点击无效：确认 `/dev/uinput` 可写，或看 hypruse `doctor` 的 pointer 一项。
+
+## 浏览器：专用 agent profile
+
+`~/.local/share/chrome-agent` 是 playwright-cdp 与 OpenCLI 共用的 Chrome profile，
+与日常工作 profile 隔离：
+
+- 启动：`~/.pi/agent/tools/chrome-agent`（端口 9223，窗口自动移到隐藏工作区 99）
+- playwright-cdp：`~/.pi/agent/mcp.json` 的 `CHROME_USER_DATA_DIR` 指向该目录
+- OpenCLI：`opencli profile use agent` 选中该 profile
+- 扩展由 `/etc/opt/chrome/policies/managed/opencli.json` 强制安装；Chrome 137+ 已移除
+  `--load-extension`，新 profile 无法再用启动参数加载扩展
+- 首次需在该 profile 内登录小红书/X 等站点，之后 OpenCLI 的读取命令才可用

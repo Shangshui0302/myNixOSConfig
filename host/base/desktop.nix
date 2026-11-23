@@ -148,4 +148,11 @@ in
     # setuid 与 capabilities 互斥（wrapper 构建期校验），cap_sys_admin 这条路径不需要 setuid。
     capabilities = "cap_sys_admin+ep";
   };
+
+  # 专用 agent Chrome profile（~/.local/share/chrome-agent）共用于 playwright-cdp 与
+  # OpenCLI。Chrome 137+ 已移除 --load-extension，无法在启动参数里加载扩展，因此用
+  # 企业策略从 Web Store 强制安装 OpenCLI，免去新 profile 里手点“加载已解压”。
+  environment.etc."opt/chrome/policies/managed/opencli.json".text = builtins.toJSON {
+    ExtensionInstallForcelist = [ "ildkmabpimmkaediidaifkhjpohdnifk" ];
+  };
 }
