@@ -54,6 +54,14 @@ hover 四类只读查询。定位与 DSH-Code 的 LSP 工具一致，刻意不�
 - **退出**：`session_shutdown` 里逐个 `shutdown` → `exit`，150ms 后按进程组
   `SIGKILL`，`nixd-attrset-eval` 这类子进程也会被一起清掉。
 
+## 配套小体验
+
+三个同样是用户级扩展（`~/.pi/agent/extensions/`）：
+
+- `status-lsp.ts`：footer 显示最近一次 LSP 检查结果，`LSP …` / `LSP ok` / `LSP 3`。
+- `todo.ts`：`todo` 工具 + `/todos` 命令，footer 显示 `todos 2/5` 进度。
+- `notify.ts`：TUI 里 run 结束后发 OSC 777 “Ready for input” 通知，print 模式静默。
+
 ## 已知限制
 
 - 只读：没有 rename、format、code action、workspace symbol。
