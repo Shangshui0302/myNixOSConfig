@@ -60,8 +60,8 @@ hover 四类只读查询。定位与 DSH-Code 的 LSP 工具一致，刻意不�
 - 每个 root 一个实例；monorepo 的多个子项目会各起一个。
 - 大项目首次索引慢，rust-analyzer 的上限是 30s；自动诊断只等 4s，冷启动时可能
   只拿到空结果，需要显式再调一次 `lsp_diagnostics`。
-- 扩展的 canonical 副本在 `home/dev/pi/lsp.ts`，由 `home/dev/ai.nix` 通过
-  `home.file` 链接到 `~/.pi/agent/extensions/lsp.ts`；改完要重建系统才生效。
+- 扩展是用户级文件（`~/.pi/agent/extensions/lsp.ts`），暂不纳入 Home Manager：
+  pi 配置还在快速变动期，避免改一次扩展就重建系统。
 
 ## 验证
 

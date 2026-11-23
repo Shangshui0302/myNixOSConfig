@@ -90,7 +90,7 @@ docs:
     sources: [flake.nix, local-deriv/computer-use-linux.nix, local-deriv/hypruse.nix, home/dev/ai.nix, host/base/desktop.nix]
     memory:  []
   dev/lsp.md:
-    sources: [home/dev/ai.nix, home/dev/pi/lsp.ts, home/dev/tools.nix]
+    sources: [home/dev/tools.nix]
     memory:  []
   dev/agent-reach.md:
     sources: [flake.nix, home/dev/ai.nix, home/dev/agent-reach/SKILL.md, home/dev/tools.nix, local-deriv/agent-reach.nix, local-deriv/opencli.nix]

@@ -56,7 +56,4 @@ in
   # Keep the local workflow declarative; upstream's installer also installs tools
   # and registers a broader skill. Exa and credential files are intentionally absent.
   home.file.".agents/skills/agent-reach/SKILL.md".source = ./agent-reach/SKILL.md;
-
-  # Read-only LSP tools for pi. The repo copy is canonical; edit it and rebuild.
-  home.file.".pi/agent/extensions/lsp.ts".source = ./pi/lsp.ts;
 }
