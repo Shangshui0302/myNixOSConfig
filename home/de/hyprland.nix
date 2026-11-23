@@ -371,6 +371,12 @@ in
           persistent_size = true;
         }
         {
+          name = "chrome-agent-hidden";
+          # 专用 agent Chrome 常驻隐藏工作区 99；silent 表示不跟随切换。
+          match.class = "^chrome-agent$";
+          workspace = "99 silent";
+        }
+        {
           name = "clipse-float";
           match = {
             class = "^clipse$";
