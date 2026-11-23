@@ -36,8 +36,8 @@ hover 四类只读查询。定位与 DSH-Code 的 LSP 工具一致，刻意不�
 | YAML | `yaml-language-server` | `--stdio` | `.git` |
 | JSON | `vscode-json-language-server` | `--stdio` | `package.json`, `tsconfig.json`, `.git` |
 
-当前宿主只装了 `rust-analyzer`，没有 `cargo`/`rustc`；同样没有 `go`。缺工具链时
-扩展会立即报错并点名缺哪个二进制，而不是空等 30 秒。
+`cargo`、`rustc`、`go` 随 `home/dev/tools.nix` 一起安装，rust-analyzer 与 gopls
+可以直接工作；缺工具链时扩展会立即报错并点名缺哪个二进制，而不是空等 30 秒。
 
 ## 行为
 
@@ -49,17 +49,19 @@ hover 四类只读查询。定位与 DSH-Code 的 LSP 工具一致，刻意不�
   rust 6s），硬上限 10–30s。
 - **内容同步**：每次调用重读文件；内容变了发 `didChange`，没变直接命中缓存。
   因此“改坏 → 查诊断 → 改好 → 再查”会返回新的结果。
+- **自动诊断**：`edit` / `write` 成功后，扩展会给工具结果追加一段 `[LSP]` 摘要
+  （最多 15 条，4s 预算）；无诊断、非代码文件、失败的编辑都不追加。
 - **退出**：`session_shutdown` 里逐个 `shutdown` → `exit`，150ms 后按进程组
   `SIGKILL`，`nixd-attrset-eval` 这类子进程也会被一起清掉。
 
 ## 已知限制
 
 - 只读：没有 rename、format、code action、workspace symbol。
-- 编辑后不会自动跑诊断，需要显式调用 `lsp_diagnostics`。
 - 每个 root 一个实例；monorepo 的多个子项目会各起一个。
-- 大项目首次索引慢，rust-analyzer 的上限是 30s。
-- 扩展本身不在 Nix 仓库里（和 `pi-deepseek-search.ts` 一样是用户级文件），
-  重建系统不会自动恢复。
+- 大项目首次索引慢，rust-analyzer 的上限是 30s；自动诊断只等 4s，冷启动时可能
+  只拿到空结果，需要显式再调一次 `lsp_diagnostics`。
+- 扩展的 canonical 副本在 `home/dev/pi/lsp.ts`，由 `home/dev/ai.nix` 通过
+  `home.file` 链接到 `~/.pi/agent/extensions/lsp.ts`；改完要重建系统才生效。
 
 ## 验证
 
@@ -72,6 +74,8 @@ pi --print "调用 lsp_diagnostics，path=/tmp/lsp-test/app.py"
 
 # 跳定义 / 引用 / hover
 pi --print "调用 lsp_definition，path=/tmp/lsp-test/ts/c.ts，line=5"
+
+# 自动诊断：让 pi 改一个坏文件，工具结果尾部应出现 [LSP] 摘要
 ```
 
 确定性回归用 `/tmp/lsp-test/run.mjs`：直接 import 扩展、桩掉 pi API、按语言跑

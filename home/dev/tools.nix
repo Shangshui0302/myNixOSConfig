@@ -25,6 +25,12 @@
     pyright
     rust-analyzer
     taplo
+
+    # Toolchains the LSP servers shell out to: rust-analyzer needs cargo/rustc,
+    # gopls needs the go command.
+    cargo
+    go
+    rustc
     typescript-language-server
     vscode-json-languageserver
     yaml-language-server
