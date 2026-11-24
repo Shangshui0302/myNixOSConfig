@@ -41,7 +41,7 @@
     trustedInterfaces = [ "Meta" ];
     checkReversePath = "loose";
     allowedTCPPorts = [ 53317 8787 22 8788 18788];
-    allowedUDPPorts = [ 53317 37991 ];
+    allowedUDPPorts = [ 53317 37991 4242 ];
   };
 
   environment.systemPackages = with pkgs; [

@@ -2,8 +2,30 @@
 
 {
   home.packages = with pkgs; [
-    qq localsend
+    qq
+    localsend
+    lan-mouse
   ];
+
+  # 让 lan-mouse daemon 随图形会话独立常驻后台；
+  # 之后按需打开/关闭 GUI 窗口仅附着或断开前端，不会中断键鼠共享。
+  systemd.user.services.lan-mouse = {
+    Unit = {
+      Description = "Lan Mouse Software KVM Daemon";
+      After = [ "graphical-session.target" ];
+      Requisite = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.lan-mouse}/bin/lan-mouse daemon";
+      Restart = "on-failure";
+      RestartSec = 3;
+      TimeoutStopSec = 5;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
 
   services.flatpak.packages = [
     "com.tencent.WeChat"
