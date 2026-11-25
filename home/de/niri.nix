@@ -115,8 +115,10 @@
 
 
       // Only the compact search panel floats; the main results window stays tiled.
+      // Match on the patched panel title alone: app-id follows the launcher's argv[0],
+      // and DigUp's own XDG autostart entry starts the inner wrapped binary.
       window-rule {
-          match app-id="^digup-shell$" title="^DigUp Search$"
+          match title="^DigUp Search$"
           open-floating true
           open-focused true
           // Keep client-requested size, including height changes as results arrive.

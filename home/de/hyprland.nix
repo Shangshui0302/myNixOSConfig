@@ -339,9 +339,10 @@ in
       window_rule = [
         {
           name = "digup-search-panel";
-          # The patched shell distinguishes the compact panel from the results window.
+          # The patched shell gives the compact panel its own title, which is the only
+          # stable identity: the Wayland class follows the launcher's argv[0], and
+          # DigUp's own XDG autostart entry starts the inner wrapped binary.
           match = {
-            class = "^digup-shell$";
             title = "^DigUp Search$";
           };
           float = true;

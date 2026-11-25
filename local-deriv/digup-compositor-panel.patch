@@ -1,5 +1,5 @@
---- a/shell/src-tauri/src/main.rs
-+++ b/shell/src-tauri/src/main.rs
+--- a/shell/src-tauri/src/main.rs	2026-11-23 11:46:00.288859335 +0800
++++ b/shell/src-tauri/src/main.rs	2026-11-23 11:46:00.290859331 +0800
 @@ -209,9 +209,20 @@
          self.model_state.lock().unwrap()["state"] == "ready"
      }
@@ -22,7 +22,23 @@
      }
  
      /// A dev run: its own index, folders or settings file. It leaves alone what an installed DigUp keeps outside its
-@@ -975,7 +986,7 @@
+@@ -480,7 +491,14 @@
+ #[tauri::command]
+ fn panel_height(app: AppHandle, height: f64) {
+     if let Some(panel) = panel_window(&app) {
+-        let _ = panel.set_size(LogicalSize::new(PANEL_WIDTH, height.clamp(FIELD_HEIGHT, 640.0)));
++        let size = LogicalSize::new(PANEL_WIDTH, height.clamp(FIELD_HEIGHT, 640.0));
++        // Wayland compositors size toplevels themselves and drop GTK's resize request: there the
++        // same size also goes to them as matching limits, which they do apply to a floating window.
++        if app.state::<Arc<Shell>>().wayland {
++            let _ = panel.set_min_size(Some(size));
++            let _ = panel.set_max_size(Some(size));
++        }
++        let _ = panel.set_size(size);
+     }
+ }
+ 
+@@ -975,7 +993,7 @@
  fn make_panel(app: &AppHandle, centered: bool) -> tauri::Result<()> {
      let (label, page) = if centered { (CENTERED_PANEL, "index.html?fills") } else { (PANEL, "index.html") };
      let panel = WebviewWindowBuilder::new(app, label, WebviewUrl::App(page.into()))
@@ -31,7 +47,7 @@
          .inner_size(PANEL_WIDTH, FIELD_HEIGHT)
          .decorations(false)
          .transparent(true)
-@@ -1223,7 +1234,7 @@
+@@ -1223,7 +1241,7 @@
          // Windows' tray reports clicks (Linux's open the menu, a Mac's too).
          "canChooseTrayClick": cfg!(windows),
          "trayClick": if settings.tray_click == "panel" { "panel" } else { "window" },
@@ -40,3 +56,51 @@
          "hotkey": shell.hotkey_text(),
          "shortcut": {"method": shell.shortcut.name(), "command": hotkey::toggle_command()},
          "folders": shell.folders(),
+@@ -1527,20 +1545,24 @@
+ /// the autostart plugin writes names the inner binary. Started that way at login, WebKit can't find its helper
+ /// programs (their path is relative to the folder AppRun changes into) and DigUp dies before showing anything. The
+ /// entry is made to run AppRun instead.
++///
++/// The same goes for a launcher wrapped beside the binary (Nix's makeBinaryWrapper runs `.digup-shell-wrapped`): the
++/// wrapper carries the environment the helpers, WebKit and the media plugins need, and the name the desktop matches,
++/// so the entry is made to run it too.
+ #[cfg(target_os = "linux")]
+ fn repair_login_entry<M: Manager<Wry>>(app: &M) {
+     if std::env::var_os("APPIMAGE").is_some() {
+         return;
+     }
+-    let Some(appdir) = std::env::var_os("APPDIR") else { return };
+-    let apprun = PathBuf::from(appdir).join("AppRun");
+-    if !apprun.is_file() {
+-        return;
+-    }
++    let launcher = std::env::var_os("APPDIR")
++        .map(|appdir| PathBuf::from(appdir).join("AppRun"))
++        .filter(|apprun| apprun.is_file())
++        .or_else(|| std::env::current_exe().ok().and_then(|exe| wrapper_beside(&exe)));
++    let Some(launcher) = launcher else { return };
+     let Ok(config) = app.path().config_dir() else { return };
+     let path = config.join("autostart").join(format!("{}.desktop", app.package_info().name));
+     let Ok(text) = std::fs::read_to_string(&path) else { return };
+-    let fixed = with_exec(&text, &format!("\"{}\" --at-login", apprun.display()));
++    let fixed = with_exec(&text, &format!("\"{}\" --at-login", launcher.display()));
+     if fixed != text {
+         if let Err(error) = std::fs::write(&path, fixed) {
+             eprintln!("digup-shell: can't fix the login entry: {error}");
+@@ -1548,6 +1570,16 @@
+     }
+ }
+ 
++/// The wrapper a binary was started through, if any: makeBinaryWrapper's `.digup-shell-wrapped` sits beside the
++/// `digup-shell` it runs, and the autostart entry names whichever binary is running.
++#[cfg(target_os = "linux")]
++fn wrapper_beside(exe: &Path) -> Option<PathBuf> {
++    let name = exe.file_name()?.to_str()?;
++    let launched_as = name.strip_prefix('.')?.strip_suffix("-wrapped")?;
++    let wrapper = exe.parent()?.join(launched_as);
++    wrapper.is_file().then_some(wrapper)
++}
++
+ /// A desktop entry with its Exec line replaced.
+ #[cfg(any(target_os = "linux", test))]
+ fn with_exec(text: &str, exec: &str) -> String {

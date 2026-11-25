@@ -97,6 +97,10 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   preFixup = ''
+    # GTK derives the Wayland app_id / X11 WM_CLASS from argv[0]; the binary wrapper
+    # otherwise inherits whatever name the caller used. Keep the upstream name so
+    # desktop rules and .desktop matching stay stable.
+    gappsWrapperArgs+=(--argv0 digup-shell)
     gappsWrapperArgs+=(--prefix PATH : ${lib.makeBinPath [ xdg-utils ]})
   '';
 

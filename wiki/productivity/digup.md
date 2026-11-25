@@ -41,13 +41,27 @@ Hyprland 和 niri 共用 `Super + Shift + Space`，直接调用公开的 `digup-
 不依赖当前选择的 Noctalia / Caelestia。`Super + Space` 仍打开应用启动器，`Super + E` 仍打开 Strata。
 
 搜索面板单独浮动、初始居中，宽高由应用按搜索内容调整；不叠加桌面边框、圆角裁切和整窗透明度。
+Wayland 下合成器不接受客户端的 `set_size`，补丁把面板高度同时作为相同的窗口 min/max 限制发送，
+由合成器应用到浮动窗口上；否则面板会停在 780×56 的搜索栏高度，结果渲染在窗口之外。
 Hyprland 关闭该面板的额外背景模糊，避免应用圆角外的透明区域出现方形模糊残影。
 `Ctrl + O` 打开的大结果窗口仍正常平铺。在主桌面中，`Ctrl + Enter` 通过 FileManager1 交给 Strata 定位文件。
 
-本地界面补丁把小面板标题设为 `DigUp Search`，与大窗口 `DigUp` 区分。
+本地界面补丁把小面板标题设为 `DigUp Search`，与大窗口 `DigUp` 区分；把面板尺寸变化交给合成器
+（`panel_height`）；并把自启项改写为同目录的 wrapper（`repair_login_entry` / `wrapper_beside`）。
 Hyprland / niri 下由桌面规则定位紧凑面板，应用的“居中面板”设置不会再创建最大化透明载体；
 其他桌面继续沿用应用设置。不要给所有 DigUp 窗口统一添加浮动规则。
 配置及包更新后须退出旧 DigUp 进程再启动，新补丁才生效。
+
+面板窗口规则只匹配标题 `^DigUp Search$`，不再匹配窗口 class / app-id。
+Wayland 的 class 由 GTK 取自启动进程序的 `argv[0]`：autostart 插件默认把
+`~/.config/autostart/DigUp.desktop` 写成内层二进制 `.digup-shell-wrapped`，
+而从终端或快捷键走 `digup-shell` 时名字不同，按 class 匹配会在两种启动路径之间失效。
+Nix 包同时给 binary wrapper 传入 `--argv0 digup-shell`，让经 wrapper 启动的实例 class 恒为 `digup-shell`，
+也便于其他桌面按 `DigUp.desktop` 匹配图标。
+自启项原本由 autostart 插件写成内层二进制 `.digup-shell-wrapped`，绕过 wrapper，登录启动的实例因此丢掉
+`GIO_EXTRA_MODULES`、`GDK_PIXBUF_MODULE_FILE`、`GST_PLUGIN_SYSTEM_PATH_1_0` 和含 `xdg-utils` 的 `PATH`；
+补丁在每次启动时把它改写为同目录的 `digup-shell` wrapper（上游同机制原本只覆盖 AppImage 的 `AppRun`）。
+尽管如此，窗口规则仍只按标题匹配：class 依赖启动路径和包装方式，没必要再压一重依赖。
 
 Linux 与 Mac 的功能不完全相同；上游目前仅为 Mac 明确承诺截图文字 OCR 检索。
 PDF 的页码跳转、媒体的时间点跳转还取决于对应默认查看器是否支持。
@@ -92,6 +106,8 @@ nix run .#digup
 - **快捷键没有反应**：先在终端运行 `digup-shell --toggle`，再检查当前桌面的绑定。
 - **结果为空**：检查文件夹是否已选中、模型是否下载完成、索引是否暂停，以及文件是否属于支持的类型。
 - **更新提示后未升级**：更新本地 Nix 包；不要使用 `.deb` 安装命令或手工替换 store 文件。
+- **呼出后是平铺窗口而不是浮动面板**：确认标题为 `DigUp Search`、窗口规则仍按标题匹配；`hyprctl clients` 里 `class` 为 `.digup-shell-wrapped` 属正常（自启实例），规则不应依赖它。改规则后需退出旧实例再启动才会重新应用。
+- **面板只剩搜索栏、看不出结果**：说明高度没落到合成器。确认跑的是打完补丁的实例，且 `panel_height` 里 Wayland 分支的 min/max 限制还在；有结果时 `hyprctl clients` 里的高度应从 56 变成 480/640。
 - **窗口、预览或输入法异常**：从终端运行 `digup-shell` 保留报错；真实 Wayland、中文输入和媒体播放仍需在当前桌面验证。
 
 ## 相关链接
