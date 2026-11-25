@@ -234,10 +234,12 @@ in
         margin_edge = 10;
         pinned = [
           "io.github.lgse.Strata"
-          "codex-desktop"
           "google-chrome"
           "code"
           "foot"
+          "codex-desktop"
+          "dsh-x"
+          "antigravity-hub"
         ];
         position = "bottom";
         radius = 20;
@@ -427,7 +429,9 @@ in
           repositories_layout = "grid";
         };
         "shangshui0302/token-monitor" = {
+          bar_provider = "antigravity";
           bar_style = "value";
+          bar_window = "weekly";
           panel_placement = "floating";
           auto_discover_credentials = true;
           auto_refresh = true;
@@ -496,6 +500,9 @@ in
             "org.gnome.Nautilus"
             "code"
             "arch"
+            "dsh-x"
+            "antigravity-hub"
+            "paseo-desktop"
           ];
           show_app_actions = true;
           providers = {
@@ -688,7 +695,7 @@ in
           anchor = true;
           label_source = "id";
           labels_only_when_occupied = true;
-          show_all_outputs = true;
+          monitors = [ "*" ];
           show_labels = false;
         };
         bar = {

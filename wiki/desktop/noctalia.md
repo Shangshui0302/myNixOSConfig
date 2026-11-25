@@ -2,7 +2,7 @@
 title: Noctalia Shell
 category: desktop
 tags: [noctalia, shell, panel, wayland]
-updated: 2026-11-20
+updated: 2026-11-25
 ---
 
 # Noctalia Shell 使用指南
@@ -76,7 +76,7 @@ Noctalia 自带的 `window_switcher` 不再作为总览入口；Hyprland 左下�
 
 - **打开方式**：`Super + Space` 或点击顶栏 🚀 图标
 - **剪贴板历史**：已启用，支持文本和图片，自动预览
-- **固定应用**：Strata（启动器）；Dock 固定 Strata、Codex Desktop、Google Chrome
+- **固定应用**：Nautilus、VS Code、Arch、DSH-X、Antigravity Hub、Paseo Desktop（启动器）；Dock 固定 Strata、Google Chrome、VS Code、Foot、Codex Desktop、DSH-X、Antigravity Hub
 - **启动器提供者**：Emoji、Session、Windows 均启用
 - **排序**：按使用频率排序
 - **视图模式**：列表，显示分类
@@ -118,12 +118,12 @@ profile 提供，保留手机操作功能；从菜单启动的 Paseo 等应用�
 - **插件来源**：个人 `Shangshui0302/community-plugins` fork 排在 official、community 之前，与界面覆盖中的顺序一致。
 - **GitHub Kanban**：通知已读状态采用 `synced`，仓库使用网格布局。
 - **Token Monitor**：使用本机 `127.0.0.1:17321`，每 60 秒刷新；凭据文件仅引用容器目录路径，内容不进入 Nix。
-- **配置同步**：界面覆盖位于 `~/.local/state/noctalia/settings.toml`，优先于 Nix 生成的 `~/.config/noctalia/config.toml`。2026-11-03 已把非敏感偏好及额外 TOML 的 Token Monitor 设置同步到 `home/de/noctalia.nix`；本地覆盖仍保留。Nix 中已清理停用的 GitHub Activity、Obsidian、Git Companion 定义及顶栏占位；本机覆盖中的旧定义仍需通过设置界面清除。Mihomo 密钥、当前主题模式和壁纸状态不纳入此次同步。
+- **配置同步**：界面覆盖位于 `~/.local/state/noctalia/settings.toml`，优先于 Nix 生成的 `~/.config/noctalia/config.toml`。2026-11-25 已将非敏感运行态覆盖（`dock.pinned`、`shell.launcher.pinned`、`token-monitor` 顶栏显示项、`widget.workspaces.monitors = [ "*" ]`）同步到 `home/de/noctalia.nix`，并清理了本机 `settings.toml` 中停用插件（GitHub Activity、Obsidian、Git Companion）的残留节及 `bar.main.center` 中的 `status_3`。Mihomo 密钥、当前主题模式和壁纸状态不纳入 Nix 同步。
 
 ## Dock
 
 - **位置**：底部；关闭强制自动隐藏，启用智能自动隐藏
-- **固定应用**：Strata、Codex Desktop、Google Chrome、VS Code、Foot
+- **固定应用**：Strata、Google Chrome、VS Code、Foot、Codex Desktop、DSH-X、Antigravity Hub
 - **启动器图标**：使用发行版 Logo
 - **分组**：同一应用窗口合并，圆点指示器，点击列表切换
 - **行为**：仅显示当前屏幕的应用
