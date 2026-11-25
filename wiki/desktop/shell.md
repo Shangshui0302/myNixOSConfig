@@ -2,7 +2,7 @@
 title: Shell 环境
 category: desktop
 tags: [shell, fish, bash, starship, zellij]
-updated: 2026-11-18
+updated: 2026-11-25
 ---
 
 # Shell 环境指南
@@ -24,7 +24,7 @@ updated: 2026-11-18
 | **fish** | 默认 | 语法高亮、自动建议、4 个插件 |
 | **bash** | 备选 | ble.sh 语法高亮/补全、脚本兼容 |
 
-终端模拟器：**Foot**，由 Home Manager 的 `home/de/foot.nix` 管理，默认启动 fish。ghostty 暂时禁用。
+终端模拟器：**Foot**，由 Home Manager 的 `home/de/foot.nix` 管理，默认启动 fish。`home/de/hyprland.nix` 另安装 `kitty` 作为 Hyprland 安全模式（`SUPER+Q`）的默认备用终端；ghostty 暂时禁用。
 
 ### Foot 透明度与模糊
 

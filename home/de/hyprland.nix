@@ -109,6 +109,7 @@ in
   '';
 
   home.packages = with pkgs; [
+    kitty # Hyprland 安全模式（--safe-mode）默认 SUPER+Q 终端
     grim
     slurp
     wl-clipboard
