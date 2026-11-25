@@ -2,7 +2,7 @@
 title: VS Code 集成
 category: 开发
 tags: [vscode, editor, home-manager, dev, matugen, darkman]
-updated: 2026-11-18
+updated: 2026-11-25
 ---
 
 # VS Code 集成
@@ -104,7 +104,7 @@ VS Code 常搭配 AI 辅助扩展（补全、对话）使用。本仓库的 AI C
 
 Antigravity CLI 在终端用 `agy` 启动；Agents 界面在应用菜单选择 Antigravity，或运行 `antigravity`。未安装 `antigravity-ide`。
 
-Codex 桌面端通过 Home Manager 的 XDG 自启动项在登录桌面后启动，复用包自带的 `codex-desktop.desktop`。它不是开机时运行的 CLI 服务；关闭窗口后不会由本配置强制拉起。取消自启动时，从 `home/dev/ai.nix` 的 `xdg.autostart.entries` 删除对应入口，再应用配置。
+Codex 桌面端仅声明式安装，不配置登录自启动；需要时从应用菜单或运行 `codex-desktop` 手动打开。它不是开机时运行的 CLI 服务；如需恢复登录自启，可在 `home/dev/ai.nix` 中重新启用 `xdg.autostart`。
 
 Paseo 可以用于本地目录，无需为项目添加 GitHub remote。配置只安装程序，不注册常驻服务；Paseo 启动后的 daemon 和跨设备连接按应用内流程管理。
 

@@ -45,12 +45,6 @@ in
   # Pi 扩展按这个变量定位 Nix 提供的二进制，跳过 npm 包的联网下载。
   home.sessionVariables.COMPUTER_USE_LINUX_BIN = "${computerUseLinux}/bin/computer-use-linux";
 
-  # Start the desktop app once the graphical session processes XDG autostart.
-  xdg.autostart = {
-    enable = true;
-    entries = [ "${codexDesktop}/share/applications/codex-desktop.desktop" ];
-  };
-
   programs.yt-dlp.enable = true;
 
   # Keep the local workflow declarative; upstream's installer also installs tools
