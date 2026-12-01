@@ -113,6 +113,7 @@
         nextkde-qdbus6 = pkgs.callPackage ./local-deriv/nextkde-qdbus6.nix { };
         nextkde-session-tools = pkgs.callPackage ./local-deriv/nextkde-session-tools.nix { };
         kmusic = pkgs.callPackage ./local-deriv/kmusic.nix { };
+        mygo-music = pkgs.callPackage ./local-deriv/mygo-music.nix { };
         # Upstream defaults; host/base/input-method.nix selects this host's options.
         fcitx5-wetypex = inputs.wetypex.packages.${system}.fcitx5-wetypex;
         agentero = pkgsLatest.callPackage ./local-deriv/agentero.nix { };

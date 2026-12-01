@@ -2,7 +2,7 @@
 title: Nix 手工打包
 category: 开发与工具
 tags: [nix, packaging, local-deriv, development]
-updated: 2026-11-20
+updated: 2026-12-01
 ---
 # Nix 手工打包
 
@@ -180,6 +180,7 @@ sudo nixos-rebuild switch --flake .
 | Computer Use Linux | `nix build .#computer-use-linux` | 固定 0.7.60 预编译二进制（主程序/指示器/COSMIC 助手），只补 glibc；见 [桌面 Computer Use](computer-use.md) |
 | Hypruse | `nix build .#hypruse` | 固定 PyPI 0.15.1 sdist，hatchling + mcp，wrapper 补齐 hyprctl/grim/wtype/busctl；见 [桌面 Computer Use](computer-use.md) |
 | WeTypeX | `nix build .#fcitx5-wetypex` | 直接构建 `wetypex` input 的上游默认包，`flake.lock` 固定源码；系统中的个人选项在 `host/base/input-method.nix` 通过 `.override` 设置，无本地包定义或补丁，原版引擎由用户初始化，见 [Fcitx5](../desktop/fcitx5.md#wetypex-首次使用) |
+| MyGo Music | `nix build .#mygo-music` | 固定官方 0.1.26 Linux tarball：上游无 flake，`go.mod` 要求 `go 1.27.3` 而锁定 nixpkgs 只有 1.26.10；二进制无 cgo，GTK/WebKit/托盘等靠 `dlopen`，由 wrapper 补 `LD_LIBRARY_PATH` 与 `GDK_PIXBUF_MODULE_FILE`；见 [媒体播放](../leisure/media.md) |
 
 NextKDE 的 `nextkde` 构建入口使用 `local-deriv/nextkde-shell.nix`，去掉控制中心和启动台的最低模糊限制。另提供 `nextkde-platform-whitesur`（复用锁定的平台服务，仅替换 WhiteSur 明暗配色对）、`nextkde-apps`（Qt 日历、待办、计算器与 PIM 服务）、`nextkde-spatial-models`（固定哈希的深度与前景 ONNX 模型）及 `nextkde-qdbus6`（Qt 6 qdbus 的兼容命令名）。仅在 NextKDE 变体集成，详见 [NextKDE 桌面变体](../desktop/nextkde.md)。
 

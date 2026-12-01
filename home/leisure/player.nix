@@ -17,6 +17,7 @@ in
     (import ../../local-deriv/netease-cloud-music-web-player.nix { inherit pkgs; })
     go-musicfox
     (pkgs.callPackage ../../local-deriv/kmusic.nix { })
+    (pkgs.callPackage ../../local-deriv/mygo-music.nix { })
   ] ++ lib.optionals (!osConfig.services.desktopManager.plasma6.enable) [ kdePackages.gwenview ];
 
   xdg.configFile."mpv/mpv.conf".text = ''
