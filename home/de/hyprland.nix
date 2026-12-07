@@ -247,11 +247,16 @@ in
           };
         };
 
-        # Temporary diagnostics for Lua runtime errors; restore after debugging.
-        debug = {
-          disable_logs = false;
-          disable_time = false;
-        };
+        # debug.disable_logs / debug.disable_time 保持 Hyprland 默认（0.57 均为 true）。
+        # 打开后会把 DEBUG 全量写入 $XDG_RUNTIME_DIR/hypr/<instance>/hyprland.log，
+        # 也就是 tmpfs 内存：实测约 47-70 MiB/天（活动高峰 100+ MiB/天），
+        # 且该目录无轮转、无上限、无清理。
+        # 需要取证时临时加回下面三行 → nixos-rebuild switch → hyprctl reload
+        # （日志器只在 config.reloaded 事件刷新，hyprctl keyword 不生效），完事删掉。
+        #   debug = {
+        #     disable_logs = false;
+        #     disable_time = false;
+        #   };
 
         general = {
           gaps_in = 5;

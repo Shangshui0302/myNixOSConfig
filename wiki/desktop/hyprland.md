@@ -284,7 +284,7 @@ coredumpctl list --since today
 
 Hyprland 0.57 默认 `debug.disable_logs = true`，关闭文件和滚动日志；运行时 Lua 错误仍会弹出约 5 秒的内置通知，不加入配置解析错误列表。需要持续取证时，在 Nix 的 Hyprland settings 中临时设置 `debug.disable_logs = false`，由用户应用后再复现，结束后恢复。禁用期间的错误无法从日志补回，先截图或记下提示文字。
 
-当前配置为本次排障临时设置了 `debug.disable_logs = false` 和 `debug.disable_time = false`，应用后应记录带时间的日志。排障结束后删除 `home/de/hyprland.nix` 中这两个临时设置并重新应用，恢复默认关闭。锁定的 0.57.0 源码只在配置重载事件中刷新日志器开关，因此不能仅凭 `hyprctl eval` 后的选项值认定日志已启停，应检查日志是否实际增长。
+当前已恢复默认：`home/de/hyprland.nix` 中临时开启的 `debug` 块已删除（0.57 默认 `disable_logs`/`disable_time` 均为 true）。实测全量 DEBUG 会以约 47–70 MiB/天（活动高峰 100+ MiB/天）写入 `$XDG_RUNTIME_DIR/hypr/<instance>/hyprland.log`，即 tmpfs 内存，且该目录无轮转、无上限、无清理，只随实例切换或重启回收。锁定的 0.57.1 源码只在配置重载事件中刷新日志器开关，因此不能仅凭 `hyprctl eval` 后的选项值认定日志已启停，应检查日志是否实际增长。
 
 例如 `Runtime error in lua: hl.timer callback: …scrolling-policy.lua:109: …scrolling-policy.lua:26: table index is nil`：定时回调在运行时失败，109 行是转报错误的位置，26 行才是具体失败操作。2026-11-04 的原因是 Hyprland 0.57 对命名/特殊工作区返回 `workspace.id = nil`；滚动策略改用带命名空间的 `addressable_name` 计数，保留 scratchpad 的单窗伪平铺策略。数字、命名、特殊和失效工作区已覆盖回归测试；应用后仍需实际触发开关/移动窗口验收。
 
