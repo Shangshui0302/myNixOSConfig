@@ -6,6 +6,13 @@
 
   systemd.settings.Manager.DefaultTimeoutStopSec = 15;
 
+  # per-uid unix in-flight fd 的上限由发送方 soft RLIMIT_NOFILE 决定（net/unix/scm.c:
+  # too_many_unix_fds 比较 user->unix_inflight）。systemd 默认 1024:524288，
+  # 会话跑几天后 Wayland/D-Bus 传 fd 会全面 ETOOMANYREFS，整个图形会话报废。
+  # soft/hard 必须一起提；user manager 的 hard 天花板来自 user@.service，两级都要设。
+  systemd.settings.Manager.DefaultLimitNOFILE = "1048576:1048576";
+  systemd.user.settings.Manager.DefaultLimitNOFILE = "1048576:1048576";
+
   # /boot options intentionally override hardware-configuration.nix
   # (fmask/dmask 0077 vs auto-generated 0022) for stricter EFI permissions.
   # device is inherited from hardware-configuration.nix via merge.

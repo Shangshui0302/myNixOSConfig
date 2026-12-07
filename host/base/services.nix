@@ -55,6 +55,12 @@
     login.howdy = { enable = true; control = "sufficient"; };
   };
 
+  # 会话前置进程（greetd → uwsm → systemctl --user）不经 systemd unit，
+  # 用 pam_limits 与 DefaultLimitNOFILE 对齐，避免它们拿默认的 nofile 1024。
+  security.pam.loginLimits = [
+    { domain = "*"; type = "-"; item = "nofile"; value = "1048576"; }
+  ];
+
   services.gvfs.enable = true;
 
   environment.systemPackages = [
