@@ -8,7 +8,6 @@
       ffmpeg
       kdePackages.kdenlive
       glaxnimate
-      blender
 
       # Screen Toolkit: color picking, QR decoding, calculations, OCR translation,
       # and Wayland recording. grim/slurp/swappy/ImageMagick already live elsewhere.

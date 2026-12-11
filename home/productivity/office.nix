@@ -5,9 +5,7 @@
     libreoffice-stable
     obsidian
     typora
-    zettlr
     kdePackages.ghostwriter
-    zotero
-    (pkgs.callPackage ../../local-deriv/agentero.nix { })
+    (pkgs.callPackage ../../local-deriv/zotero-bin.nix { })
   ];
 }

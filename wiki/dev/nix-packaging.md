@@ -2,7 +2,7 @@
 title: Nix 手工打包
 category: 开发与工具
 tags: [nix, packaging, local-deriv, development]
-updated: 2026-12-01
+updated: 2026-12-11
 ---
 # Nix 手工打包
 
@@ -170,9 +170,9 @@ sudo nixos-rebuild switch --flake .
 | 包 | 独立构建入口 | 说明 |
 | --- | --- | --- |
 | ScrollOverview | `nix build .#scrolloverview` | `scrolloverview-src` 暂时固定上游 `a8dcca6`，避开 Hyprland 0.57 的装饰钩子崩溃；无本地 C++ 补丁，使用系统 Hyprland 构建；见 [工作区总览](../desktop/hyprland.md#工作区总览-scrolloverview) |
-| Hypr Dynamic Cursors | `nix build .#hypr-dynamic-cursors` | `hypr-dynamic-cursors-src` 跟踪上游 main，源码由 `flake.lock` 锁定并复用 nixpkgs 插件构建器；[更新流程](../desktop/hyprland.md#光标) |
 | Agent Reach | `nix build .#agent-reach` | 固定上游提交的 Python 应用，使用方式见 [Agent Reach 与 OpenCLI](agent-reach.md) |
 | OpenCLI | `nix build .#opencli` | 使用上游 npm lock 的 2.0.0 包，不在构建时执行用户目录迁移与补全安装 |
+| Zotero | `nix build .#zotero-bin` | 固定官方 Linux 10.0.10 二进制包，`autoPatchelfHook` + `patchelfUnstable` + `wrapGAppsHook3` 重打包，避开上游因 unfree/EOL 运行时缺少缓存导致的本机编译；见 [办公软件套件](../productivity/office.md#zotero-文献管理) |
 | DigUp | `nix build .#digup` | 固定官方 Linux 0.7.0-beta.3 `.deb`，修正动态库路径并保留 Vulkan 后端；见 [DigUp 本地搜索](../productivity/digup.md) |
 | DSH-X | `nix build .#dsh-x` | 固定 0.1.26-rc.5 AppImage，解包并适配 Nix 动态库及 tar 路径，见 [DSH-X](dsh-x.md) |
 | DSH-X 专用 Node | `nix build .#dsh-x-node` | 固定官方 Node 24.21.0 及同包 npm/npx，仅供 DSH-X 使用；保留私有模块探测需要的符号，运行时边界见 [DSH-X](dsh-x.md#打包要点) |

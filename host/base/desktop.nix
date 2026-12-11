@@ -135,19 +135,11 @@ in
 
   services.libinput.enable = true;
 
-  # 屏幕录制：gpu-screen-recorder 的 KMS helper 需要 cap_sys_admin 才能读 DRM。
-  # 它的启动路径写死成 pkexec（二进制里就是 "pkexec" + 下面这条 setcap 提示），而 NixOS 的
-  # setuid pkexec 仍会走 polkit 认证 —— 在 Hyprland 会话里会卡在 "waiting for server to
-  # connect" 直到超时。所以直接按上游提示给 wrapper 加 cap_sys_admin+ep：helper 自带特权，
-  # 不需要 pkexec、不需要认证。setuid 保留作为兜底。
+  # 屏幕录制：启用原生 gpu-screen-recorder 模块，自动为 gsr-kms-server 创建
+  # cap_sys_admin+ep wrapper，避免走 pkexec/polkit 认证导致录制卡超时。
+  # 保留 pkexec setuid wrapper 供其他管理员提权/Polkit 验证场景使用。
   security.polkit.enablePkexecWrapper = true;
-  security.wrappers."gsr-kms-server" = {
-    source = "${pkgs.gpu-screen-recorder}/bin/gsr-kms-server";
-    owner = "root";
-    group = "root";
-    # setuid 与 capabilities 互斥（wrapper 构建期校验），cap_sys_admin 这条路径不需要 setuid。
-    capabilities = "cap_sys_admin+ep";
-  };
+  programs.gpu-screen-recorder.enable = true;
 
   # 专用 agent Chrome profile（~/.local/share/chrome-agent）共用于 playwright-cdp 与
   # OpenCLI。Chrome 137+ 已移除 --load-extension，无法在启动参数里加载扩展，因此用

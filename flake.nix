@@ -6,15 +6,11 @@
     # 稳定频道备用源：目前没有消费者，只保留锁定入口。
     # 每年 5 月 / 11 月发布后手动改成分支对应的 nixos-YY.MM。
     nixos-stable.url = "github:nixos/nixpkgs/nixos-26.11";
-    # Track upstream sources without importing their separate Hyprland/toolchains.
+    # Track upstream source without importing its separate Hyprland/toolchains.
     scrolloverview-src = {
       # Keep the last revision before decoration hooks: Hyprland 0.57
       # misrelocates renderRect's short branch and crashes in the new hook.
       url = "github:yayuuu/hyprland-scroll-overview/a8dcca6fe3ddc2164774cb6925bc67c0b974a78f";
-      flake = false;
-    };
-    hypr-dynamic-cursors-src = {
-      url = "github:VirtCode/hypr-dynamic-cursors/main";
       flake = false;
     };
     nextkde = {
@@ -108,7 +104,7 @@
         mygo-music = pkgs.callPackage ./local-deriv/mygo-music.nix { };
         # Upstream defaults; host/base/input-method.nix selects this host's options.
         fcitx5-wetypex = inputs.wetypex.packages.${system}.fcitx5-wetypex;
-        agentero = pkgs.callPackage ./local-deriv/agentero.nix { };
+        zotero-bin = pkgs.callPackage ./local-deriv/zotero-bin.nix { };
         digup = pkgs.callPackage ./local-deriv/digup.nix { };
         dsh-x = pkgs.callPackage ./local-deriv/dsh-x.nix { };
         dsh-x-node = inputs.self.packages.${system}.dsh-x.runtimeNode;
@@ -119,10 +115,6 @@
         hypruse = pkgs.callPackage ./local-deriv/hypruse.nix { };
         material-gnome-theme = materialGnomeTheme;
         modernz-mpv = pkgs.callPackage ./local-deriv/modernz.nix { };
-        hypr-dynamic-cursors = import ./local-deriv/hypr-dynamic-cursors.nix {
-          inherit pkgs;
-          src = inputs.hypr-dynamic-cursors-src;
-        };
         scrolloverview = import ./local-deriv/hyprland-scroll-overview.nix {
           inherit pkgs;
           src = inputs.scrolloverview-src;
@@ -143,7 +135,6 @@
         // {
           # Actual compilation catches plugin API drift when Hyprland is upgraded.
           hyprland-scrolloverview = inputs.self.packages.${system}.scrolloverview;
-          hyprland-dynamic-cursors = inputs.self.packages.${system}.hypr-dynamic-cursors;
         };
 
       formatter.${system} = pkgs.nixfmt;

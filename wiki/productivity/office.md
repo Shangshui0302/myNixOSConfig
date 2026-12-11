@@ -1,8 +1,8 @@
 ---
 title: 办公软件套件
 category: 生产力
-tags: [office, libreoffice, fonts, cjk, zotero, agentero]
-updated: 2026-11-20
+tags: [office, libreoffice, fonts, cjk, zotero]
+updated: 2026-12-11
 ---
 
 # 办公软件套件
@@ -14,9 +14,8 @@ updated: 2026-11-20
 `home/productivity/office.nix` 通过 `home.packages` 安装：
 
 - **LibreOffice Stable** — 文档 / 表格 / 演示，全能主力
-- **笔记 / Markdown**：Obsidian、Typora、Zettlr、Ghostwriter
-- **文献管理**：Zotero（Nixpkgs 包 `zotero`）
-- **AI 文档工作区**：Agentero（`local-deriv` 重打包的上游发布包，见下文）
+- **笔记 / Markdown**：Obsidian、Typora、Ghostwriter
+- **文献管理**：Zotero（`local-deriv/zotero-bin.nix` 重打包的官方 Linux 二进制包）
 
 办公套件保留 LibreOffice；默认打开方式可在桌面的文件关联设置中选择。
 
@@ -28,32 +27,12 @@ updated: 2026-11-20
 zotero
 ```
 
-两个桌面变体共用此应用。当前锁定版本为 Zotero 10.0.4；其 Mozilla 运行时 Firefox ESR 140 已停止安全维护，Nixpkgs 默认拒绝评估。经用户选择，`host/base/nix.nix` 仅放行确切版本 `firefox-esr-140-bin-unwrapped-140.17.0esr`。更新 Nixpkgs 后若引擎已升级，应移除此例外；若仍因其他版本报错，重新核对依赖，不扩大全局放行范围。
+两个桌面变体共用此应用。`local-deriv/zotero-bin.nix` 直接拉取官方 Linux 预编译包（当前固定为 Zotero 10.0.10，内置 Gecko 140.17.0 运行时），通过 `autoPatchelfHook` 与 `wrapGAppsHook3` 重打包，并在 flake 暴露 `packages.x86_64-linux.zotero-bin`：
 
-## Agentero
-
-Agentero 是面向文档与代理的 AI 工作区。它从上游 v0.15.4 的 amd64 deb 重打包，经 `home/productivity/office.nix` 装到两个桌面变体。应用启动器搜索 **Agentero**，或运行 `agentero`。
-
-包装方式与构建入口：
-
-- `local-deriv/agentero.nix` 校验上游 release 包哈希后重打包（MIT），并在 flake 暴露 `packages.x86_64-linux.agentero`。
-- 独立构建检查：`nix build .#agentero --no-link -L`。
-- 选择二进制路线而非源码构建：上游源码构建期有多个 `build.rs` 需要联网下载，难以复现；deb 内已包含 plugin host、ACP adapters 与 PDFium，重打包更可控。
-- 许可证与第三方 notices 固定到 release commit `fdacc2bc` 的原文，安装到 `share/licenses/agentero/`。
-
-运行时：
-
-- wrapper 以 `--prefix PATH` 追加 Node（≥22）、git、openssh、xdg-utils，不覆盖你自己的 PATH；应用仍会优先使用你环境中的 Claude/Codex。
-- 运行库由 nixpkgs 提供（GTK3、WebKitGTK 4.1、libsoup3、glib-networking 等），不需要系统级另装。
-- `PDFIUM_LIB_PATH` 与 `AGENTERO_PLUGIN_WORKER` 指向包内 PDFium 与插件 sidecar。
-- 不需要本地 Python；OCR 的 traineddata 可能首次使用时联网获取，离线环境可预置语言数据并设 `TESSDATA_PREFIX`。
-- 不随包提供 TeX Live；需要 LaTeX 排版时自行补进环境，不要假定可用。
-
-使用边界：
-
-- 没有独立 CLI 包。应用内“Install CLI”生成的命令同样叫 `agentero`，会与桌面入口冲突；不要把它当作 Nix 安装的替代。
-- 自更新不适用：应用启动时仍会联网检查更新，但应用内基于 dpkg 的安装在 Nix 下不可用；升级时更新 derivation 的 `version`、release commit 与各文件哈希。
-- 部分 PDF 导出 / 缺失字体回退逻辑硬编码 `/usr/share/fonts` 下的 CJK 字体路径，NixOS 上可能不可用；本包未修改系统目录，也不承诺该功能正常。
+- 独立构建检查：`nix build .#zotero-bin --no-link -L`。
+- 选择官方二进制重打包而非 nixpkgs 源码包：上游 `pkgs.zotero` 依赖 unfree 且标记 EOL 的 `firefox-esr-140-bin-unwrapped`（`hydraPlatforms = []`），官方缓存不会构建它及其内部 npm 子包，导致每次升级都要本机编译；切到本地二进制包后同时移除了 `host/base/nix.nix` 中的 `permittedInsecurePackages` 例外。
+- 自更新不适用：Nix store 只读，应用内自动更新无效；升级时更新 `local-deriv/zotero-bin.nix` 的 `version` 与 `hash` 后重建。
+- 安全提示：官方二进制包内部仍自带 Zotero 绑定的 Gecko 运行时，更新节奏随 Zotero 上游发布。
 
 ## 分层结构
 
@@ -122,11 +101,8 @@ libreoffice --headless --convert-to pdf --outdir out/ *.docx
 | 打印失败 / PDF 乱码 | 确认 CUPS 已启用、打印机已添加；检查中文字体回退链 |
 | Office 内输入法不可用 | 确认 Fcitx5 环境变量已设，GTK/Qt 输入模块启用 |
 | 首次部署找不到字体 | 重新 rebuild，让 activation 复制字体并刷新缓存 |
-| 找不到 Zotero 或命令不存在 | 确认已手动应用包含 Zotero 的配置，再重新打开应用启动器 |
-| 找不到 Agentero 或命令不存在 | 确认已应用包含本次改动的配置；用 `nix build .#agentero --no-link -L` 单独检查产物 |
-| Agentero 首次 OCR 卡住或失败 | traineddata 可能首次联网获取；离线环境预置语言数据并设 `TESSDATA_PREFIX` |
-| Agentero 提示“Install CLI” | 不要点：该 CLI 与应用同名 `agentero`，Nix 安装已提供桌面入口 |
-| Agentero 内自更新无效 | Nix 下 dpkg 自更新不适用；升级改 derivation 的版本与哈希后重建 |
+| 找不到 Zotero 或命令不存在 | 确认已手动应用包含 Zotero 的配置，再重新打开应用启动器；可用 `nix build .#zotero-bin --no-link -L` 单独检查产物 |
+| Zotero 内自更新无效 | Nix store 只读，应用内自更新不适用；升级改 `local-deriv/zotero-bin.nix` 的版本与哈希后重建 |
 
 ## 相关链接
 

@@ -100,7 +100,6 @@ VS Code 常搭配 AI 辅助扩展（补全、对话）使用。本仓库的 AI C
 | mcporter | `mcporter` | `mcporter` |
 | DSH-X | `dsh-x` | 本地包 |
 | Mnemon | `mnemon` | 本地包 |
-| Agentero | `agentero` | 本地包（`office.nix`） |
 
 Antigravity CLI 在终端用 `agy` 启动；Agents 界面在应用菜单选择 Antigravity，或运行 `antigravity`。未安装 `antigravity-ide`。
 

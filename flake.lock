@@ -144,23 +144,6 @@
         "type": "github"
       }
     },
-    "hypr-dynamic-cursors-src": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1796039031,
-        "narHash": "sha256-IKmqNsXRiaG5dMMYn7+cGZdLRS5/ihnyA+57mKa/tKU=",
-        "owner": "VirtCode",
-        "repo": "hypr-dynamic-cursors",
-        "rev": "2749c9d2c4377a3bb8d37bb3358c7f11fb77f2d2",
-        "type": "github"
-      },
-      "original": {
-        "owner": "VirtCode",
-        "ref": "main",
-        "repo": "hypr-dynamic-cursors",
-        "type": "github"
-      }
-    },
     "m3shapes": {
       "inputs": {
         "nixpkgs": [
@@ -321,7 +304,6 @@
         "codex-desktop-linux": "codex-desktop-linux",
         "fcitx5-matugen-theme": "fcitx5-matugen-theme",
         "home-manager": "home-manager",
-        "hypr-dynamic-cursors-src": "hypr-dynamic-cursors-src",
         "nextkde": "nextkde",
         "nix-flatpak": "nix-flatpak",
         "nixos-stable": "nixos-stable",

@@ -2,7 +2,7 @@
 title: Flake 配置管理
 category: 架构
 tags: [flake, nix, inputs, outputs, lock, reproducible]
-updated: 2026-12-09
+updated: 2026-12-11
 ---
 
 # Flake 配置管理
@@ -27,7 +27,7 @@ updated: 2026-12-09
 
 - `nixpkgs`：跟随官方 `nixos-unstable`，作为系统、Home Manager 与默认包集来源；具体提交由 `flake.lock` 记录，`git checkout flake.lock` 即回退。
 - `nixos-stable`：保留 `nixos-26.11` 稳定频道的锁定入口，当前没有消费者；每年 5 月 / 11 月发布后手动改成分支对应的 `nixos-YY.MM`。
-- `scrolloverview-src` 固定在 `a8dcca6`；只有 `hypr-dynamic-cursors-src` 跟踪上游 `main`。两者都只获取源码（`flake = false`），由系统 Hyprland 构建。
+- `scrolloverview-src` 固定在 `a8dcca6`，只获取源码（`flake = false`），由系统 Hyprland 构建；`hypr-dynamic-cursors` 直接使用 `nixpkgs` 原包 `pkgs.hyprlandPlugins.hypr-dynamic-cursors`。
 - `nextkde`：固定上游提交 `3fa1d7006869bbd3404a05d362c6e6028e0fe3da`，跟随根 `nixpkgs`，提供 KOS 模块和包。
 - `strata-nixpkgs`：临时固定 fork 提交，只消费其中的 Strata，包集与系统隔离；官方频道可用后移除。
 - `wetypex`：WeTypeX 上游 flake，提交由 `flake.lock` 固定，依赖跟随根 `nixpkgs`；`host/base/input-method.nix` 直接使用其包参数设置个人功能和主题选项。
@@ -85,7 +85,7 @@ nix fmt -- --check flake.nix
 | --- | --- |
 | `mihomo-config-sync` | 已有的 Python 同步器测试，不访问真实订阅或运行中的服务 |
 | `hyprland-policies` | `tests/` 目录中的 Lua 事件 mock，不启动或连接 Hyprland |
-| `hyprland-scrolloverview`、`hyprland-dynamic-cursors` | 实际编译两个插件，检查锁定源码与系统 Hyprland 的编译兼容性；不加载到桌面 |
+| `hyprland-scrolloverview` | 实际编译本地 ScrollOverview 插件，检查锁定源码与系统 Hyprland 的编译兼容性；不加载到桌面 |
 | `theme-apply` | 用模拟会话测试主题分发，包含 Strata TOML 改写、拒绝写入与幂等性 |
 | `theme-activation` | 从两个变体提取实际 HM 主题步骤，在临时 HOME 验证预演无写入、无会话调用，并测试非预演对照 |
 | `repository-structure` | Wiki 文档登记、来源路径存在性、home/host Nix 模块覆盖，以及重复 YAML key |
@@ -129,7 +129,7 @@ nix develop .#checks.x86_64-linux.repository-structure -c \
 - **依赖跟随**：`home-manager`、`sops-nix`、桌面 shell（`noctalia`、`caelestia`、`shell-switcher`）、AI 工具（`codex-desktop-linux` 等）全部通过 `follows` 复用根 `nixpkgs`，包统一取自 `pkgs`；`nixos-stable` 不参与装配，没有消费者。
 - **投稿包例外**：`strata-nixpkgs` 保留已验证 revision 的包集，只取 `strata`；不替换系统包集、不配置 `follows` 或本地 overlay。
 - **升级路径**：`nix flake update nixpkgs home-manager` 一起推进（两者必须同周期）；`nixos-stable` 只在真正开始消费时单独 `nix flake update nixos-stable`。配合 rebuild 验证，失败时用 `git checkout flake.lock` 回到上一个锁定状态。
-- **Hyprland 插件**：`nix flake update hypr-dynamic-cursors-src` 可更新光标插件。ScrollOverview 的 revision 写在 input URL 中，单独更新锁不会越过 `a8dcca6`；要升级须先更改该 URL。更新 nixpkgs 或插件后都要实际构建两个插件；最新提交并不保证兼容性，具体步骤见 [Hyprland 插件更新](../desktop/hyprland.md#光标)。
+- **Hyprland 插件**：`hypr-dynamic-cursors` 随 `nixpkgs` 同步更新并命中官方缓存。ScrollOverview 的 revision 写在 input URL 中，单独更新锁不会越过 `a8dcca6`；要升级须先更改该 URL。更新 nixpkgs 或插件后需实际构建 ScrollOverview，具体步骤见 [Hyprland 插件更新](../desktop/hyprland.md#光标)。
 
 ```mermaid
 graph LR
@@ -173,7 +173,6 @@ Flake-->>User : 生成可重现的系统与用户配置
 - 系统级变更用 `sudo nixos-rebuild switch --flake .`；用户级变更由 rebuild 自动处理。
 - 缓存加速：在 `host/base/nix.nix` 配置多个 substituters（官方 `cache.nixos.org`、清华与中科大镜像、`nix-community.cachix.org`），并启用 `nix-command`、`flakes` 实验特性；`nh` 自动清理旧代际以维持磁盘空间。
   社区缓存连同公钥写在系统配置里，是因为 `substituters` 与 `trusted-public-keys` 属于受限设置，普通用户无法通过 flake 的 `nixConfig` 生效；放系统配置既不需要把个人账号提升成 `trusted-users`，也让缓存对所有人生效。
-- Zotero 的 ESR 140 运行时采用确切版本例外放行；升级引擎后移除，见 [办公软件套件](../productivity/office.md#zotero-文献管理)。
 
 ## 相关链接
 

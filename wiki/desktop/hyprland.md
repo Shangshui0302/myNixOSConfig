@@ -2,7 +2,7 @@
 title: Hyprland
 category: desktop
 tags: [wm, wayland, hyprland, scrolling-layout, workspace-overview]
-updated: 2026-11-20
+updated: 2026-12-11
 ---
 
 # Hyprland 使用指南
@@ -55,17 +55,22 @@ Hyprland 的 shell 相关快捷键经 `desktop-shell-action` 按 active service 
 
 ### 光标
 
-启用 `hypr-dynamic-cursors` 的 shake-to-find：快速摇动鼠标即可放大光标。已关闭旋转、倾斜和拉伸效果，只保留找光标功能。插件源码通过 `hypr-dynamic-cursors-src` input 跟踪上游 `main`，具体提交由 `flake.lock` 锁定，`local-deriv/hypr-dynamic-cursors.nix` 复用 nixpkgs 的插件构建器。
+启用 `hypr-dynamic-cursors` 的分形态动效与 shake-to-find（快速摇动鼠标放大光标，`shake.effects = false` 避免晃动时叠加特效）：
 
-Dynamic Cursors 可按下面流程更新；ScrollOverview 暂时固定，普通输入更新不会越过该提交：
+- **日常 / 链接指针**（全局默认）：`tilt`（随水平移动速度轻微倾斜）
+- **拖拽 / 抓取**（`grab`、`grabbing`、`move`、`all-scroll`、`dnd-ask`）：`stretch`
+- **文本选择 / 准星 / 缩放边框**（`text`、`vertical-text`、`crosshair`、`cell` 及各类 `*-resize`）：`none`（保持不歪斜以便精准对准）
+
+插件直接使用 `nixpkgs` 原包 `pkgs.hyprlandPlugins.hypr-dynamic-cursors`，随系统 Hyprland 同步配对并命中官方缓存。
+
+ScrollOverview 暂时固定在 `a8dcca6`，普通输入更新不会越过该提交；更新 `nixpkgs` 后可单独验证其编译兼容性：
 
 ```bash
-nix flake update hypr-dynamic-cursors-src
-nix build .#scrolloverview .#hypr-dynamic-cursors --no-link
+nix build .#scrolloverview --no-link
 nixos-rebuild dry-build --flake .
 ```
 
-普通 rebuild 使用锁定版本；执行 `nix flake update` 仅更新仍跟踪分支的输入。最新源码不保证兼容当前 Hyprland，更新 nixpkgs 后也必须实际编译两个插件；完整 `nix flake check` 已包含这两项编译检查，`--no-build` 和 dry-build 不执行编译。实际加载、总览、手势及摇鼠标效果仍需在应用配置并重新登录 Hyprland 后验证。
+完整 `nix flake check` 已包含 ScrollOverview 编译检查，`--no-build` 和 dry-build 不执行编译。实际加载、总览、手势及摇鼠标效果仍需在应用配置并重新登录 Hyprland 后验证。
 
 ---
 
@@ -115,10 +120,10 @@ nixos-rebuild dry-build --flake .
 
 `caelestia record`（`caelestia record -s` 带声音、`-r` 区域、`-p` 暂停/继续）输出到 `~/Videos/Recordings/recording_<时间戳>.mp4`。
 
-后端是 `gpu-screen-recorder`，它的 KMS helper 需要 `cap_sys_admin`。**它的启动路径写死调用 `pkexec`**，而 NixOS 的 pkexec 默认不 setuid（`security.polkit.enablePkexecWrapper` 默认关），且 setuid pkexec 仍要走 polkit 认证——在会话里表现为 `kms server died or never started` 或卡在 `waiting for server to connect`。因此 `host/base/desktop.nix` 里：
+后端是 `gpu-screen-recorder`，它的 KMS helper 需要 `cap_sys_admin`。**它的启动路径写死调用 `pkexec`**，而 NixOS 的 pkexec 默认不 setuid，且 setuid pkexec 仍要走 polkit 认证——在会话里表现为 `kms server died or never started` 或卡在 `waiting for server to connect`。因此 `host/base/desktop.nix` 里：
 
-- `security.wrappers."gsr-kms-server"` 给 helper 加 `cap_sys_admin+ep`（helper 自带特权，不需要 pkexec、不需要认证）
-- `security.polkit.enablePkexecWrapper = true` 作为兜底（两者不能同时 `setuid`，属于 wrapper 构建期互斥校验）
+- `programs.gpu-screen-recorder.enable = true` 由原生 NixOS 模块自动为 `gsr-kms-server` 创建 `cap_sys_admin+ep` wrapper（helper 自带特权，不需要 pkexec、不需要认证）
+- `security.polkit.enablePkexecWrapper = true` 保留作为系统 `pkexec` setuid 兜底
 
 排查命令：`getcap /run/wrappers/bin/gsr-kms-server`、直接跑 `gpu-screen-recorder -w <monitor> -f <fps> -o /tmp/t.mp4` 看 gsr 日志。
 

@@ -1,13 +1,13 @@
 ---
 title: 图像与视频工具
 category: 生产力
-tags: [gthumb, gimp, ffmpeg, kdenlive, glaxnimate, blender, ocr, screen-recording, image-editing, video-editing]
-updated: 2026-11-02
+tags: [gthumb, gimp, ffmpeg, kdenlive, glaxnimate, ocr, screen-recording, image-editing, video-editing]
+updated: 2026-12-11
 ---
 
 # 图像与视频工具
 
-仓库按使用深度提供图像、剪辑和动效工具：`gthumb` 负责日常图片处理，`gimp` 负责复杂修图，`kdenlive` 负责视频剪辑，`glaxnimate` 负责矢量动效，`blender` 用于 3D 和合成。这些编辑工具由 `home/productivity/graphics.nix` 安装；图片查看器 Gwenview 由主桌面的 `home/leisure/player.nix` 安装，NextKDE 由 Plasma 提供。
+仓库按使用深度提供图像、剪辑和动效工具：`gthumb` 负责日常图片处理，`gimp` 负责复杂修图，`kdenlive` 负责视频剪辑，`glaxnimate` 负责矢量动效。这些编辑工具由 `home/productivity/graphics.nix` 安装；图片查看器 Gwenview 由主桌面的 `home/leisure/player.nix` 安装，NextKDE 由 Plasma 提供。
 
 ## 选择哪个
 
@@ -19,7 +19,6 @@ updated: 2026-11-02
 | FFmpeg | 命令行音视频工具 | 转码、抽帧、封装、音视频信息检查 |
 | Kdenlive | 多轨视频剪辑 | 剪切、字幕、音频轨道、代理剪辑和最终导出 |
 | Glaxnimate | 矢量动画 | 标注、图形转场和简单的 2D 动效 |
-| Blender | 3D 与合成 | 3D 场景、摄像机跟踪和复杂合成 |
 
 Noctalia Screen Toolkit 的功能依赖也归此模块：Hyprpicker 取色、ZBar 扫码、Tesseract OCR、Translate Shell 翻译和 wl-screenrec 录屏。Tesseract 只安装 `eng`、`chi_sim`、`jpn`、`kor`、`rus`，避免引入约 1 GiB 的全语言数据。
 
@@ -52,7 +51,7 @@ GIMP 适合需要非破坏性步骤或精确控制的任务：
 
 ## 视频与动效工作流
 
-Linux rice 演示建议使用 `OBS → Kdenlive → Glaxnimate`：OBS 录制桌面，Kdenlive 完成剪辑、双语字幕和配音对齐，Glaxnimate 补充界面标注与转场。只有需要 3D 片头、摄像机跟踪或复杂合成时再打开 Blender。
+Linux rice 演示建议使用 `OBS → Kdenlive → Glaxnimate`：OBS 录制桌面，Kdenlive 完成剪辑、双语字幕和配音对齐，Glaxnimate 补充界面标注与转场。
 
 时间线卡顿时先在 Kdenlive 中启用代理/预览分辨率，最终渲染仍使用原始素材。当前机器使用 Radeon 780M 集成显卡，录制和剪辑先保持 2560×1600、30 fps；特效和 60 fps 片段按实际播放情况增加。
 
@@ -60,7 +59,7 @@ Linux rice 演示建议使用 `OBS → Kdenlive → Glaxnimate`：OBS 录制桌�
 
 | 配置 | 位置 |
 |------|------|
-| gThumb、GIMP、FFmpeg、Kdenlive、Glaxnimate、Blender、Screen Toolkit 图像依赖 | `home/productivity/graphics.nix` |
+| gThumb、GIMP、FFmpeg、Kdenlive、Glaxnimate、Screen Toolkit 图像依赖 | `home/productivity/graphics.nix` |
 | Gwenview（主桌面） | `home/leisure/player.nix` |
 | Yazi 文件管理器 | `home/productivity/yazi.nix` |
 | 文件管理器缩略图 | `home/productivity/files.nix` |

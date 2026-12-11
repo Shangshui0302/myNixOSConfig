@@ -31,10 +31,6 @@ let
     inherit pkgs;
     src = inputs.scrolloverview-src;
   };
-  dynamicCursors = import ../../local-deriv/hypr-dynamic-cursors.nix {
-    inherit pkgs;
-    src = inputs.hypr-dynamic-cursors-src;
-  };
   swappyWithOriginalDirectory =
     let
       swappyWrapper = pkgs.writeShellScriptBin "swappy" ''
@@ -158,7 +154,7 @@ in
     portalPackage = null;
     plugins = [
       scrolloverview
-      dynamicCursors
+      pkgs.hyprlandPlugins.hypr-dynamic-cursors
     ];
 
     # HM owns the generated Lua file; this module is loaded before settings.
@@ -226,7 +222,7 @@ in
         plugin = {
           dynamic_cursors = {
             enabled = true;
-            mode = "none";
+            mode = "tilt";
             shake = {
               enabled = true;
               effects = false;
@@ -805,6 +801,45 @@ in
       hl.bind("XF86TouchpadToggle", hl.dsp.exec_cmd("toggle-touchpad"), { description = "触摸板开关" })
       hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("desktop-shell-action brightness-up"), { repeating = true, description = "亮度 +5%" })
       hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("desktop-shell-action brightness-down"), { repeating = true, description = "亮度 -5%" })
+
+      -- ===== Dynamic Cursors per-shape rules =====
+      -- 全局默认 mode = "tilt"（日常指针/链接跟随倾斜）；
+      -- 拖拽/抓取走 stretch 弹性反馈；文本选择、准星与边框缩放保持 none 以便精准对准。
+      if hl.plugin.dynamic_cursors then
+        for _, shape in ipairs({
+          "grab",
+          "grabbing",
+          "move",
+          "all-scroll",
+          "dnd-ask",
+        }) do
+          hl.plugin.dynamic_cursors.shape_rule({ shape = shape, mode = "stretch" })
+        end
+
+        for _, shape in ipairs({
+          "text",
+          "vertical-text",
+          "crosshair",
+          "cell",
+          "e-resize",
+          "n-resize",
+          "ne-resize",
+          "nw-resize",
+          "s-resize",
+          "se-resize",
+          "sw-resize",
+          "w-resize",
+          "ew-resize",
+          "ns-resize",
+          "nesw-resize",
+          "nwse-resize",
+          "col-resize",
+          "row-resize",
+          "all-resize",
+        }) do
+          hl.plugin.dynamic_cursors.shape_rule({ shape = shape, mode = "none" })
+        end
+      end
 
       -- ===== Gestures =====
 

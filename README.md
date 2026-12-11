@@ -24,7 +24,7 @@ Noctalia 启动器保留该 PATH，供桌面应用继承。路径修改需应用
 | 终端 | Foot，由 Home Manager 管理，半透明背景与合成器模糊 |
 | 音频 | PipeWire（PulseAudio/ALSA）；JACK 程序按需通过 `pw-jack` 启动 |
 | 文件夹默认打开 | 主桌面 Strata；NextKDE 变体 Dolphin |
-| AI 工具 | Codex、Pi、Antigravity CLI/Agents、Paseo、Agentero、Agent Reach、OpenCLI、mcporter、DSH-X、Mnemon；Token Monitor 由 Arch 安装并通过 Distrobox 导出 |
+| AI 工具 | Codex、Pi、Antigravity CLI/Agents、Paseo、Agent Reach、OpenCLI、mcporter、DSH-X、Mnemon；Token Monitor 由 Arch 安装并通过 Distrobox 导出 |
 | 电子书与资料 | Zotero 文献管理；[DigUp](wiki/productivity/digup.md) 本地语义文件搜索（主桌面 `Super+Shift+Space`） |
 | 面板 | Noctalia，可切换 Caelestia |
 | 深浅模式 | Darkman 状态/portal + Matugen 运行时配色 |
