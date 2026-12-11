@@ -1,13 +1,11 @@
 {
   description = "MechRevo-NixOS configuration";
   inputs = {
-    # stable：冻结在上一版配置验证过的 nixpkgs 提交；系统、HM 和默认包集都用它。
-    # 推进时只改这里的 rev，等于一次受控的整体升级。
-    nixpkgs.url = "github:nixos/nixpkgs/f9a75f41be3a74eab55d3a7679d34ad6cc0da977";
-    # latest：跟随官方 HEAD，只供需要单包取新时使用，不参与系统装配。
-    nixpkgs-latest.url = "github:nixos/nixpkgs/nixos-unstable";
-    # 官方 stable 频道，作为个别包的兜底来源。
-    nixpkgs-release.url = "github:nixos/nixpkgs/nixos-26.05";
+    # 系统基础、HM 与默认包集跟随官方 unstable；具体提交由 flake.lock 记录。
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    # 稳定频道备用源：目前没有消费者，只保留锁定入口。
+    # 每年 5 月 / 11 月发布后手动改成分支对应的 nixos-YY.MM。
+    nixos-stable.url = "github:nixos/nixpkgs/nixos-26.11";
     # Track upstream sources without importing their separate Hyprland/toolchains.
     scrolloverview-src = {
       # Keep the last revision before decoration hooks: Hyprland 0.57
@@ -28,24 +26,25 @@
     # Use pkgs.strata and remove this input once our official channel includes it.
     strata-nixpkgs.url = "github:Shangshui0302/nixpkgs?ref=feature/strata";
     home-manager = {
+      # master 与 unstable 同周期，release check 保持开启作为版本护栏。
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # 桌面 shell 与 AI 工具跟随 latest，compositor 留在 stable。
     noctalia = {
       url = "github:noctalia-dev/noctalia-shell";
-      inputs.nixpkgs.follows = "nixpkgs-latest";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     caelestia = {
       url = "github:caelestia-dots/shell";
-      inputs.nixpkgs.follows = "nixpkgs-latest";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-flatpak.url = "github:gmodena/nix-flatpak";
     # ChatGPT/Codex 桌面端：社区 flake 打包 OpenAI 官方 Linux .deb，版本比
     # nixpkgs 的 chatgpt 包更新。确认保留这个源，不切换到 nixpkgs 官方打包。
     codex-desktop-linux = {
       url = "github:ilysenko/codex-desktop-linux";
-      inputs.nixpkgs.follows = "nixpkgs-latest";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     sops-nix = {
       url = "github:Mic92/sops-nix";
@@ -53,7 +52,7 @@
     };
     shell-switcher = {
       url = "github:Shangshui0302/shell-switcher";
-      inputs.nixpkgs.follows = "nixpkgs-latest";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     fcitx5-matugen-theme = {
       url = "github:Shangshui0302/fcitx5-mellow-themes-matugen";
@@ -86,7 +85,6 @@
           config.allowUnfree = true;
         };
       pkgs = mkPkgs nixpkgs;
-      pkgsLatest = mkPkgs inputs.nixpkgs-latest;
       # GTK3/4 主题基础供 Matugen 使用；不安装 GNOME Shell 主题。
       materialGnomeTheme = import ./local-deriv/material-gnome-theme.nix {
         inherit pkgs;
@@ -116,15 +114,15 @@
         mygo-music = pkgs.callPackage ./local-deriv/mygo-music.nix { };
         # Upstream defaults; host/base/input-method.nix selects this host's options.
         fcitx5-wetypex = inputs.wetypex.packages.${system}.fcitx5-wetypex;
-        agentero = pkgsLatest.callPackage ./local-deriv/agentero.nix { };
+        agentero = pkgs.callPackage ./local-deriv/agentero.nix { };
         digup = pkgs.callPackage ./local-deriv/digup.nix { };
-        dsh-x = pkgsLatest.callPackage ./local-deriv/dsh-x.nix { };
+        dsh-x = pkgs.callPackage ./local-deriv/dsh-x.nix { };
         dsh-x-node = inputs.self.packages.${system}.dsh-x.runtimeNode;
-        mnemon = pkgsLatest.callPackage ./local-deriv/mnemon.nix { };
-        agent-reach = pkgsLatest.callPackage ./local-deriv/agent-reach.nix { };
-        opencli = pkgsLatest.callPackage ./local-deriv/opencli.nix { };
-        computer-use-linux = pkgsLatest.callPackage ./local-deriv/computer-use-linux.nix { };
-        hypruse = pkgsLatest.callPackage ./local-deriv/hypruse.nix { };
+        mnemon = pkgs.callPackage ./local-deriv/mnemon.nix { };
+        agent-reach = pkgs.callPackage ./local-deriv/agent-reach.nix { };
+        opencli = pkgs.callPackage ./local-deriv/opencli.nix { };
+        computer-use-linux = pkgs.callPackage ./local-deriv/computer-use-linux.nix { };
+        hypruse = pkgs.callPackage ./local-deriv/hypruse.nix { };
         material-gnome-theme = materialGnomeTheme;
         modernz-mpv = pkgs.callPackage ./local-deriv/modernz.nix { };
         hypr-dynamic-cursors = import ./local-deriv/hypr-dynamic-cursors.nix {
@@ -178,7 +176,6 @@
           inherit
             inputs
             materialGnomeTheme
-            pkgsLatest
             ;
         };
         modules = [

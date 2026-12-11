@@ -1,7 +1,6 @@
 {
   inputs,
   materialGnomeTheme,
-  pkgsLatest,
   ...
 }:
 {
@@ -14,7 +13,6 @@
       inherit
         inputs
         materialGnomeTheme
-        pkgsLatest
         ;
     };
   };

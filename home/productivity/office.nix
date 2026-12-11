@@ -1,4 +1,4 @@
-{ pkgs, pkgsLatest, ... }:
+{ pkgs, ... }:
 
 {
   home.packages = with pkgs; [
@@ -8,6 +8,6 @@
     zettlr
     kdePackages.ghostwriter
     zotero
-    (pkgsLatest.callPackage ../../local-deriv/agentero.nix { })
+    (pkgs.callPackage ../../local-deriv/agentero.nix { })
   ];
 }

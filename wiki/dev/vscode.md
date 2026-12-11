@@ -2,7 +2,7 @@
 title: VS Code 集成
 category: 开发
 tags: [vscode, editor, home-manager, dev, matugen, darkman]
-updated: 2026-11-25
+updated: 2026-11-27
 ---
 
 # VS Code 集成
@@ -15,9 +15,9 @@ updated: 2026-11-25
 
 要点：
 
-- 安装由 Home Manager 统一管理，改动这个模块后 rebuild 即生效。
+- 安装由 Home Manager 统一管理，`home/dev/vscode.nix` 与 `home/dev/tools.nix` 均取自基础包集 `pkgs`，改动后 rebuild 即生效。
 - 配套的工具链在 `home/dev/tools.nix`（Node.js、Python、GCC、搜索工具等），VS Code 插件生态所需的运行时基本都在这里提供。
-- 容器化开发靠 `home/dev/containers.nix` 的 Distrobox 模板，配合 Remote 场景使用。
+- 容器化开发靠 `home/dev/containers.nix` 的 Distrobox 模板，配合 Remote 场景使用；该模块跟随主线锁定的 `nixpkgs`，与宿主机 `podman` / `libvirtd` 保持一致。
 - KWallet 和字体由 `host/base/desktop.nix` 提供，Fcitx5 输入法由 `host/base/input-method.nix` 提供，保障凭据存储、中文输入与显示。
 
 ## 主题配置
@@ -84,7 +84,7 @@ VS-->>Dev : 展示结果
 
 VS Code 常搭配 AI 辅助扩展（补全、对话）使用。本仓库的 AI CLI 工具集中在 `home/dev/ai.nix`，走统一来源与安全审查流程，见反链的 memory 卡；扩展本身在 VS Code 商店安装，与 Nix 管理的 CLI 工具互不冲突。
 
-当前列出的 AI 工具；除注明外均跟随 `nixpkgs-latest`，登录与项目授权在首次启动后按各应用提示完成：
+当前列出的 AI 工具；除注明外均取自基础包集 `pkgs`，登录与项目授权在首次启动后按各应用提示完成：
 
 | 工具 | 启动命令 | 包来源 |
 |------|----------|--------|

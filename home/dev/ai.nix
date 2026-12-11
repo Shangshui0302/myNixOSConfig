@@ -1,28 +1,28 @@
 {
   config,
   pkgs,
-  pkgsLatest,
   inputs,
   ...
 }:
 
 let
   codexDesktop =
-    inputs.codex-desktop-linux.packages.${pkgsLatest.stdenv.hostPlatform.system}.codex-desktop;
-  agentReach = pkgsLatest.callPackage ../../local-deriv/agent-reach.nix { };
-  opencli = pkgsLatest.callPackage ../../local-deriv/opencli.nix { };
-  dsh-x = pkgsLatest.callPackage ../../local-deriv/dsh-x.nix { };
-  mnemon = pkgsLatest.callPackage ../../local-deriv/mnemon.nix { };
-  computerUseLinux = pkgsLatest.callPackage ../../local-deriv/computer-use-linux.nix { };
-  hypruse = pkgsLatest.callPackage ../../local-deriv/hypruse.nix { };
+    inputs.codex-desktop-linux.packages.${pkgs.stdenv.hostPlatform.system}.codex-desktop;
+  agentReach = pkgs.callPackage ../../local-deriv/agent-reach.nix { };
+  opencli = pkgs.callPackage ../../local-deriv/opencli.nix { };
+  dsh-x = pkgs.callPackage ../../local-deriv/dsh-x.nix { };
+  mnemon = pkgs.callPackage ../../local-deriv/mnemon.nix { };
+  computerUseLinux = pkgs.callPackage ../../local-deriv/computer-use-linux.nix { };
+  hypruse = pkgs.callPackage ../../local-deriv/hypruse.nix { };
 in
 {
   # DSH-X generates its CLI entry point outside the Nix store.
   home.sessionPath = [ "${config.xdg.configHome}/DSH/bin" ];
 
-  home.packages = with pkgsLatest; [
+  home.packages = with pkgs; [
     codex
     codexDesktop
+    mistral-vibe
     pi-coding-agent
     paseo
     paseo.desktop

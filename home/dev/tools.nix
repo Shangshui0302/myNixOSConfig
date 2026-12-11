@@ -1,7 +1,10 @@
 { pkgs, ... }:
 
 {
-  programs.direnv.enable = true;
+  programs.direnv = {
+    enable = true;
+    package = pkgs.direnv;
+  };
 
   home.packages = with pkgs; [
     nodejs_24

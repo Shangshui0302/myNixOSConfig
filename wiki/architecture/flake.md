@@ -2,7 +2,7 @@
 title: Flake 配置管理
 category: 架构
 tags: [flake, nix, inputs, outputs, lock, reproducible]
-updated: 2026-11-20
+updated: 2026-12-09
 ---
 
 # Flake 配置管理
@@ -25,20 +25,19 @@ updated: 2026-11-20
 
 `flake.nix` 的 `inputs` 部分声明了系统所需的全部外部来源：
 
-- `nixpkgs`：冻结在上一版配置验证过的固定提交（当前 `f9a75f4`，2026-11-05），作为系统、Home Manager 与默认包集来源；推进时只改这里的 rev。
-- `nixpkgs-latest`：跟踪 `nixos-unstable`，只用于个别包单独取新，不参与系统装配。
-- `nixpkgs-release`：保留官方 `nixos-26.05` 频道作为备用输入；当前没有消费它的包，不向模块传递额外包集。
+- `nixpkgs`：跟随官方 `nixos-unstable`，作为系统、Home Manager 与默认包集来源；具体提交由 `flake.lock` 记录，`git checkout flake.lock` 即回退。
+- `nixos-stable`：保留 `nixos-26.11` 稳定频道的锁定入口，当前没有消费者；每年 5 月 / 11 月发布后手动改成分支对应的 `nixos-YY.MM`。
 - `scrolloverview-src` 固定在 `a8dcca6`；只有 `hypr-dynamic-cursors-src` 跟踪上游 `main`。两者都只获取源码（`flake = false`），由系统 Hyprland 构建。
 - `nextkde`：固定上游提交 `3fa1d7006869bbd3404a05d362c6e6028e0fe3da`，跟随根 `nixpkgs`，提供 KOS 模块和包。
 - `strata-nixpkgs`：临时固定 fork 提交，只消费其中的 Strata，包集与系统隔离；官方频道可用后移除。
 - `wetypex`：WeTypeX 上游 flake，提交由 `flake.lock` 固定，依赖跟随根 `nixpkgs`；`host/base/input-method.nix` 直接使用其包参数设置个人功能和主题选项。
-- `home-manager`：用户环境管理框架。
+- `home-manager`：用户环境管理框架，跟随上游 `master`，与 `nixos-unstable` 同周期；上游的 release check 保持开启，用作版本护栏。
 - `noctalia`：桌面壳模块；主桌面登录器由本地 `host/de/greeter.nix` 配置 greetd/tuigreet。
 - `sops-nix`：机密管理与注入。
 - `nix-flatpak`：Flatpak 集成。
 - `codex-desktop-linux`：Codex Desktop 的桌面发行来源。
 
-Home Manager 等输入通过 `inputs.nixpkgs.follows = "nixpkgs"` 复用主包集；需要单包取新的模块使用 `pkgsLatest`。外部桌面 shell 的例外见下文「依赖锁定与跟随」。
+所有依赖 nixpkgs 的输入通过 `inputs.nixpkgs.follows = "nixpkgs"` 复用主包集，模块统一使用 `pkgs`。外部桌面 shell 的例外见下文「依赖锁定与跟随」。
 
 ## outputs：系统装配
 
@@ -50,9 +49,9 @@ Home Manager 等输入通过 `inputs.nixpkgs.follows = "nixpkgs"` 复用主包�
 - `nixosConfigurations.MechRevo-NixOS` 使用 `nixpkgs.lib.nixosSystem` 装配系统。
 
 - `system` 指定为 `x86_64-linux`。
-- `specialArgs` 将 `inputs`、`materialGnomeTheme`、`pkgsLatest` 传入系统模块。
+- `specialArgs` 将 `inputs` 与 `materialGnomeTheme` 传入系统模块。
 - `modules` 列表组合本地 `host/default.nix`、sops-nix、Home Manager 与公共设置 `host/base/home-manager.nix`；NextKDE 入口也复用同一份公共设置。上游模块保持原来的导入层级，避免改变列表合并顺序。
-- Home Manager 公共设置集中在 `host/base/home-manager.nix`：开启 `useGlobalPkgs`/`useUserPackages`，传递共享参数 `inputs`、`materialGnomeTheme` 与 `pkgsLatest`。不设置全局备份后缀；与未受管理的同名文件发生冲突时会阻止激活，显式设置 `force = true` 的文件会直接覆盖，且不生成备份。
+- Home Manager 公共设置集中在 `host/base/home-manager.nix`：开启 `useGlobalPkgs`/`useUserPackages`，传递共享参数 `inputs` 与 `materialGnomeTheme`。不设置全局备份后缀；与未受管理的同名文件发生冲突时会阻止激活，显式设置 `force = true` 的文件会直接覆盖，且不生成备份。
 - `host/default.nix` 选择 `home/home.nix`，`host/nextkde/default.nix` 选择 `home/nextkde.nix`，保持两个桌面用户入口独立。
 
 ```mermaid
@@ -127,9 +126,9 @@ nix develop .#checks.x86_64-linux.repository-structure -c \
 ## 依赖锁定与跟随
 
 - **依赖锁定**：`flake.lock` 记录所有直接与间接依赖的版本、提交哈希与来源，确保构建可重现。
-- **依赖跟随**：`home-manager`、`sops-nix` 等通过 `follows` 复用根 `nixpkgs`（stable）；桌面 shell（`noctalia`、`caelestia`、`shell-switcher`）与 AI 工具（`codex-desktop-linux`）跟随 `nixpkgs-latest`；compositor、内核和系统服务留在 stable。
+- **依赖跟随**：`home-manager`、`sops-nix`、桌面 shell（`noctalia`、`caelestia`、`shell-switcher`）、AI 工具（`codex-desktop-linux` 等）全部通过 `follows` 复用根 `nixpkgs`，包统一取自 `pkgs`；`nixos-stable` 不参与装配，没有消费者。
 - **投稿包例外**：`strata-nixpkgs` 保留已验证 revision 的包集，只取 `strata`；不替换系统包集、不配置 `follows` 或本地 overlay。
-- **升级路径**：`nix flake update nixpkgs-latest nixpkgs-release` 单独推进最新源；推进整机时改 `nixpkgs` 的固定 rev 并 `nix flake update nixpkgs`，配合 rebuild 验证，失败可回退上一个 rev。
+- **升级路径**：`nix flake update nixpkgs home-manager` 一起推进（两者必须同周期）；`nixos-stable` 只在真正开始消费时单独 `nix flake update nixos-stable`。配合 rebuild 验证，失败时用 `git checkout flake.lock` 回到上一个锁定状态。
 - **Hyprland 插件**：`nix flake update hypr-dynamic-cursors-src` 可更新光标插件。ScrollOverview 的 revision 写在 input URL 中，单独更新锁不会越过 `a8dcca6`；要升级须先更改该 URL。更新 nixpkgs 或插件后都要实际构建两个插件；最新提交并不保证兼容性，具体步骤见 [Hyprland 插件更新](../desktop/hyprland.md#光标)。
 
 ```mermaid
