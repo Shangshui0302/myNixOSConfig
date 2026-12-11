@@ -1,5 +1,21 @@
 { config, pkgs, ... }:
 
+let
+  # Expose a store-hash-independent Wayland session directory to tuigreet so
+  # `remember.user_session` survives rebuilds. Filter out the non-UWSM
+  # `hyprland.desktop` entry: the main desktop's systemd/fcitx5/Wayland env
+  # lifecycle relies on UWSM, and exiting a non-UWSM Hyprland session leaves
+  # `graphical-session*.target` active and blocks subsequent UWSM logins.
+  greeterWaylandSessions = pkgs.runCommand "greetd-wayland-sessions" { } ''
+    mkdir -p "$out"
+    for f in "${config.services.displayManager.sessionData.desktops}/share/wayland-sessions"/*.desktop; do
+      [ -e "$f" ] || continue
+      name=$(basename "$f")
+      [ "$name" = "hyprland.desktop" ] && continue
+      ln -s "$f" "$out/$name"
+    done
+  '';
+in
 {
   # Main variant: greetd + tuigreet on tty1; GNOME is isolated to its GDM specialisation.
   services.displayManager.sddm.enable = false;
@@ -19,6 +35,8 @@
   # Keep PAM's password prompt ASCII so it renders correctly on the TTY font.
   systemd.services.greetd.environment.LC_MESSAGES = "C";
   systemd.services.greetd.environment.LC_TIME = "C";
+
+  environment.etc."greetd/wayland-sessions".source = greeterWaylandSessions;
 
   environment.etc."tuigreet/config.toml".text = ''
     # tuigreet 0.11.1 预览配置
@@ -44,8 +62,9 @@
     # 固定登录后执行的命令。默认：未设置，由会话菜单选择。
     # command = "niri-session"
 
-    # Wayland 会话文件目录。当前预览配置已有值，保持不变。
-    sessions_dirs = [ "${config.services.displayManager.sessionData.desktops}/share/wayland-sessions" ]
+    # Wayland 会话文件目录：使用稳定路径 /etc/greetd/wayland-sessions，避免
+    # /nix/store/<hash>-desktops 变动导致 remember.user_session 失效。
+    sessions_dirs = [ "/etc/greetd/wayland-sessions" ]
 
     # X11 会话文件目录。当前为一个空列表，保持不变。
     xsessions_dirs = []
@@ -295,7 +314,6 @@
   '';
 
   security.pam.services = {
-    greetd.howdy = { enable = true; control = "sufficient"; };
     noctalia.howdy = { enable = true; control = "sufficient"; };
   };
 

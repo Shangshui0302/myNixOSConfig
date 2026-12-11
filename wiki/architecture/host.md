@@ -2,7 +2,7 @@
 title: 主机系统架构与启动流程
 category: 架构
 tags: [host, boot, hardware, compat, systemd, tty, greetd, tuigreet, amdgpu]
-updated: 2026-11-10
+updated: 2026-12-11
 ---
 
 # 主机系统架构与启动流程
@@ -57,7 +57,7 @@ FW --> End(["就绪"])
 
 ## 启动流程：从固件到桌面
 
-main 变体使用 greetd + tuigreet 作为 tty1 登录界面（`greetd` PAM 含 Howdy 人脸识别），显示静态欢迎语，并从 Wayland session 菜单启动 Hyprland/niri。时间栏使用英文区域设置；为规避 tuigreet 0.11.x 的重复会话请求问题，用户菜单关闭，但仍保留记住用户名与按用户记住会话。旧的 kmscon 配置仍保留为注释，便于回退。
+main 变体使用 greetd + tuigreet 作为 tty1 登录界面（`greetd` PAM 含 Howdy 人脸识别），显示静态欢迎语，并从稳定路径 `/etc/greetd/wayland-sessions` 菜单启动 Hyprland (UWSM) 或 niri（过滤掉非-UWSM 的 `hyprland.desktop`，同时避免 `/nix/store/<hash>-desktops` 变动导致 `remember.user_session` 跨 rebuild 失效）。时间栏使用英文区域设置；为规避 tuigreet 0.11.x 的重复会话请求问题，用户菜单关闭，但仍保留记住用户名与按用户记住会话。旧的 kmscon 配置仍保留为注释，便于回退。
 
 ```mermaid
 sequenceDiagram
