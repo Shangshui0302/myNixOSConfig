@@ -2,7 +2,7 @@
 title: Fcitx5 输入法框架
 category: 桌面环境
 tags: [fcitx5, rime, wetypex, 输入法, wayland, 深色模式]
-updated: 2026-11-20
+updated: 2026-12-11
 ---
 
 # Fcitx5 输入法框架
@@ -58,7 +58,7 @@ journalctl --user -u app-org.fcitx.Fcitx5@autostart.service
 
 ### WeTypeX 首次使用
 
-[WeTypeX](https://github.com/panxuc/fcitx5-wetypex) 是社区兼容层。本仓库通过 `wetypex` flake input 使用上游包定义，`flake.lock` 锁定提交 `06522ee`，包版本为 `3.0.1.684-8`。上游提供 `x86_64-linux` 与 `aarch64-linux` 两种包；本机使用前者。本机选项在 `host/base/input-method.nix` 中通过上游包的 `.override` 设置，不再维护本地包定义或补丁。`nix build .#fcitx5-wetypex` 构建上游默认包；系统实际使用的包包含本机的选项覆盖。
+[WeTypeX](https://github.com/panxuc/fcitx5-wetypex) 是社区兼容层。本仓库通过 `wetypex` flake input 使用上游包定义，`flake.lock` 锁定提交 `10bd2d7`，包版本为 `3.0.3.697-2`。上游提供 `x86_64-linux` 与 `aarch64-linux` 两种包；本机使用前者。本机选项在 `host/base/input-method.nix` 中通过上游包的 `.override` 设置，不再维护本地包定义或补丁。`nix build .#fcitx5-wetypex` 构建上游默认包；系统实际使用的包包含本机的选项覆盖。
 
 Nix 安装 Fcitx5 插件、设置界面和引擎宿主。腾讯原版引擎、词典和界面资源由用户在首次使用时获取，初始化器会校验固定版本与哈希。先由用户应用包含该包的 NixOS 配置，再在本人接受微信输入法上游许可后执行：
 
@@ -67,11 +67,11 @@ fcitx5-wetypex-setup --download --accept-upstream-license
 fcitx5-wetypex-setup --check
 ```
 
-从空缓存离线安装**默认版本**需要两个原版 ZIP：`3.0.1.684` 提供输入核心和词典，`2.2.3.657` 提供辅助组件和界面资源。接受原版许可后，先缓存旧资源，再用新核心安装：
+从空缓存离线安装**默认版本**需要两个原版 ZIP：`3.0.3.697` 提供输入核心和词典，`2.2.3.657` 提供辅助组件和界面资源。后者是上游刻意保留的旧包——隔空传送模块、语音 VAD 与界面资源仍从它取，见上游 `data/runtime-profiles.json` 的 `default` / `fallback`。接受原版许可后，先缓存旧资源，再用新核心安装：
 
 ```bash
 fcitx5-wetypex-setup --cache-archive /完整路径/WeType_2.2.3_657.zip
-fcitx5-wetypex-setup --archive /完整路径/WeType_3.0.1_684.zip
+fcitx5-wetypex-setup --archive /完整路径/WeType_3.0.3_697.zip
 fcitx5-wetypex-setup --check
 ```
 
