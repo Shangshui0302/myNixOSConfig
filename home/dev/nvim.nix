@@ -9,7 +9,6 @@ let
     tokyonight-nvim
     kanagawa-nvim
     smear-cursor-nvim
-    plenary-nvim
     nvim-web-devicons
     (nvim-treesitter.withPlugins (p: with p; [
       bash
@@ -21,7 +20,6 @@ let
       vim
       vimdoc
     ]))
-    mason-nvim
     nvim-lspconfig
     nvim-cmp
     cmp-nvim-lsp
@@ -30,7 +28,6 @@ let
     cmp-async-path
     luasnip
     friendly-snippets
-    telescope-nvim
     nvim-tree-lua
     which-key-nvim
     conform-nvim
@@ -44,6 +41,7 @@ in
 {
   programs.neovim = {
     enable = true;
+    package = pkgs.neovim-unwrapped;
     withNodeJs = false;
     withPython3 = false;
     withRuby = false;
@@ -51,9 +49,16 @@ in
     initLua = builtins.readFile ./nvim/init.lua;
     extraPackages = with pkgs; [
       stylua
-      chafa
+      # html/cssls language servers; nvim-lspconfig launches the *-language-server
+      # commands, which both packages also provide under that name.
+      vscode-html-languageserver
+      vscode-css-languageserver
     ];
   };
+
+  # 黍（Shu）头像素材，dashboard 用 `cat` 直接输出这份文件。
+  xdg.configFile."nvim/art/shu-halo-halfblock-22h.txt".source =
+    ../../assets/ascii_art/shu/shu-halo-halfblock-22h.txt;
 
   xdg.desktopEntries.nvim = {
     name = "Neovim";

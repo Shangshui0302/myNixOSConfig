@@ -1,8 +1,8 @@
 ---
 title: Neovim
 category: dev
-tags: [nvim, editor, lsp, snacks, lualine, telescope]
-updated: 2026-09-09
+tags: [nvim, editor, lsp, snacks, lualine, picker]
+updated: 2026-12-11
 ---
 
 # Neovim 使用指南
@@ -19,22 +19,26 @@ updated: 2026-09-09
 > 9. [故障排查](#故障排查)
 > 10. [相关链接](#相关链接)
 
-本机 Neovim 配置基于 kickstart 风格 (`~/.config/nvim/init.lua`)，由 Home Manager 管理。插件随 Nix 配置安装，启动时不会联网克隆或更新插件。
+本机 Neovim 配置基于 kickstart 风格 (`~/.config/nvim/init.lua`)，由 Home Manager 管理；Neovim 本体、插件与辅助工具取自基础包集 `pkgs`，启动时不会联网克隆或更新插件。
 
 ## 启动导航页
 
-直接运行 `nvim`（不带文件参数）会进入 Snacks dashboard：上方运行 `chafa`（最大 `64x28`，保持原图比例）显示壁纸色块，下方提供按黄金分割比例收窄并居中的常用入口菜单；菜单使用统一行距和粗体显示并隐藏光标块。启动页不显示额外标题或标语，也不会显示终端进程退出提示。打开具体文件时会直接进入编辑器，不显示启动页。
+直接运行 `nvim`（不带文件参数）会进入 Snacks dashboard：上方用 `cat` 直接输出黍（Shu）头像素材 `assets/ascii_art/shu/shu-halo-halfblock-22h.txt`（22×41，24 位真彩，颜色烤在图里、不跟主题）。下方提供按黄金分割比例收窄并居中的常用入口菜单；菜单使用统一行距和粗体显示并隐藏光标块。启动页不显示额外标题或标语，也不会显示终端进程退出提示。打开具体文件时会直接进入编辑器，不显示启动页。
 
 | 按键 | 入口 | 作用 |
 |------|------|------|
-| `f` | Find file | 用 Telescope 查找文件 |
+| `f` | Find file | 用 picker 查找文件 |
 | `e` | Browse files | 打开 nvim-tree 文件浏览器 |
 | `n` | New file | 创建空缓冲区并进入插入模式 |
 | `g` | Live grep | 在项目中全文搜索 |
 | `r` | Recent files | 打开最近使用的文件 |
 | `q` | Quit | 退出 Neovim |
 
-启动页的图片命令和按钮由 `home/dev/nvim/init.lua` 配置，`chafa` 由 `home/dev/nvim.nix` 提供；修改后需要通过 Nix 应用配置才会出现在 `~/.config/nvim/init.lua`。
+启动页的图像和按钮由 `home/dev/nvim/init.lua` 配置，图文件是 `assets/ascii_art/shu/shu-halo-halfblock-22h.txt`，由 `home/dev/nvim.nix` 装到 `~/.config/nvim/art/`；修改后需要经 Nix 应用才会生效。
+
+图像输出由 Snacks 缓存到 `~/.cache/nvim/snacks/*.txt`，缓存键是命令加当前目录，`ttl` 设成一年，因此 `cat` 只在某个目录第一次打开启动页时运行一次，之后直接读缓存、不再启动进程。改 `init.lua` 里的命令会换缓存键、自动重新渲染；只有在同一路径替换了图文件内容时才需要手动删掉缓存目录。缓存键含目录，所以换目录打开会各渲染一次。
+
+图是带内部缩进的整块画，渲染时必须整块统一左偏移；用 `align="center"` 会逐行居中，行宽不等时每行被推不同距离，画面会歪、光环那侧被压扁。`assets/ascii_art/shu/` 另存了几份备选：`shu-halo-braille-20h.txt`（20×38 单色）、`shu-halo-braille-16h.txt`（16×35 单色）、`shu-halo-braille-color-22h.txt`（22×42 真彩仅前景）、`shu-halo-halfblock-24h.txt`（24×45 真彩）。换图时改 `init.lua` 里那段 `cmd` 和 `height` 即可，`chafa` 已不再需要。
 
 启动页和状态栏的强调色由 Matugen 生成的 `~/.cache/matugen/nvim-colors.lua` 提供：`primary` 用于图标和 Normal 状态，`secondary` 用于快捷键和 Insert 状态，`tertiary` 用于 Visual 状态，`error` 用于 Replace 状态。Tokyonight 仍负责语法高亮，透明背景继续交给 Foot。壁纸或深浅模式变化后，重启 Neovim，或在已打开的实例执行 `:MatugenReload` 读取当前调色板。
 
@@ -42,7 +46,7 @@ updated: 2026-09-09
 
 Neovim 本身只负责绘制透明背景，实际的半透明和模糊由 Foot 与窗口管理器提供：
 
-- 当前主题默认使用 `tokyonight-night`，编辑区、浮动窗口、文件树、Telescope 和 Snacks dashboard 的背景设为透明。
+- 当前主题默认使用 `tokyonight-night`，编辑区、浮动窗口、文件树、picker 和 Snacks dashboard 的背景设为透明。
 - Foot 的暗色配置使用 `alpha = 0.8` 和 `blur = yes`，因此通过 `foot -e nvim` 启动时会沿用终端的毛玻璃背景。
 - 透明效果依赖 Foot 和 compositor；从不支持透明/模糊的终端启动时，Neovim 只会显示终端的普通背景。
 
@@ -140,6 +144,7 @@ Neovim 是模态编辑器，有四种核心模式：
 | `<leader>fk` | 搜索快捷键列表 |
 | `<leader>fc` | 搜索命令列表 |
 | `<leader>s/` | 当前文件内模糊搜索 |
+| `<leader>fp` | picker 入口，列出所有可用搜索源 |
 
 ### 文件树 (e)
 
@@ -151,10 +156,26 @@ Neovim 是模态编辑器，有四种核心模式：
 
 | 按键 | 功能 |
 |------|------|
-| `<leader>bd` | 关闭当前文件 |
+| `<leader>bd` | 关闭当前文件（保留窗口布局） |
+| `<leader>bo` | 关闭其他所有文件 |
 | `<leader>bn` | 下一个文件 |
 | `<leader>bp` | 上一个文件 |
 | `<leader><leader>` | 切回上一个文件（最常用） |
+
+### Snacks 工具
+
+| 按键 | 功能 |
+|------|------|
+| `<leader>.` | 开关临时缓冲区（scratch，自动落盘） |
+| `<leader>tt` | 开关终端窗口 |
+| `<leader>sn` | 查看通知历史 |
+| `<leader>cR` | 重命名当前文件（LSP 同步引用） |
+| `<leader>z` | 开关专注模式（zen，自动开 dim） |
+| `<leader>Z` | 只放大当前窗口 |
+| `<leader>ud` | 开关作用域变暗 |
+| `<leader>ua` | 开关动画 |
+| `ii` / `ai` | 选中光标所在的最内层代码块（`yii` 复制、`dii` 删除） |
+| `[i` / `]i` | 跳到当前作用域的顶部 / 底部 |
 
 ### 窗口 (w)
 
@@ -168,8 +189,9 @@ Neovim 是模态编辑器，有四种核心模式：
 ### 代码 LSP
 
 LSP 在打开 `.html` / `.css` / `.lua` 等文件时自动激活。`nvim-lspconfig` 提供
-Neovim 0.11+ 的 `vim.lsp.config` 定义，`mason.nvim` 管理服务器可执行文件；当前启用
-`html` 和 `cssls`，Mason 会把自己的 `bin` 目录加入 Neovim 的 `PATH`。
+Neovim 0.11+ 的 `vim.lsp.config` 定义；当前启用 `html` 和 `cssls`，服务器可执行文件由
+`home/dev/nvim.nix` 的 `extraPackages` 提供（`vscode-html-languageserver`、
+`vscode-css-languageserver`），随 flake 锁定版本，不再由 neovim 自己下载。
 
 | 按键 | 功能 |
 |------|------|
@@ -230,11 +252,35 @@ Neovim 0.11+ 的 `vim.lsp.config` 定义，`mason.nvim` 管理服务器可执行
 | rose-pine | moon, dawn, main | 玫瑰暖色 |
 | kanagawa | wave, dragon, lotus | 浮世绘复古 |
 
-`<leader>tC` 打开 telescope 主题浏览器，**上下移动实时预览**，回车选中。主题背景已设为透明，默认的 `tokyonight-night` 会显示 Foot 的毛玻璃背景。
+`<leader>tC` 打开 picker 的配色列表，**上下移动实时预览**，回车选中。这是 picker 自带的 `colorschemes` 源，不需要额外写预览逻辑。主题背景已设为透明，默认的 `tokyonight-night` 会显示 Foot 的毛玻璃背景。
 
-### snacks.nvim — 启动导航页
+### snacks.nvim — 启动页与日常小工具
 
-Snacks dashboard 只在无文件参数启动时显示，上方用 `chafa` 将壁纸转换为彩色色块，下方提供按黄金分割比例收窄并居中的查找文件、浏览文件、新建文件、全文搜索、最近文件和退出六个入口；不显示额外标语。入口和操作见[启动导航页](#启动导航页)。
+Snacks dashboard 只在无文件参数启动时显示，上方用 `cat` 输出黍（Shu）头像素材（结果按目录缓存，见[启动导航页](#启动导航页)），下方提供按黄金分割比例收窄并居中的查找文件、浏览文件、新建文件、全文搜索、最近文件和退出六个入口；不显示额外标语。入口和操作见[启动导航页](#启动导航页)。
+
+除 dashboard 外还启用了下面这些模块。开关方式是 `home/dev/nvim/init.lua` 里 `require("snacks").setup` 表中的一个条目：写上就启用，删掉即关闭。
+
+| 模块 | 作用 |
+|------|------|
+| `notifier` | 接管 `vim.notify`，通知叠在右上角，`<leader>sn` 查看历史 |
+| `input` | 美化 `vim.ui.input` 输入框，`<leader>cR` 的重命名输入走它 |
+| `bigfile` | 打开大于 1.5MB 的文件时关掉 treesitter 和语法高亮，`filetype` 变为 `bigfile` |
+| `quickfile` | 超长单行文件（压缩产物等）跳过部分处理 |
+| `words` | LSP 激活后高亮光标下符号的其他引用 |
+| `scope` | 作用域文本对象 `ii` / `ai`，作用域跳转 `[i` / `]i`（取最内层块，不取整个函数） |
+| `bufdelete` | `<leader>bd` 关文件时保留窗口布局，不再挤掉分屏 |
+| `picker` | 模糊查找器，已取代 telescope；源覆盖文件、全文、缓冲区、帮助、命令、快捷键、当前文件行、配色 |
+| `scratch` | `<leader>.` 临时缓冲区，按目录、分支、文件类型落盘到 `~/.local/share/nvim/scratch` |
+| `terminal` | `<leader>tt` 开关一个可复用的终端窗口 |
+| `rename` | `<leader>cR` LSP 感知的文件重命名，改动同步到引用 |
+| `dim` | 光标所在作用域外变暗，启动时关闭，`<leader>ud` 开关 |
+| `animate` | 动画库，供 dim 使用（将来 scroll/indent 也用），`<leader>ua` 开关 |
+| `zen` | `<leader>z` 专注模式，`<leader>Z` 只放大当前窗口；进入时自动开 dim，退出时恢复原状态 |
+| `toggle` | zen 和 dim 的开关注册表，无直接入口 |
+| `statuscolumn` | 重画符号/数字/折叠那一列：行号保留，git 改动显示 `┃`，折叠显示 `v`，取代原来的 `signcolumn` |
+| `scroll` | 平滑滚动，默认 200ms；连续按方向键时用 50ms 的短动画。`<leader>ua` 关掉动画后即为瞬时滚动 |
+
+未启用的模块：`explorer`（与 nvim-tree 重复）、`indent`（与 ibl 重复）、`statuscolumn`、`scroll`、`dim`、`zen`、`animate`、`gitbrowse`、`gh`、`lazygit`。`image` 在 Foot 里用不了：snacks 走 Kitty 图形协议，Foot 只支持 sixel。`lazygit` 还需要额外安装 `lazygit` 二进制。
 
 ### lualine.nvim — Starship 风格状态栏
 
@@ -255,9 +301,9 @@ Snacks dashboard 只在无文件参数启动时显示，上方用 `chafa` 将壁
 | 删除 | `d` (delete) |
 | 重命名 | `r` (rename) |
 
-### telescope.nvim — 模糊搜索 `⚙️`
+### snacks.picker — 模糊搜索
 
-最常用的查找工具，模糊匹配文件名和内容。在 telescope 窗口内：`Ctrl+j/k` 移动，`Enter` 打开，`Esc` 退出。
+最常用的查找工具，全异步加载，文件多也不会卡。在 picker 窗口内：`Ctrl+j/k` 或 `j/k` 移动，`Enter` 打开，`Esc` 退出，`?` 看全部操作。
 
 已映射的搜索入口：
 
@@ -302,9 +348,13 @@ formatters_by_ft = {
 | LuaSnip | 代码片段引擎 | 否 |
 | friendly-snippets | 预置片段（if/for/fun 等） | 否 |
 
-### mason.nvim — LSP 安装器 `⚙️`
+### 语言服务器来源
 
-`:Mason` 打开面板，`i` 安装，`X` 卸载。你目前装了 `html`、`cssls`。需要新语言（如 Python 的 `pyright`）时自己装；Mason 只负责服务器文件，不提供 Neovim 配置。
+配置不使用 `mason.nvim`：服务器可执行文件全部来自 `home/dev/nvim.nix` 的 `extraPackages`
+（写入 wrapper 的 `PATH`），版本随 `pkgs` 锁定，`~/.local/share/nvim/mason` 不再需要。
+新增语言时，先在 `extraPackages` 里加对应包，再在 `init.lua` 用 `vim.lsp.config` +
+`vim.lsp.enable` 启用；`clangd`、`lua-language-server`、`pyright`、`bash-language-server`、
+`typescript-language-server` 已在 profile 中可用，可直接启用。
 
 ### nvim-lspconfig — LSP 配置
 
@@ -347,9 +397,9 @@ Treesitter 驱动的注释插件。`gcc` 注释/取消当前行，`gc` + 文本�
 |--------|------|-------------|
 | 必配 | `conform.nvim` | 每增加一个需要格式化的语言 |
 | 必配 | LSP (`vim.lsp.config`) | 每增加一个需要代码提示的语言 |
-| 选配 | `telescope.nvim` | 想加更多搜索快捷键时 |
+| 选配 | `snacks.picker` | 想加更多搜索源或改 picker 键位时 |
 | 选配 | `nvim-tree.lua` | 想改文件树行为时 |
-| 按需 | `snacks.nvim` | 想修改启动页图片、布局或入口时 |
+| 按需 | `snacks.nvim` | 想改启动页图片/布局，或增删 snacks 模块时 |
 | 按需 | `lualine.nvim` | 想修改底部状态栏组件或配色时 |
 | 按需 | `home/dev/nvim.nix` | 新增、删除或固定插件及 Treesitter 解析器时 |
 
@@ -396,7 +446,6 @@ gd           → 跳到定义
 |------|------|
 | `home/dev/nvim.nix` | 声明插件、Treesitter 解析器和额外工具 |
 | `home/dev/nvim/init.lua` | 配置插件行为、启动页、快捷键和主题 |
-| `:Mason` | 管理 LSP 语言服务器（不负责 Neovim 插件） |
 
 修改插件声明或 Lua 配置后，在仓库目录先做结构检查：
 
@@ -417,7 +466,8 @@ sudo nixos-rebuild switch --flake .
 
 ### 补全不工作
 
-`:LspInfo` — 检查 LSP 是否运行。未启动则 `:Mason` 确认服务器已安装。
+`:LspInfo` — 检查 LSP 是否运行。未启动则确认对应服务器已加入 `home/dev/nvim.nix` 的
+`extraPackages`，并在 `init.lua` 中用 `vim.lsp.enable` 启用。
 
 ### 插件报错
 

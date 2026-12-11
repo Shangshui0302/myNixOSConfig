@@ -27,7 +27,6 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
-require("mason").setup({})
 require("nvim-tree").setup({})
 require("which-key").setup({})
 require("conform").setup({
@@ -98,16 +97,13 @@ do
   })
 end
 
--- ===== Telescope =====
-require("telescope").setup({})
-
 -- ===== Dashboard =====
 local dashboard_actions = {
-  { icon = "", key = "f", desc = "Find File", action = ":Telescope find_files" },
+  { icon = "", key = "f", desc = "Find File", action = ":lua Snacks.picker.files()" },
   { icon = "", key = "e", desc = "Browse Files", action = ":NvimTreeToggle" },
   { icon = "", key = "n", desc = "New File", action = ":ene | startinsert" },
-  { icon = "", key = "g", desc = "Find Text", action = ":Telescope live_grep" },
-  { icon = "", key = "r", desc = "Recent Files", action = ":Telescope oldfiles" },
+  { icon = "", key = "g", desc = "Find Text", action = ":lua Snacks.picker.grep()" },
+  { icon = "", key = "r", desc = "Recent Files", action = ":lua Snacks.picker.recent()" },
   { icon = "", key = "q", desc = "Quit", action = ":qa" },
 }
 
@@ -138,18 +134,50 @@ local function dashboard_menu()
 end
 
 require("snacks").setup({
+  -- A module only runs when its table is present here; snacks enables every
+  -- table it receives. Delete a line to switch that module off again.
+  bigfile = { enabled = true, size = 1.5 * 1024 * 1024 },
+  quickfile = { enabled = true },
+  notifier = { enabled = true, timeout = 3000 },
+  input = { enabled = true },
+  words = { enabled = true, debounce = 150 },
+  -- Treesitter scope: `ii`/`ai` textobjects and `[i`/`]i` jumps come with it.
+  scope = { enabled = true },
+  terminal = { enabled = true },
+  scratch = { enabled = true },
+  rename = { enabled = true },
+  bufdelete = { enabled = true },
+  -- Fuzzy finder that replaced Telescope: files, grep, buffers, LSP, git, help.
+  picker = { enabled = true },
+  -- Dim everything outside the cursor scope; zen toggles it per window.
+  dim = { enabled = true },
+  -- Animation primitives used by dim (and by scroll/indent if they get enabled).
+  animate = { enabled = true },
+  zen = { enabled = true },
+  -- Registry behind the zen and dim toggles.
+  toggle = { enabled = true },
+  -- Sign/fold/git column rendered by snacks instead of the plain sign column.
+  statuscolumn = { enabled = true },
+  -- Smooth scrolling; <leader>ua turns the underlying animations off.
+  scroll = { enabled = true },
   dashboard = {
     enabled = true,
     width = 64,
     sections = {
       {
         section = "terminal",
-        -- Keep the display job alive so Snacks does not append a process-exit line.
-        cmd = "chafa --format symbols --symbols vhalf --size 64x28 /home/lishangshui/Pictures/Wallpapers/yamadaryou_glasses_headsphone.png; exec tail -f /dev/null",
-        -- chafa preserves the source ratio and emits 22 rows within the 64x28 limit.
-        height = 22,
+        -- 黍（Shu）头像：assets/ascii_art/shu/shu-halo-halfblock-22h.txt，22x41，24 位真彩。
+        -- Home Manager 把它装到 ~/.config/nvim/art/；`cat` 原样输出转义序列，
+        -- 所以颜色就是文件里烤好的那套，不跟主题走。行首缩进是画的一部分，
+        -- 因此不要再套 align=center，否则每行会被推不同距离而错位。
+        cmd = 'cat "$HOME/.config/nvim/art/shu-halo-halfblock-22h.txt"',
+        height = 23,
         width = 64,
         padding = 2,
+        -- Snacks caches the job output in ~/.cache/nvim/snacks keyed by cmd and cwd
+        -- and only saves it once the job exits; the art is static, so keep the
+        -- cached render ~forever instead of the 3600s default.
+        ttl = 86400 * 365,
       },
       dashboard_menu,
     },
@@ -187,8 +215,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end,
 })
 
--- nvim-lspconfig supplies the html/cssls definitions; Mason prepends its bin
--- directory to PATH, so the installed language servers remain user-managed.
+-- nvim-lspconfig supplies the html/cssls definitions; the servers themselves come
+-- from the wrapper's extraPackages, so they are pinned by the flake.
 vim.lsp.config("html", {})
 vim.lsp.config("cssls", {})
 vim.lsp.enable("html")
@@ -219,23 +247,26 @@ vim.keymap.set("n", ";", ":", { desc = "Enter command mode" })
 vim.keymap.set("i", "jk", "<Esc>", { desc = "Exit insert mode" })
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear search highlight" })
 
--- Telescope
-vim.keymap.set("n", "<leader>ff", "<cmd>Telescope find_files<cr>", { desc = "Find Files" })
-vim.keymap.set("n", "<leader>fg", "<cmd>Telescope live_grep<cr>", { desc = "Live Grep" })
-vim.keymap.set("n", "<leader>fb", "<cmd>Telescope buffers<cr>", { desc = "Buffers" })
-vim.keymap.set("n", "<leader>fh", "<cmd>Telescope help_tags<cr>", { desc = "Help Tags" })
-vim.keymap.set("n", "<leader>fw", "<cmd>Telescope grep_string<cr>", { desc = "Grep word" })
-vim.keymap.set("n", "<leader>fr", "<cmd>Telescope oldfiles<cr>", { desc = "Recent files" })
-vim.keymap.set("n", "<leader>fk", "<cmd>Telescope keymaps<cr>", { desc = "Keymaps" })
-vim.keymap.set("n", "<leader>fc", "<cmd>Telescope commands<cr>", { desc = "Commands" })
-vim.keymap.set("n", "<leader>s/", "<cmd>Telescope current_buffer_fuzzy_find<cr>", { desc = "Find in buffer" })
+-- Picker
+vim.keymap.set("n", "<leader>ff", function() Snacks.picker.files() end, { desc = "Find Files" })
+vim.keymap.set("n", "<leader>fg", function() Snacks.picker.grep() end, { desc = "Live Grep" })
+vim.keymap.set("n", "<leader>fb", function() Snacks.picker.buffers() end, { desc = "Buffers" })
+vim.keymap.set("n", "<leader>fh", function() Snacks.picker.help() end, { desc = "Help Tags" })
+vim.keymap.set("n", "<leader>fw", function() Snacks.picker.grep_word() end, { desc = "Grep word" })
+vim.keymap.set("n", "<leader>fr", function() Snacks.picker.recent() end, { desc = "Recent files" })
+vim.keymap.set("n", "<leader>fk", function() Snacks.picker.keymaps() end, { desc = "Keymaps" })
+vim.keymap.set("n", "<leader>fc", function() Snacks.picker.commands() end, { desc = "Commands" })
+vim.keymap.set("n", "<leader>s/", function() Snacks.picker.lines() end, { desc = "Find in buffer" })
+vim.keymap.set("n", "<leader>fp", function() Snacks.picker.pick() end, { desc = "All sources" })
 
 -- File tree
 vim.keymap.set("n", "<C-n>", "<cmd>NvimTreeToggle<cr>", { desc = "Toggle file tree" })
 vim.keymap.set("n", "<leader>e", "<cmd>NvimTreeToggle<cr>", { desc = "Toggle file tree" })
 
 -- Buffer
-vim.keymap.set("n", "<leader>bd", "<cmd>bd<cr>", { desc = "Delete buffer" })
+-- snacks.bufdelete keeps the window layout, so <leader>bd no longer reshuffles splits.
+vim.keymap.set("n", "<leader>bd", function() Snacks.bufdelete() end, { desc = "Delete buffer" })
+vim.keymap.set("n", "<leader>bo", function() Snacks.bufdelete.other() end, { desc = "Delete other buffers" })
 vim.keymap.set("n", "<leader>bn", "<cmd>bnext<cr>", { desc = "Next buffer" })
 vim.keymap.set("n", "<leader>bp", "<cmd>bprev<cr>", { desc = "Prev buffer" })
 vim.keymap.set("n", "<leader><leader>", "<cmd>e #<cr>", { desc = "Last buffer" })
@@ -260,22 +291,20 @@ vim.keymap.set("n", "<leader>tw", "<cmd>set wrap!<cr>", { desc = "Line wrap" })
 -- Quit
 vim.keymap.set("n", "<leader>qq", "<cmd>qa<cr>", { desc = "Quit nvim" })
 
+-- Snacks
+vim.keymap.set("n", "<leader>.", function() Snacks.scratch() end, { desc = "Toggle scratch buffer" })
+vim.keymap.set("n", "<leader>tt", function() Snacks.terminal() end, { desc = "Toggle terminal" })
+vim.keymap.set("n", "<leader>sn", function() Snacks.notifier.show_history() end, { desc = "Notification history" })
+vim.keymap.set("n", "<leader>cR", function() Snacks.rename.rename_file() end, { desc = "Rename file" })
+vim.keymap.set("n", "<leader>z", function() Snacks.zen() end, { desc = "Zen mode" })
+vim.keymap.set("n", "<leader>Z", function() Snacks.zen.zoom() end, { desc = "Zoom window" })
+vim.keymap.set("n", "<leader>ud", function() Snacks.toggle.dim():toggle() end, { desc = "Toggle dimming" })
+vim.keymap.set("n", "<leader>ua", function() Snacks.toggle.animate():toggle() end, { desc = "Toggle animations" })
+
 -- ===== Theme picker (live preview) =====
-vim.keymap.set("n", "<leader>tC", function()
-  local apply = function(buf)
-    local entry = require("telescope.actions.state").get_selected_entry()
-    if entry then vim.cmd.colorscheme(entry.value) end
-  end
-  require("telescope.builtin").colorscheme({
-    attach_mappings = function(_, map)
-      map("i", "<Down>", function(buf) require("telescope.actions").move_selection_next(buf); apply(buf) end)
-      map("i", "<Up>",   function(buf) require("telescope.actions").move_selection_previous(buf); apply(buf) end)
-      map("n", "j",      function(buf) require("telescope.actions").move_selection_next(buf); apply(buf) end)
-      map("n", "k",      function(buf) require("telescope.actions").move_selection_previous(buf); apply(buf) end)
-      return true
-    end,
-  })
-end, { desc = "Theme browser (live)" })
+-- The colorschemes source previews each theme while the cursor moves and
+-- applies the selected one on confirm.
+vim.keymap.set("n", "<leader>tC", function() Snacks.picker.colorschemes() end, { desc = "Theme browser (live)" })
 
 -- ===== Colorscheme =====
 vim.opt.termguicolors = true
@@ -301,10 +330,6 @@ local transparent_groups = {
   "SignColumn", "FoldColumn", "LineNr", "CursorLineNr", "CursorLine",
   "EndOfBuffer", "MsgArea", "StatusLine", "StatusLineNC", "WinSeparator",
   "NvimTreeNormal", "NvimTreeNormalNC", "NvimTreeEndOfBuffer",
-  "TelescopeNormal", "TelescopeBorder", "TelescopePromptNormal",
-  "TelescopePromptBorder", "TelescopeResultsNormal", "TelescopeResultsBorder",
-  "TelescopePromptTitle", "TelescopeResultsTitle", "TelescopePreviewNormal",
-  "TelescopePreviewBorder", "TelescopePreviewTitle",
   "SnacksDashboardNormal", "SnacksDashboardNormalNC",
   "SnacksDashboardHeader", "SnacksDashboardIcon", "SnacksDashboardKey",
   "SnacksDashboardDesc", "SnacksDashboardFooter",
