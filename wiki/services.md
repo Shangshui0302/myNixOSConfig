@@ -210,8 +210,6 @@ TLP 日志里那句 `Setting battery charge thresholds...done.` 是通用输出�
 
 `services.howdy` 启用 IR 红外人脸解锁，摄像头使用稳定路径 `/dev/v4l/by-path/pci-0000:64:00.4-usb-0:1:1.2-video-index0`，格式 `v4l2`，`dark_threshold = 100`。路径配置在 `settings.video.device_path`；本机 RGB 与 IR 接口共享 `by-id` 名称，因此使用区分接口的 `by-path`。基础层通过 `security.pam.services` 以 `sufficient` 控制集成到 sudo / su / login，主 DE 专属的 greetd / noctalia 由 `host/de/greeter.nix` 接入。PAM 细节见 [PAM 认证](security/pam.md)。
 
-Howdy 专用的 OpenCV 保留 GTK 测试窗口与 V4L2 摄像头支持，只关闭未使用的 VTK 三维可视化依赖。此设置位于 `host/base/services.nix` 的 `services.howdy.package`，不改变其他应用使用的 OpenCV，也不改变 PAM 认证规则。
-
 ## 权限与安全
 
 - `security.polkit` 启用，主 DE 会话在 `host/de/greeter.nix` 添加规则允许 `wheel` 组用户应用 Noctalia 外观（`org.noctalia.greeter.apply-appearance`）。
@@ -249,7 +247,6 @@ nmcli device status               # 网络连接状态
 - **扫脸成功却报 `Not authorized`**：同时检查 `journalctl -b -t pam_howdy` 和 `journalctl --user -b -u plasma-polkit-agent`。若仍看到旧 hyprpolkitagent 弹窗或其崩溃日志，先确认配置已应用、旧代理已退出；不要以放宽授权规则处理界面故障。
 - **KDE 代理报 `module "kvantum" is not installed`**：这是 Qt Quick 样式选择错误，弹窗加载失败可导致代理崩溃和 `Not authorized`，请求尚未进入人脸认证。检查 `systemctl --user show plasma-polkit-agent -p Environment` 是否包含 `QT_QUICK_CONTROLS_STYLE=org.kde.desktop`，并用 `systemctl --user show plasma-polkit-agent -p UnsetEnvironment` 确认排除了 `QT_STYLE_OVERRIDE`；修改由 Home Manager 管理的服务配置并应用，不要修改 PAM 或授权规则。
 - **GUI 授权没有认证窗口**：确认当前图形会话中 `plasma-polkit-agent.service` 正在运行，并检查 PAM 的 `polkit-1` 服务；shell 切换不应停止该会话服务。
-- **构建 Howdy 时 VTK 报 `Could not find the PEGTL external dependency`**：Howdy 的包定制关闭其不需要的 VTK 依赖以避开此故障；无需在宿主机额外安装 PEGTL。后续升级 nixpkgs 时，先验证默认包能否构建，再决定是否移除此定制。检查时构建实际服务包：`nix build .#nixosConfigurations.MechRevo-NixOS.config.services.howdy.package --no-link -L`。
 
 ## 相关链接
 

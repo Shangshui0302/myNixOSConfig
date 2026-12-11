@@ -245,12 +245,6 @@ in
   programs.bash = {
     enable = true;
     initExtra = ''
-      # kmscon raw VT 模式下 pam_systemd 可能没注入 session 变量，兜底
-      if [ -z "$XDG_RUNTIME_DIR" ] && [ -d "/run/user/$(id -u)" ]; then
-        export XDG_RUNTIME_DIR="/run/user/$(id -u)"
-        export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
-      fi
-
       # headless profile 使用启动环境；保留用户已设置的值（包括空值）。
       if [ -z "''${DEEPSEEK_API_KEY+x}" ]; then
         if _dsh_key=$(${dshApiKey}) && [ -n "$_dsh_key" ]; then

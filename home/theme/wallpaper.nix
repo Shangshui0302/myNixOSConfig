@@ -18,27 +18,13 @@ let
 in
 {
   # 壁纸管理与主题模式解耦：waypaper 只传递新壁纸，theme-apply 决定当前深浅模式。
-  # swww 在 nixpkgs 已改名 awww（同作者 LGFae 继任，提供 awww/awww-daemon），waypaper 2.8 原生支持 awww 后端。
+  # swww 在 nixpkgs 已改名 awww（同作者 LGFae 继任），waypaper 2.8 原生支持 awww 后端；
+  # 使用 HM 原生 services.awww 管理安装包与用户服务（awww.service）。
   home.packages = [
     pkgs.waypaper
-    pkgs.awww
   ];
 
-  # awww daemon：waypaper 设置壁纸的后端（awww-daemon 前台运行）
-  systemd.user.services.awww-daemon = {
-    Unit = {
-      Description = "awww daemon";
-      After = [ "graphical-session.target" ];
-      PartOf = [ "graphical-session.target" ];
-    };
-    Service = {
-      ExecStart = "${pkgs.awww}/bin/awww-daemon";
-      Restart = "on-failure";
-    };
-    Install = {
-      WantedBy = [ "graphical-session.target" ];
-    };
-  };
+  services.awww.enable = true;
 
   # waypaper 运行时需写 config.ini（保存当前壁纸等）；Nix symlink 只读会导致
   # "Could not save config file due to permission error" 且 post_command 不触发。

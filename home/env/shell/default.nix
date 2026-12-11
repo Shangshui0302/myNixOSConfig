@@ -20,6 +20,8 @@
     find = "fd";
     top = "btop";
     tree = "eza --tree --icons=auto";
-    snvim = "sudo HOME=$HOME XDG_CONFIG_HOME=$XDG_CONFIG_HOME XDG_DATA_HOME=$XDG_DATA_HOME nvim";
+    # host/base/desktop.nix sets SUDO_EDITOR = "nvim"; sudoedit avoids creating
+    # root-owned state/cache files under $HOME.
+    snvim = "sudoedit";
   };
 }
