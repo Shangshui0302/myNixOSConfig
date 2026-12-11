@@ -104,10 +104,14 @@ if name == 'fcitx5-remote' and os.environ.get('REMOTE_FAIL') == '1': sys.exit(1)
     def test_cache_explicit_wallpaper_and_unchanged_files(self):
         self.assertEqual(self.run_apply('dark').returncode, 0)
         target = self.home / '.cache/matugen/nvim-colors.lua'
+        self.assertEqual(target.read_text(), 'content dark/nvim-colors.lua')
         before = target.stat().st_ino
         self.log.unlink()
         self.assertEqual(self.run_apply('dark').returncode, 0)
         self.assertEqual(target.stat().st_ino, before)
+        self.assertEqual(self.run_apply('light').returncode, 0)
+        self.assertEqual(target.stat().st_ino, before)
+        self.assertEqual(target.read_text(), 'content dark/nvim-colors.lua')
         self.assertFalse(any(x.startswith('matugen ') for x in self.calls()))
         self.assertEqual(self.run_apply('dark', str(self.wallpaper)).returncode, 0)
         self.assertFalse(any(x.startswith('matugen ') for x in self.calls()))

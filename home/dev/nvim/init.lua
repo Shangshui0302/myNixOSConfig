@@ -1,5 +1,11 @@
+if vim.loader then
+  vim.loader.enable()
+end
+
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
 
 -- Plugins are installed by Home Manager, so startup does not clone or update
 -- anything from the network.
@@ -8,7 +14,7 @@ vim.g.maplocalleader = " "
 require("tokyonight").setup({ style = "night", transparent = true })
 require("catppuccin").setup({ flavour = "mocha", transparent_background = true })
 require("rose-pine").setup({ variant = "moon", styles = { transparency = true } })
-require("kanagawa").setup({})
+require("kanagawa").setup({ transparent = true })
 
 -- ===== UI =====
 require("smear_cursor").setup({
@@ -20,19 +26,37 @@ require("smear_cursor").setup({
 
 require("nvim-treesitter").setup({})
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "bash", "css", "html", "lua", "markdown", "nix", "vim", "vimdoc" },
   callback = function(args)
-    pcall(vim.treesitter.start, args.buf)
-    vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+    local buf = args.buf
+    if not pcall(vim.treesitter.start, buf) then
+      return
+    end
+    local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+    if lang and vim.treesitter.query.get(lang, "indents") then
+      vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+    end
   end,
 })
 
 require("nvim-tree").setup({})
-require("which-key").setup({})
+require("which-key").setup({
+  spec = {
+    { "<leader>b", group = "Buffer" },
+    { "<leader>c", group = "Code" },
+    { "<leader>f", group = "Find / File" },
+    { "<leader>h", group = "Git Hunk" },
+    { "<leader>q", group = "Quit" },
+    { "<leader>r", group = "Refactor" },
+    { "<leader>s", group = "Search / Snacks" },
+    { "<leader>t", group = "Toggle / Terminal" },
+    { "<leader>u", group = "UI" },
+    { "<leader>w", group = "Window" },
+  },
+})
 require("conform").setup({
   formatters_by_ft = { lua = { "stylua" } },
   format_on_save = function()
-    return { timeout_ms = 500, lsp_fallback = true }
+    return { timeout_ms = 500, lsp_format = "fallback" }
   end,
 })
 require("nvim-autopairs").setup({})
@@ -95,6 +119,9 @@ do
       { name = "async_path" },
     }),
   })
+
+  local cmp_autopairs = require("nvim-autopairs.completion.cmp")
+  cmp.event:on("confirm_done", cmp_autopairs.on_confirm_done())
 end
 
 -- ===== Dashboard =====
@@ -166,13 +193,13 @@ require("snacks").setup({
     sections = {
       {
         section = "terminal",
-        -- 黍（Shu）头像：assets/ascii_art/shu/shu-halo-halfblock-22h.txt，22x41，24 位真彩。
-        -- Home Manager 把它装到 ~/.config/nvim/art/；`cat` 原样输出转义序列，
-        -- 所以颜色就是文件里烤好的那套，不跟主题走。行首缩进是画的一部分，
-        -- 因此不要再套 align=center，否则每行会被推不同距离而错位。
+        -- 黍（Shu）头像：assets/ascii_art/shu/shu-halo-halfblock-22h.txt，22x44，
+        -- 按 Foot 所用 Iosevka 2.5:1 单元纵横比校准，24 位真彩（半块主体 + 盲文光环）。
+        -- 通过整块左缩进 indent=10 在 64 列面板中居中，与下方菜单对齐。
         cmd = 'cat "$HOME/.config/nvim/art/shu-halo-halfblock-22h.txt"',
         height = 23,
-        width = 64,
+        width = 44,
+        indent = 10,
         padding = 2,
         -- Snacks caches the job output in ~/.cache/nvim/snacks keyed by cmd and cwd
         -- and only saves it once the job exits; the art is static, so keep the
@@ -202,29 +229,56 @@ vim.api.nvim_create_autocmd("User", {
   end,
 })
 -- ===== LSP (built-in, Neovim 0.11+) =====
+vim.lsp.config("*", {
+  capabilities = require("cmp_nvim_lsp").default_capabilities(),
+})
+
 vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(args)
     local map = function(keys, func, desc)
       vim.keymap.set("n", keys, func, { buffer = args.buf, desc = desc })
     end
     map("gd", vim.lsp.buf.definition, "[G]o to [D]efinition")
-    map("gr", vim.lsp.buf.references, "[G]o to [R]eferences")
+    -- Keep Neovim 0.11+ built-in grr/gri/grt/grn/gra free of a `gr` prefix delay.
     map("K", vim.lsp.buf.hover, "Hover")
     map("<leader>rn", vim.lsp.buf.rename, "[R]e[n]ame")
     map("<leader>ca", vim.lsp.buf.code_action, "[C]ode [A]ction")
   end,
 })
 
--- nvim-lspconfig supplies the html/cssls definitions; the servers themselves come
--- from the wrapper's extraPackages, so they are pinned by the flake.
-vim.lsp.config("html", {})
-vim.lsp.config("cssls", {})
-vim.lsp.enable("html")
-vim.lsp.enable("cssls")
+vim.lsp.config("lua_ls", {
+  settings = {
+    Lua = {
+      runtime = { version = "LuaJIT" },
+      diagnostics = { globals = { "vim", "Snacks" } },
+      workspace = { checkThirdParty = false },
+    },
+  },
+})
+
+-- html/cssls come from programs.neovim.extraPackages; the rest are installed
+-- in the user profile by home/dev/tools.nix.
+vim.lsp.enable({
+  "html",
+  "cssls",
+  "nixd",
+  "lua_ls",
+  "bashls",
+  "clangd",
+  "pyright",
+  "rust_analyzer",
+  "gopls",
+  "ts_ls",
+  "jsonls",
+  "yamlls",
+  "taplo",
+})
 
 -- ===== Options =====
 vim.opt.clipboard = "unnamedplus"
 vim.opt.cursorline = true
+vim.opt.cursorlineopt = "number"
+vim.opt.fillchars:append({ eob = " " })
 vim.opt.expandtab = true
 vim.opt.shiftwidth = 2
 vim.opt.tabstop = 2
@@ -244,7 +298,6 @@ vim.opt.timeoutlen = 400
 
 -- ===== Keymaps =====
 vim.keymap.set("n", ";", ":", { desc = "Enter command mode" })
-vim.keymap.set("i", "jk", "<Esc>", { desc = "Exit insert mode" })
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "Clear search highlight" })
 
 -- Picker
@@ -308,9 +361,11 @@ vim.keymap.set("n", "<leader>tC", function() Snacks.picker.colorschemes() end, {
 
 -- ===== Colorscheme =====
 vim.opt.termguicolors = true
+vim.opt.background = "dark"
 
--- Neovim is rendered inside Foot. Transparent highlight groups let Foot's
--- existing terminal alpha/blur show through instead of painting a second opaque pane.
+-- Neovim is rendered inside Foot (always dark). Transparent highlight groups
+-- let Foot's existing terminal alpha/blur show through instead of painting a
+-- second opaque pane, while Matugen supplies the dark wallpaper accents.
 local matugen_palette_path = vim.fn.expand("~/.cache/matugen/nvim-colors.lua")
 local matugen_colors = {}
 
@@ -327,9 +382,9 @@ load_matugen_colors()
 
 local transparent_groups = {
   "Normal", "NormalNC", "NormalFloat", "FloatBorder", "FloatTitle",
-  "SignColumn", "FoldColumn", "LineNr", "CursorLineNr", "CursorLine",
-  "EndOfBuffer", "MsgArea", "StatusLine", "StatusLineNC", "WinSeparator",
-  "NvimTreeNormal", "NvimTreeNormalNC", "NvimTreeEndOfBuffer",
+  "SignColumn", "FoldColumn", "LineNr", "LineNrAbove", "LineNrBelow",
+  "CursorLineNr", "EndOfBuffer", "MsgArea", "StatusLine", "StatusLineNC",
+  "WinSeparator", "NvimTreeNormal", "NvimTreeNormalNC", "NvimTreeEndOfBuffer",
   "SnacksDashboardNormal", "SnacksDashboardNormalNC",
   "SnacksDashboardHeader", "SnacksDashboardIcon", "SnacksDashboardKey",
   "SnacksDashboardDesc", "SnacksDashboardFooter",
@@ -341,6 +396,29 @@ local function apply_transparency()
     hl.bg = "none"
     vim.api.nvim_set_hl(0, group, hl)
   end
+
+  -- Keep secondary UI text bright over Foot's translucent dark background
+  -- instead of dark slate/navy tones that blend into the wallpaper.
+  local muted_fg = palette_color("outline", "#8a919c")
+  local bright_muted_fg = palette_color("on_surface_variant", "#b8c0d0")
+  local primary_fg = palette_color("primary", "#9bcbff")
+
+  local comment_hl = vim.api.nvim_get_hl(0, { name = "Comment", link = false })
+  comment_hl.fg = bright_muted_fg
+  vim.api.nvim_set_hl(0, "Comment", comment_hl)
+
+  for _, group in ipairs({
+    "LineNr", "LineNrAbove", "LineNrBelow",
+    "NonText", "Whitespace", "SpecialKey",
+    "WinSeparator", "FloatBorder", "IblIndent",
+  }) do
+    local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+    hl.fg = muted_fg
+    vim.api.nvim_set_hl(0, group, hl)
+  end
+
+  vim.api.nvim_set_hl(0, "CursorLineNr", { fg = primary_fg, bg = "none", bold = true })
+
   local dashboard_colors = {
     SnacksDashboardIcon = "primary",
     SnacksDashboardDesc = "on_surface",
@@ -355,9 +433,14 @@ local function apply_transparency()
   end
 end
 
-vim.api.nvim_create_autocmd("ColorScheme", { callback = apply_transparency })
-vim.cmd.colorscheme("tokyonight-night")
-apply_transparency()
+vim.api.nvim_create_autocmd("ColorScheme", {
+  callback = function()
+    if vim.g.colors_name ~= "matugen" then
+      apply_transparency()
+    end
+  end,
+})
+vim.cmd.colorscheme("matugen")
 
 -- ===== Starship-inspired statusline =====
 -- Keep the editing-relevant parts of Starship; shell-only modules such as
@@ -368,9 +451,11 @@ local function starship_colors()
     green = palette_color("primary", "#abe15b"),
     blue = palette_color("secondary", "#33adff"),
     purple = palette_color("tertiary", "#bb88ee"),
-    yellow = palette_color("secondary_container", "#ffd242"),
+    -- Avoid Material3 dark *_container tokens (tone 30) for foreground labels;
+    -- use bright on_*_container tokens (tone 90) so text stays legible over Foot.
+    yellow = palette_color("on_secondary_container", "#ffd242"),
     red = palette_color("error", "#ff2740"),
-    cyan = palette_color("primary_container", "#5fafd7"),
+    cyan = palette_color("on_primary_container", "#5fafd7"),
     white = palette_color("on_surface", "#e0e2e8"),
   }
 end
@@ -464,7 +549,7 @@ local function setup_lualine()
       },
       lualine_y = { "progress" },
       lualine_z = {
-        { clock, color = { fg = colors.white, gui = "bold" } },
+        { clock },
         "location",
       },
     },
@@ -475,7 +560,11 @@ setup_lualine()
 
 vim.api.nvim_create_user_command("MatugenReload", function()
   load_matugen_colors()
-  apply_transparency()
+  if vim.g.colors_name == "matugen" then
+    vim.cmd.colorscheme("matugen")
+  else
+    apply_transparency()
+  end
   setup_lualine()
   require("lualine").refresh()
   vim.cmd("redrawstatus")

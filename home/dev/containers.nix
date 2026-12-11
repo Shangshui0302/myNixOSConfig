@@ -71,6 +71,34 @@ let
         };
       }
       {
+        name = "${containerHome}/.config/nvim/colors";
+        value = {
+          source = hostLink ".config/nvim/colors";
+          force = true;
+        };
+      }
+      {
+        name = "${containerHome}/.config/nvim/art";
+        value = {
+          source = hostLink ".config/nvim/art";
+          force = true;
+        };
+      }
+      {
+        name = "${containerHome}/.local/share/nvim/site/pack/hm";
+        value = {
+          source = hostLink ".local/share/nvim/site/pack/hm";
+          force = true;
+        };
+      }
+      {
+        name = "${containerHome}/.cache/matugen/nvim-colors.lua";
+        value = {
+          source = hostLink ".cache/matugen/nvim-colors.lua";
+          force = true;
+        };
+      }
+      {
         name = "${containerHome}/.local/bin/nvim";
         value = {
           source = "${config.programs.neovim.finalPackage}/bin/nvim";

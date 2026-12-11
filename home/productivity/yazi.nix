@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ config, pkgs, lib, ... }:
 
 let
   # Yazi theme — myargonaut
@@ -220,7 +220,7 @@ in
       };
       preview = { tab_size = 4; max_width = 1000; max_height = 1000; };
       opener = {
-        edit = [{ run = "${pkgs.neovim}/bin/nvim %s"; block = true; for = "unix"; }];
+        edit = [{ run = "${config.programs.neovim.finalPackage}/bin/nvim %s"; block = true; for = "unix"; }];
         play = [{ run = "${pkgs.mpv}/bin/mpv %s"; orphan = true; for = "unix"; }];
       };
       open.prepend_rules = [

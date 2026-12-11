@@ -38,10 +38,6 @@ let
           output = "${mode}/fcitx5/highlight.svg";
         }
         {
-          input = modeTemplate mode "nvim" ./matugen/nvim-colors.lua.tpl;
-          output = "${mode}/nvim-colors.lua";
-        }
-        {
           input = modeTemplate mode "zellij" ./matugen/zellij-theme.kdl.tpl;
           output = "${mode}/zellij.kdl";
         }
@@ -55,6 +51,10 @@ let
       inherit cacheRoot kdeGlobals;
       matugen = "${pkgs.matugen}/bin/matugen";
       templates = appTemplates ++ [
+        {
+          input = modeTemplate "dark" "nvim" ./matugen/nvim-colors.lua.tpl;
+          output = "dark/nvim-colors.lua";
+        }
         {
           input = modeTemplate "dark" "btop" ./matugen/btop.theme.tpl;
           output = "dark/btop.theme";
@@ -84,7 +84,7 @@ let
   # Shared apps keep their existing theme names. Only this variant points those
   # names into its private cache; the main runtime owns its original files.
   appFiles = {
-    ".cache/matugen/nvim-colors.lua" = "selected/nvim-colors.lua";
+    ".cache/matugen/nvim-colors.lua" = "current/dark/nvim-colors.lua";
     ".config/zellij/themes/matugen.kdl" = "selected/zellij.kdl";
     ".config/btop/themes/matugen.theme" = "current/dark/btop.theme";
     ".config/yazi/flavors/matugen-runtime.yazi/flavor.toml" = "current/dark/yazi.toml";

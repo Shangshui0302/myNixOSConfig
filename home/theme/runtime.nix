@@ -48,8 +48,9 @@ let
   # Yazi runs in the same dark Foot terminal and keeps a dark background while
   # its semantic accents follow the wallpaper palette.
   yaziDarkTemplate = mkMatugenModeTemplate "dark" "yazi-flavor" ./matugen/yazi-flavor.toml.tpl;
-  # Neovim consumes a small Lua palette for its dashboard and statusline.
-  nvimColorsTemplate = mode: mkMatugenModeTemplate mode "nvim-colors" ./matugen/nvim-colors.lua.tpl;
+  # Neovim runs in the dark Foot terminal, so it always consumes Matugen's dark
+  # palette for its dashboard, statusline, and subtle UI accents.
+  nvimDarkTemplate = mkMatugenModeTemplate "dark" "nvim-colors" ./matugen/nvim-colors.lua.tpl;
 
   # Matugen writes here first.  The shell script copies a complete staging tree
   # into a content-addressed cache only after every template succeeded.
@@ -190,12 +191,8 @@ let
     input_path = '${matugenModeTemplates.dark.modernz}'
     output_path = '${matugenOutputRoot}/dark/mpv/script-opts/modernz.conf'
 
-    [templates.nvim-colors-light]
-    input_path = '${nvimColorsTemplate "light"}'
-    output_path = '${matugenOutputRoot}/light/nvim-colors.lua'
-
     [templates.nvim-colors-dark]
-    input_path = '${nvimColorsTemplate "dark"}'
+    input_path = '${nvimDarkTemplate}'
     output_path = '${matugenOutputRoot}/dark/nvim-colors.lua'
 
     [templates.gtk3-light]

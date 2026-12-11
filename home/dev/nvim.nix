@@ -14,11 +14,15 @@ let
       bash
       css
       html
+      json
       lua
       markdown
       nix
+      regex
+      toml
       vim
       vimdoc
+      yaml
     ]))
     nvim-lspconfig
     nvim-cmp
@@ -56,7 +60,10 @@ in
     ];
   };
 
-  # 黍（Shu）头像素材，dashboard 用 `cat` 直接输出这份文件。
+  # 独立深色 Matugen 配色主题（:colorscheme matugen）。
+  xdg.configFile."nvim/colors/matugen.lua".source = ./nvim/colors/matugen.lua;
+
+  # 黍（Shu）头像素材（22×44，按 Iosevka 2.5:1 字形比例校准），dashboard 用 `cat` 输出。
   xdg.configFile."nvim/art/shu-halo-halfblock-22h.txt".source =
     ../../assets/ascii_art/shu/shu-halo-halfblock-22h.txt;
 

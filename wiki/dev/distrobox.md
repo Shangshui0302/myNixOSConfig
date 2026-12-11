@@ -125,8 +125,8 @@ Home Manager 在每个 `~/distrobox/<name>` 中维护以下入口：
 
 - `.bashrc`、`.config/fish`、`.config/starship.toml` 指向主机当前 Home Manager 配置；
 - `.config/blesh/init.sh` 指向主机 ble.sh 配置；
-- `.config/nvim/init.lua` 使用 `home/dev/nvim/init.lua`；
-- `.local/bin/nvim` 指向 `programs.neovim.finalPackage`，复用主机的 Nix 插件闭包；
+- `.config/nvim/init.lua` 使用 `home/dev/nvim/init.lua`，同时链接宿主的 `.config/nvim/colors`、`.config/nvim/art`、`.local/share/nvim/site/pack/hm` 和 `.cache/matugen/nvim-colors.lua`；
+- `.local/bin/nvim` 指向 `programs.neovim.finalPackage`，复用主机的 Nix 插件闭包与 `extraPackages`；
 - `.local/bin/starship` 指向 Nix 提供的 Starship；
 - `.local/bin/xdg-open` 通过 `host-spawn` 调用宿主默认应用，并固定使用宿主 Home
   作为工作目录，避免容器中的 `/run/host/...` 路径导致启动失败；

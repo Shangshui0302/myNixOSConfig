@@ -69,7 +69,6 @@
       dark/strata/themes/matugen.toml
       light/mpv/script-opts/modernz.conf
       dark/mpv/script-opts/modernz.conf
-      light/nvim-colors.lua
       dark/nvim-colors.lua
       dual/gtk3-light/colors.css
       dual/gtk3-dark/colors.css
@@ -241,8 +240,8 @@
     copy_atomic "$cache_dir/dual/gtk4/colors.css" \
       "$HOME/.themes/Material-Gnome-Matugen/gtk-4.0/colors.css"
 
-    # Publish Neovim's current mode from the wallpaper cache.
-    copy_atomic "$cache_dir/$mode/nvim-colors.lua" \
+    # Neovim runs in the dark Foot terminal and always consumes the dark palette.
+    copy_atomic "$cache_dir/dark/nvim-colors.lua" \
       "$HOME/.cache/matugen/nvim-colors.lua"
 
     copy_atomic "$cache_dir/$mode/caelestia/scheme.json" \

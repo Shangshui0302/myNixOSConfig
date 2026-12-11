@@ -23,7 +23,7 @@ updated: 2026-12-11
 
 ## 启动导航页
 
-直接运行 `nvim`（不带文件参数）会进入 Snacks dashboard：上方用 `cat` 直接输出黍（Shu）头像素材 `assets/ascii_art/shu/shu-halo-halfblock-22h.txt`（22×41，24 位真彩，颜色烤在图里、不跟主题）。下方提供按黄金分割比例收窄并居中的常用入口菜单；菜单使用统一行距和粗体显示并隐藏光标块。启动页不显示额外标题或标语，也不会显示终端进程退出提示。打开具体文件时会直接进入编辑器，不显示启动页。
+直接运行 `nvim`（不带文件参数）会进入 Snacks dashboard：上方用 `cat` 直接输出黍（Shu）头像素材 `assets/ascii_art/shu/shu-halo-halfblock-22h.txt`（22×44，按 Foot 所用 Iosevka 2.5:1 字形比例校准，半块主体 + 盲文光环 24 位真彩，颜色烤在图里、不跟主题；通过 `width = 44`、`indent = 10` 在 64 列面板中整块居中）。下方提供按黄金分割比例收窄并居中的常用入口菜单；菜单使用统一行距和粗体显示并隐藏光标块。启动页不显示额外标题或标语，也不会显示终端进程退出提示。打开具体文件时会直接进入编辑器，不显示启动页。
 
 | 按键 | 入口 | 作用 |
 |------|------|------|
@@ -38,16 +38,16 @@ updated: 2026-12-11
 
 图像输出由 Snacks 缓存到 `~/.cache/nvim/snacks/*.txt`，缓存键是命令加当前目录，`ttl` 设成一年，因此 `cat` 只在某个目录第一次打开启动页时运行一次，之后直接读缓存、不再启动进程。改 `init.lua` 里的命令会换缓存键、自动重新渲染；只有在同一路径替换了图文件内容时才需要手动删掉缓存目录。缓存键含目录，所以换目录打开会各渲染一次。
 
-图是带内部缩进的整块画，渲染时必须整块统一左偏移；用 `align="center"` 会逐行居中，行宽不等时每行被推不同距离，画面会歪、光环那侧被压扁。`assets/ascii_art/shu/` 另存了几份备选：`shu-halo-braille-20h.txt`（20×38 单色）、`shu-halo-braille-16h.txt`（16×35 单色）、`shu-halo-braille-color-22h.txt`（22×42 真彩仅前景）、`shu-halo-halfblock-24h.txt`（24×45 真彩）。换图时改 `init.lua` 里那段 `cmd` 和 `height` 即可，`chafa` 已不再需要。
+图是带内部缩进的整块画，渲染时通过 `indent = 10` 整块统一左偏移居中；不要用逐行居中（`align="center"`），否则行宽不等时每行被推不同距离，画面会歪斜。`assets/ascii_art/shu/` 另存了四份同样按 Iosevka 2.5:1 比例校准的备选：`shu-halo-halfblock-24h.txt`（24×48 更高半块真彩）、`shu-halo-braille-color-22h.txt`（22×44 仅前景盲文真彩）、`shu-halo-braille-20h.txt`（20×40 单色盲文线稿）、`shu-halo-braille-16h.txt`（16×32 矮窗单色盲文线稿）。换图时改 `init.lua` 里那段 `cmd`、`height`、`width` 和 `indent` 即可，`chafa` 已不再需要。
 
-启动页和状态栏的强调色由 Matugen 生成的 `~/.cache/matugen/nvim-colors.lua` 提供：`primary` 用于图标和 Normal 状态，`secondary` 用于快捷键和 Insert 状态，`tertiary` 用于 Visual 状态，`error` 用于 Replace 状态。Tokyonight 仍负责语法高亮，透明背景继续交给 Foot。壁纸或深浅模式变化后，重启 Neovim，或在已打开的实例执行 `:MatugenReload` 读取当前调色板。
+默认主题是独立编写的 `matugen`（`home/dev/nvim/colors/matugen.lua`，由 HM 装到 `~/.config/nvim/colors/matugen.lua`）：由于 Foot 终端背景固定为深色，主桌面 `theme-apply` 与 NextKDE `kos-colors` 均固定向 Neovim 发布深色 Matugen 色板（`~/.cache/matugen/nvim-colors.lua`，浅色模式不切换为浅色字）。`matugen` 主题将所有编辑/UI 背景设为透明交给 Foot，语法、注释、行号、分隔线、补全、Treesitter、Snacks、NvimTree、Markview 与状态栏统一采用亮色高对比前景，减少暗底深字。`primary` 用于函数/标题/图标/当前行号和 Normal 状态，`secondary` 用于属性/快捷键和 Insert 状态，`tertiary` 用于关键字和 Visual 状态，`error` 用于错误和 Replace 状态，`on_secondary_container` / `on_primary_container` 用于 Diff、Command 与文件类型高亮。壁纸变化后重启 Neovim，或在已打开的实例执行 `:MatugenReload` 重新加载主题与状态栏。
 
 ### 与 Foot 的透明毛玻璃
 
 Neovim 本身只负责绘制透明背景，实际的半透明和模糊由 Foot 与窗口管理器提供：
 
-- 当前主题默认使用 `tokyonight-night`，编辑区、浮动窗口、文件树、picker 和 Snacks dashboard 的背景设为透明。
-- Foot 的暗色配置使用 `alpha = 0.8` 和 `blur = yes`，因此通过 `foot -e nvim` 启动时会沿用终端的毛玻璃背景。
+- 当前默认使用自定义深色主题 `matugen`（固定 `background = "dark"`），编辑区、浮动窗口、文件树、picker 和 Snacks dashboard 的背景设为透明；也仍可通过 `<leader>tC` 切换 `tokyonight`、`catppuccin`、`rose-pine`、`kanagawa`（`ColorScheme` 自动命令会自动为它们保持透明和亮化弱化字色）。
+- Foot 的暗色配置使用 `alpha = 0.55` 和 `blur = yes`，因此通过 `foot -e nvim` 启动时会沿用终端的毛玻璃背景。
 - 透明效果依赖 Foot 和 compositor；从不支持透明/模糊的终端启动时，Neovim 只会显示终端的普通背景。
 
 如果切换主题，`ColorScheme` 自动命令会再次应用透明背景；仍有不透明区域时先确认实际运行在 Foot 中。
@@ -188,15 +188,12 @@ Neovim 是模态编辑器，有四种核心模式：
 
 ### 代码 LSP
 
-LSP 在打开 `.html` / `.css` / `.lua` 等文件时自动激活。`nvim-lspconfig` 提供
-Neovim 0.11+ 的 `vim.lsp.config` 定义；当前启用 `html` 和 `cssls`，服务器可执行文件由
-`home/dev/nvim.nix` 的 `extraPackages` 提供（`vscode-html-languageserver`、
-`vscode-css-languageserver`），随 flake 锁定版本，不再由 neovim 自己下载。
+LSP 在打开对应语言文件时按 `FileType` 自动激活。`nvim-lspconfig` 提供 Neovim 0.11+ 的 `vim.lsp.config` 定义，全局能力通过 `cmp_nvim_lsp.default_capabilities()` 注入。当前已启用：`html`、`cssls`（来自 `home/dev/nvim.nix` 的 `extraPackages`），以及 `nixd`、`lua_ls`、`bashls`、`clangd`、`pyright`、`rust_analyzer`、`gopls`、`ts_ls`、`jsonls`、`yamlls`、`taplo`（来自 `home/dev/tools.nix` 的 profile 包），全部随 flake 锁定版本，不再由 Neovim 自行下载。
 
 | 按键 | 功能 |
 |------|------|
 | `gd` | 跳转到定义 |
-| `gr` | 查找所有引用 |
+| `grr` | 查找所有引用（Neovim 0.11+ 内置；另附 `gri` 实现、`grt` 类型定义、`grn` 重命名、`gra` 代码操作） |
 | `K` | 查看符号文档 |
 | `<leader>rn` | 重命名符号 |
 | `<leader>ca` | 代码操作（快速修复） |
@@ -243,16 +240,17 @@ Neovim 0.11+ 的 `vim.lsp.config` 定义；当前启用 `html` 和 `cssls`，服
 
 > 大部分插件开箱即用。标 ⚙️ 的需要你手动配置。
 
-### 主题（4 个）
+### 主题（1 个内置自定义 + 4 个备选）
 
 | 主题 | 变体 | 风格 |
 |------|------|------|
+| **matugen（默认）** | 固定深色透明 | 独立文件 `home/dev/nvim/colors/matugen.lua`，随壁纸 Matugen 深色色板变化，亮色前景 |
 | tokyonight | night, storm, day, moon | 蓝紫冷色 |
 | catppuccin | mocha, latte, frappe, macchiato | 暖灰底 |
 | rose-pine | moon, dawn, main | 玫瑰暖色 |
 | kanagawa | wave, dragon, lotus | 浮世绘复古 |
 
-`<leader>tC` 打开 picker 的配色列表，**上下移动实时预览**，回车选中。这是 picker 自带的 `colorschemes` 源，不需要额外写预览逻辑。主题背景已设为透明，默认的 `tokyonight-night` 会显示 Foot 的毛玻璃背景。
+`<leader>tC` 打开 picker 的配色列表，**上下移动实时预览**，回车选中。默认加载自定义的 `matugen` 主题，背景透明以透出 Foot 的毛玻璃背景。
 
 ### snacks.nvim — 启动页与日常小工具
 
@@ -280,15 +278,15 @@ Snacks dashboard 只在无文件参数启动时显示，上方用 `cat` 输出�
 | `statuscolumn` | 重画符号/数字/折叠那一列：行号保留，git 改动显示 `┃`，折叠显示 `v`，取代原来的 `signcolumn` |
 | `scroll` | 平滑滚动，默认 200ms；连续按方向键时用 50ms 的短动画。`<leader>ua` 关掉动画后即为瞬时滚动 |
 
-未启用的模块：`explorer`（与 nvim-tree 重复）、`indent`（与 ibl 重复）、`statuscolumn`、`scroll`、`dim`、`zen`、`animate`、`gitbrowse`、`gh`、`lazygit`。`image` 在 Foot 里用不了：snacks 走 Kitty 图形协议，Foot 只支持 sixel。`lazygit` 还需要额外安装 `lazygit` 二进制。
+未启用的模块：`explorer`（与 nvim-tree 重复）、`indent`（与 ibl 重复）、`gitbrowse`、`gh`、`lazygit`。`image` 在 Foot 里用不了：snacks 走 Kitty 图形协议，Foot 只支持 sixel。`lazygit` 还需要额外安装 `lazygit` 二进制。
 
 ### lualine.nvim — Starship 风格状态栏
 
-底部状态栏复用 Starship 的布局、配色语义和 Nerd Font 风格，但只保留 Neovim 能可靠判断的编辑上下文：模式、当前目录、Git 分支/改动、诊断、文件名、文件类型、Nix shell、时间和光标位置。颜色优先读取 Matugen 的 `nvim-colors.lua`，文件不存在时回退到固定 Starship 配色。OS、用户名/主机名、Python/Node/Rust/Docker 环境、命令耗时、电池和 shell 提示符仍留在 Starship 中。
+底部状态栏复用 Starship 的布局、配色语义和 Nerd Font 风格，但只保留 Neovim 能可靠判断的编辑上下文：模式、当前目录、Git 分支/改动、诊断、文件名、文件类型、Nix shell、时间和光标位置。颜色优先读取 Matugen 的深色 `nvim-colors.lua`，文件不存在时回退到固定 Starship 配色。OS、用户名/主机名、Python/Node/Rust/Docker 环境、命令耗时、电池和 shell 提示符仍留在 Starship 中。
 
 ### nvim-treesitter — 语法高亮
 
-精准的代码高亮和智能缩进。预装解析器覆盖 `lua`、`vim`、`vimdoc`、`html`、`css`、`markdown`、`bash`、`nix`；解析器列表由 Nix 管理，增加语言时修改 `home/dev/nvim.nix`。
+精准的代码高亮和智能缩进。预装解析器覆盖 `bash`、`css`、`html`、`json`、`lua`、`markdown`、`nix`、`regex`、`toml`、`vim`、`vimdoc`、`yaml`（含 `markdown_inline`）；解析器列表由 Nix 管理，增加语言时修改 `home/dev/nvim.nix`。`init.lua` 对任意 `FileType` 自动尝试启动 Treesitter，仅在存在 `indents` query 时才接管 `indentexpr`，避免覆盖 `vim`/`vimdoc` 等语言的内置缩进。
 
 ### nvim-tree.lua — 文件树 `⚙️`
 
@@ -350,17 +348,11 @@ formatters_by_ft = {
 
 ### 语言服务器来源
 
-配置不使用 `mason.nvim`：服务器可执行文件全部来自 `home/dev/nvim.nix` 的 `extraPackages`
-（写入 wrapper 的 `PATH`），版本随 `pkgs` 锁定，`~/.local/share/nvim/mason` 不再需要。
-新增语言时，先在 `extraPackages` 里加对应包，再在 `init.lua` 用 `vim.lsp.config` +
-`vim.lsp.enable` 启用；`clangd`、`lua-language-server`、`pyright`、`bash-language-server`、
-`typescript-language-server` 已在 profile 中可用，可直接启用。
+配置不使用 `mason.nvim`：服务器可执行文件来自 `home/dev/nvim.nix` 的 `extraPackages`（写入 wrapper 的 `PATH`）以及 `home/dev/tools.nix` 的用户 profile，版本全部随 `pkgs` 锁定，`~/.local/share/nvim/mason` 不再需要。新增语言时，确认服务器已在 `extraPackages` 或 `tools.nix` 中提供，再在 `init.lua` 的 `vim.lsp.enable` 列表中添加对应名称。
 
 ### nvim-lspconfig — LSP 配置
 
-`nvim-lspconfig` 提供各服务器的默认 `cmd`、文件类型和根目录定义。当前配置在
-`init.lua` 中用 `vim.lsp.config("html", {})`、`vim.lsp.config("cssls", {})` 合并默认值，再用
-`vim.lsp.enable` 启用。安装新服务器后，确认它有对应的 lspconfig 定义，并在同一处添加配置与启用调用。
+`nvim-lspconfig` 提供各服务器的默认 `cmd`、文件类型和根目录定义。当前配置通过 `vim.lsp.config("*", ...)` 注入 `cmp-nvim-lsp` 补全能力，为 `lua_ls` 配置 Neovim LuaJIT 全局变量，再用 `vim.lsp.enable` 统一启用已安装的 13 个服务器。
 
 ### gitsigns.nvim — Git 标记 `⚙️`
 
