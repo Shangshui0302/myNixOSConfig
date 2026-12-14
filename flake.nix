@@ -111,6 +111,9 @@
         mnemon = pkgs.callPackage ./local-deriv/mnemon.nix { };
         agent-reach = pkgs.callPackage ./local-deriv/agent-reach.nix { };
         opencli = pkgs.callPackage ./local-deriv/opencli.nix { };
+        # 官方 PyPI manylinux 预编译产物，版本领先 nixpkgs 的源码构建。
+        mistral-vibe = pkgs.callPackage ./local-deriv/mistral-vibe.nix { };
+        vibe-desktop = pkgs.callPackage ./local-deriv/vibe-desktop.nix { };
         computer-use-linux = pkgs.callPackage ./local-deriv/computer-use-linux.nix { };
         hypruse = pkgs.callPackage ./local-deriv/hypruse.nix { };
         material-gnome-theme = materialGnomeTheme;

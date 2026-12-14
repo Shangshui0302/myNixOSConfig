@@ -14,6 +14,9 @@ let
   mnemon = pkgs.callPackage ../../local-deriv/mnemon.nix { };
   computerUseLinux = pkgs.callPackage ../../local-deriv/computer-use-linux.nix { };
   hypruse = pkgs.callPackage ../../local-deriv/hypruse.nix { };
+  # 上游最新版只发 PyPI manylinux wheel / AppImage，本地包直接装官方预编译产物。
+  mistralVibe = pkgs.callPackage ../../local-deriv/mistral-vibe.nix { };
+  vibeDesktop = pkgs.callPackage ../../local-deriv/vibe-desktop.nix { };
 in
 {
   # DSH-X generates its CLI entry point outside the Nix store.
@@ -22,7 +25,9 @@ in
   home.packages = with pkgs; [
     codex
     codexDesktop
-    mistral-vibe
+    # 本地包：nixpkgs 的 mistral-vibe 是 3.1.5 源码构建，这里装官方 3.2.3 wheel。
+    mistralVibe
+    vibeDesktop
     pi-coding-agent
     paseo
     paseo.desktop

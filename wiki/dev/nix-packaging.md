@@ -2,7 +2,7 @@
 title: Nix 手工打包
 category: 开发与工具
 tags: [nix, packaging, local-deriv, development]
-updated: 2026-12-11
+updated: 2026-12-14
 ---
 # Nix 手工打包
 
@@ -179,6 +179,8 @@ sudo nixos-rebuild switch --flake .
 | Mnemon | `nix build .#mnemon` | 固定 0.2.13 npm 启动器与 Linux x64 后端，见 [DSH-X](dsh-x.md#配套改动) |
 | Computer Use Linux | `nix build .#computer-use-linux` | 固定 0.7.60 预编译二进制（主程序/指示器/COSMIC 助手），只补 glibc；见 [桌面 Computer Use](computer-use.md) |
 | Hypruse | `nix build .#hypruse` | 固定 PyPI 0.15.1 sdist，hatchling + mcp，wrapper 补齐 hyprctl/grim/wtype/busctl；见 [桌面 Computer Use](computer-use.md) |
+| Mistral Vibe | `nix build .#mistral-vibe` | 直接安装官方 PyPI manylinux 3.2.3 wheel（含 Rust TUI 与 V8 原生扩展），`autoPatchelfHook` 补 glibc/libstdc++，领先 nixpkgs 的源码构建；见 [Mistral Vibe](#mistral-vibe) |
+| Vibe Desktop | `nix build .#vibe-desktop` | 官方 1.9.0 AppImage（Electron），`appimageTools.wrapType2` 构建期解包 + FHS 运行，额外补 `libxkbfile`；见 [Mistral Vibe](#mistral-vibe) |
 | WeTypeX | `nix build .#fcitx5-wetypex` | 直接构建 `wetypex` input 的上游默认包，`flake.lock` 固定源码；系统中的个人选项在 `host/base/input-method.nix` 通过 `.override` 设置，无本地包定义或补丁，原版引擎由用户初始化，见 [Fcitx5](../desktop/fcitx5.md#wetypex-首次使用) |
 | MyGo Music | `nix build .#mygo-music` | 固定官方 0.1.26 Linux tarball：上游无 flake，`go.mod` 要求 `go 1.27.3` 而锁定 nixpkgs 只有 1.26.10；二进制无 cgo，GTK/WebKit/托盘等靠 `dlopen`，由 wrapper 补 `LD_LIBRARY_PATH` 与 `GDK_PIXBUF_MODULE_FILE`；见 [媒体播放](../leisure/media.md) |
 
@@ -202,6 +204,50 @@ nixos-rebuild dry-build --flake .
 ```
 
 KMusic 的源码包入口为 `nix build .#kmusic --no-link`，由 `home/nextkde.nix` 仅在 NextKDE 安装；源码固定，依赖及辅助程序随 Nix 包提供。
+
+### Mistral Vibe
+
+上游不发布独立 Linux 二进制：GitHub release 没有 asset，`mistral.ai/vibe/install.sh` 只是用 `uv tool install` 从 PyPI 装预编译 wheel。所以官方 Linux 产物就是 PyPI 上的 `cp312-abi3-manylinux_2_28_x86_64` wheel，`local-deriv/mistral-vibe.nix` 直接安装它（`format = "wheel"` + `autoPatchelfHook`）。
+
+wheel 内含三部分，都是安装即用：
+
+- Python 包 `vibe`，提供 `vibe`、`vibe-acp`、`vibe-app-server` 三个入口。
+- `vibe/_bin/vibe-rs`：Rust TUI，预编译产物，交由 `autoPatchelfHook` 换成 NixOS 的 glibc。
+- `mistralai_vibe_local_harness/_native.abi3.so`：Unified Harness 原生扩展（V8）。
+
+与 `pkgs.mistral-vibe` 的区别：nixpkgs 那条路线从源码重建 Rust TUI 与 V8 扩展，版本随频道走（锁定 nixpkgs 是 3.1.5）；本地包只做安装，版本立刻跟上游，代价是不覆盖其它架构，且要自己复核依赖放宽。
+
+两个包都接在 `home/dev/ai.nix`：CLI 用本地 3.2.3 wheel，Vibe Desktop 作为桌面应用一起安装。nixpkgs 的 `pkgs.mistral-vibe`（3.1.5）留在频道里但不再被消费。
+
+桌面端是另一条产物线：官方发 `vibe-<version>-x86_64-linux.AppImage`（Electron，内部主程序仍叫 `le-chat-desktop`，`.desktop` 里 `Name=Vibe`）。`local-deriv/vibe-desktop.nix` 用 `appimageTools.wrapType2`：构建期解包，运行期在 FHS 环境里跑 `AppRun`，因此不必 patch Electron 与 Chromium 的动态库，附带的 `rg`、`vibe-app-server` 与音频 helper 一并保留。
+
+有一处需要额外补库：vendor 的 `native-keymap` 绑定链接 `libxkbfile.so.1`，默认 FHS 集合里没有，缺了会 dlopen 失败、退回不存在的 `Debug` 路径，表现为键盘布局拿到 null。所以 `extraPkgs` 里加了 `libxkbfile`。
+
+```bash
+nix-instantiate --parse local-deriv/vibe-desktop.nix
+nix build .#vibe-desktop -L --no-link --print-out-paths
+```
+
+`Exec=vibe-desktop` 与 `Icon=vibe-desktop` 由包自己写进 `share/applications`，图标复用 AppImage 内 512×512 的 PNG。从终端直接跑会看到 portal 报 `An app id is required`（全局快捷键），那是没有 desktop 文件上下文时的正常告警，从菜单启动不会出现。
+
+升级一个版本，三步：
+
+```bash
+# 1. 取新产物的 URL 与 sha256
+curl -s https://pypi.org/pypi/mistral-vibe/json \
+  | python3 -c 'import json,sys; [print(f["filename"], f["digests"]["sha256"]) for f in json.load(sys.stdin)["urls"] if "manylinux_2_28_x86_64" in f["filename"]]'
+# 2. sha256 转成 Nix 的 SRI 形式
+nix hash convert --hash-algo sha256 --to sri <sha256>
+# 3. 改 version / url / hash 后再验证
+```
+
+升级时同步核对上游 `pyproject.toml` 的依赖变化，确认 `pythonRemoveDeps` 里那三项前提仍成立（未打包、已内置、无引用），再跑：
+
+```bash
+nix-instantiate --parse local-deriv/mistral-vibe.nix
+nix build .#mistral-vibe -L --no-link --print-out-paths
+nixos-rebuild dry-build --flake .
+```
 
 ## 已投稿包：Strata
 
