@@ -2,7 +2,7 @@
 title: Mihomo 代理
 category: networking
 tags: [mihomo, tun, proxy, nftables, vpn]
-updated: 2026-11-20
+updated: 2026-12-15
 ---
 
 # Mihomo 代理
@@ -21,7 +21,7 @@ updated: 2026-11-20
 
 Mihomo（原 Clash Meta）以 TUN 模式运行，配合 nftables 防火墙实现全局透明代理。本机消费 Sub-Store 生成的完整 YAML，DNS、TUN、端口和路由规则统一由远端模板提供；仅覆盖本机控制端地址和密钥，不再维护本地配置模板。
 
-共享配置由 Sub-Store 管理：Secret Gist 的 `mihomo-template.yaml` 是保留注释的人工编辑源；本机更新器每 6 小时请求本机 Sub-Store，重新获取模板和 IKUUU、PPVPN 节点，生成成品供本机消费。只编辑模板，不手改会被生成覆盖的成品；修改后可立即运行本机更新服务。需要分发给订阅 Gist 的其他客户端时，再手动发布 `mihomo-dual.yaml`。
+共享配置由 Sub-Store 管理：本机 Sub-Store 的文件「Mihomo 模板」（`mihomo-template`）是保留注释的人工编辑源，同步任务把它推到 Secret Gist 的 `mihomo-template.yaml` 镜像；本机更新器每 6 小时请求本机 Sub-Store，经镜像读取模板并获取 IKUUU、PPVPN 节点，生成成品供本机消费。只编辑 Sub-Store 里的模板，不手改 Gist 镜像和会被生成覆盖的成品；改完先运行模板同步，再运行本机更新服务。需要分发给订阅 Gist 的其他客户端时，再发布 `mihomo-dual.yaml`。
 
 共享配置保留模板中的策略组及节点原名，组数随模板修改：`🤖 AI/Dev`、`🐙 GitHub` 默认使用 `🏠 PPVPN 住宅`，可选 `🏢 PPVPN 机房`；`📦 大流量` 只列 IKUUU 节点，地区组仅保留美国。下载分流按目标域名判断，不按传输大小自动切换；Nix 缓存、容器镜像、包和模型下载已有专门规则。各设备独立保存具体节点选择。
 
@@ -36,7 +36,8 @@ PPVPN 住宅、机房组均可选择对应的自动测速组或具体节点。`�
 ```
 首次启动：从完整 SOPS bootstrap 生成共享快照，注入本机控制端及 Secret，保存为 /var/lib/mihomo-config/active.yaml
 后续启动：从共享快照重新合成、校验；systemd 将 root-only active.yaml 作为 credential 交给 DynamicUser，离线也可启动
-定时更新：每 6h 请求本机 Sub-Store（最新 Gist 模板 + 机场节点）→ 注入本机控制端及密钥 → Mihomo 校验 → 控制端 API 热重载并核对运行策略组 → 原子发布共享快照及启动配置；失败回滚
+模板同步：Sub-Store 文件「Mihomo 模板」每 6h 推到 Secret Gist 的 mihomo-template.yaml 镜像；双机场从镜像读取，其他实例共用同一份
+定时更新：每 6h 请求本机 Sub-Store（Gist 镜像模板 + 机场节点）→ 注入本机控制端及密钥 → Mihomo 校验 → 控制端 API 热重载并核对运行策略组 → 原子发布共享快照及启动配置；失败回滚
 rule-providers (type: http, MRS): 每 24h 自动更新社区规则集
 ```
 
@@ -64,6 +65,7 @@ rule-providers (type: http, MRS): 每 24h 自动更新社区规则集
 | `host/base/network.nix` | 主机网络、转发和防火墙设置 |
 | `host/base/mihomo.nix` | Mihomo 原生服务、启动快照与六小时间隔更新 |
 | `host/base/sub-store.nix` | 本机 Sub-Store 常驻服务与持久状态；只在更新时参与生成，不阻塞 Mihomo 启动 |
+| Sub-Store 文件「Mihomo 模板」（`/var/lib/sub-store/` 内） | 保留注释的人工编辑源；同步任务推到 Gist 镜像，双机场从这里读取 |
 | `host/mihomo-config-sync.py` | 读取完整生成配置、注入本机控制端及密钥、校验和原子发布 |
 | `host/secrets/mihomo-gist.yaml` | 沿用现有 SOPS 密文中的 `mihomo_bootstrap`；旧 Gist URL 已不部署、不消费 |
 | `/run/secrets/mihomo_bootstrap` | sops-nix 在系统激活的 systemd 阶段解密的首次引导配置，root-only |
@@ -178,7 +180,7 @@ mihomo TUN 的两个默认值对 nix 的下载器不友好：
 
 ### 修复（2026-08-05 已验证）
 
-原本地模板中的以下设置已移入 Gist `mihomo-template.yaml`，维持本机既有 TUN 行为：
+原本地模板中的以下设置已移入共享模板（现由 Sub-Store 的「Mihomo 模板」维护，经 Gist 镜像分发），维持本机既有 TUN 行为：
 
 ```yaml
 tun:
