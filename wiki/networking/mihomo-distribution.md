@@ -2,23 +2,21 @@
 title: Mihomo 配置修改与分发
 category: networking
 tags: [mihomo, sub-store, gist, sops, backup]
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Mihomo 配置修改与分发
 
-日常规则、策略组、DNS 与 TUN 只在本机 Sub-Store 的文件「Mihomo 模板」（内部名 `mihomo-template`）修改。同步任务把正文推到 Secret Gist 的 `mihomo-template.yaml` 镜像，各实例的「双机场」仍从这个镜像和两家最新节点生成成品；本机 NixOS 直接消费本机生成结果，订阅 Gist 的 Windows 和 Android 客户端消费已发布的 `mihomo-dual.yaml`。改模板后先同步镜像、再生成；本机更新触发生成但不上传，成品发布与其他客户端刷新仍是独立一步。
+日常规则、策略组、DNS 与 TUN 只在 Secret Gist 的 `mihomo-template.yaml` 修改。各实例的 Sub-Store 读取同一模板和两家最新节点生成成品；本机 NixOS 直接消费本机生成结果，订阅 Gist 的 Windows 和 Android 客户端消费已发布的 `mihomo-dual.yaml`。本机更新触发生成但不上传；Gist 发布与其他客户端刷新仍是两步。
 
 ## 哪一份负责什么
 
 | 位置 | 内容与维护入口 |
 | --- | --- |
-| Sub-Store 文件：「Mihomo 模板」（`mihomo-template`） | 人工维护的完整公共配置，包括 TUN、DNS、端口、规则、策略组及生成指令；保存为本地内容，保留注释、分段及内置 Tailscale 节点；机场节点由生成器追加。改完先运行模板同步 |
-| Sub-Store 同步：`mihomo-template.yaml` | 把模板正文原样推到 Secret Gist 的镜像，保留注释；每 6 小时 :50 自动运行，也可手动触发 |
-| Secret Gist：`mihomo-template.yaml` | 模板镜像，只读；其他实例的「双机场」从这里读取，保留修订历史。不要手改，下一次同步会覆盖 |
+| Secret Gist：`mihomo-template.yaml` | 人工维护的完整公共配置，包括 TUN、DNS、端口、规则、策略组及生成指令；保留注释、分段及内置 Tailscale 节点；机场节点由生成器追加 |
 | Sub-Store 原始订阅：`IKUUU`、`PPVPN` | 两家机场订阅地址；URL 变化时在这里修改，不写入模板或仓库 |
 | Sub-Store 文件：「双机场」（`dual-provider-mihomo`） | 唯一正式 Mihomo 配置，远程来源读取上述模板，脚本操作 `main(config)` 负责获取节点和填充组成员 |
-| Sub-Store 同步：`mihomo-dual.yaml` | 生成并上传 Gist 成品；本机按 6 小时计划自动发布，也可手动触发，订阅 Gist 的客户端使用不固定 revision 的 raw HTTPS 地址 |
+| Sub-Store 同步：`mihomo-dual.yaml` | 生成并上传 Gist 成品；本机保留手动发布，订阅 Gist 的客户端使用不固定 revision 的 raw HTTPS 地址 |
 | NixOS：`host/base/mihomo.nix`、`host/mihomo-config-sync.py` | 服务和更新逻辑，仅注入回环控制端及本机密钥；修改实现后需要正常 rebuild |
 | NixOS：`host/base/sub-store.nix` | 本机 Sub-Store 服务；恢复数据后可手动发布，也可作为自动发布端 |
 | 设备本地策略选择 | 具体节点选择各设备分别保存，不作为共享模板的当前选择上传 |
@@ -33,8 +31,7 @@ updated: 2026-12-15
 
 ```mermaid
 flowchart TD
-  M[Sub-Store 文件: Mihomo 模板] -->|同步任务| T[Secret Gist: mihomo-template.yaml 镜像]
-  T --> S[各实例 Sub-Store 双机场]
+  T[Secret Gist: mihomo-template.yaml] --> S[各实例 Sub-Store 双机场]
   I[IKUUU 原始订阅] --> S
   P[PPVPN 原始订阅] --> S
   S --> V[获取最新节点、填充成员、结构检查]
@@ -46,22 +43,21 @@ flowchart TD
   N --> C[Mihomo 校验、热加载、核对与快照]
 ```
 
-Windows Clash Party 内置 Sub-Store 当前已经在使用。NixOS 的独立本机实例已恢复数据；本机更新器直接请求它生成配置。本机同时是自动发布端：模板镜像、成品发布和加密备份都由每 6 小时的同步任务完成，其余实例保留手动发布。每台机器运行自己的实例，并在本机浏览器打开本机服务。
+Windows Clash Party 内置 Sub-Store 当前已经在使用。NixOS 的独立本机实例已恢复数据；本机更新器直接请求它生成配置。本机同时是自动发布端，成品发布与加密备份都按 6 小时计划运行，其余实例保留手动发布。每台机器运行自己的实例，并在本机浏览器打开本机服务。
 
-各实例可以使用同一份 Gist 模板镜像和同一个成品地址，但实例数据彼此独立。模板正文只在本机 Sub-Store 维护，改动经同步任务写成镜像；其他实例的「双机场」读取镜像，所以要让它们看到新规则，先确认模板同步成功，再让它们刷新生成。订阅 URL、生成脚本和同步任务/Token 存在各实例自己的状态中。修改共享模板不会自动更新其他实例里的脚本或任务，恢复/同步数据时应确认旧实例不会用旧生成逻辑覆盖新成品。建议只选一台启用自动发布和加密备份，其余实例保留手动发布。任一在线实例手动发布后，再让客户端刷新即可；离线期间客户端仍可取到最后一次成品。
+各实例可以使用同一份 Gist 模板和同一个成品地址，但实例数据彼此独立。每次生成时可读取 Gist 上最新模板；订阅 URL、生成脚本和同步任务/Token 存在各实例自己的状态中。修改共享模板不会自动更新其他实例里的脚本或任务，恢复/同步数据时应确认旧实例不会用旧生成逻辑覆盖新成品。建议只选一台启用自动发布和加密备份，其余实例保留手动发布。任一在线实例手动发布后，再让客户端刷新即可；离线期间客户端仍可取到最后一次成品。
 
 本机 Sub-Store 的打开、恢复、手动发布和停止方式见[本机 Sub-Store](sub-store.md)。
 
 ## 修改共享配置
 
-1. 在 Sub-Store「文件 → Mihomo 模板」编辑正文并保存。这是唯一的编辑入口；Gist 上的同名文件只是镜像，手改会被下一次同步覆盖。
+1. 在自己的 Gist 打开并编辑 `mihomo-template.yaml`，保存。模板入口可从 Sub-Store「文件 → 双机场」的远程 URL 找到；本机受限目录另有 `template-edit-url.txt`。
 2. DNS、TUN、监听端口等公共默认值也在此模板维护，GUI 客户端可以覆盖。NixOS 使用启用的 TUN 和 DNS；`tun.device` 保持 `Meta`，与本机防火墙信任接口一致。规则变更按顺序修改 `rules`、`rule-providers` 或 `proxy-groups`。下载域名特例放在通用 GitHub、Google 等大类前面；规则按顺序匹配。
 3. 组名更改时同步修改规则目标和其他组的引用。自动填节点的组保留 `x-sub-store-source`；需要节点优先排列时使用 `x-sub-store-nodes-first`。这些是生成器指令，成品中会移除。
-4. 到 Sub-Store「同步」运行 `mihomo-template.yaml`（或等每 6 小时 :50 的定时），把正文推到 Gist 镜像。同步按原样上传，注释和空行保留。
-5. 本机 NixOS 运行下文更新服务，或等六小时更新任务；它请求本机 Sub-Store 生成并应用。确认组成员和实际节点选择。
-6. 要分发给订阅 Gist 的客户端，到 Sub-Store「同步」执行 `mihomo-dual.yaml`，或等唯一自动发布端的计划，确认成功后再刷新这些客户端。
+4. 本机 NixOS 运行下文更新服务，或等六小时更新任务；它请求本机 Sub-Store 生成并应用，无需先发布。确认组成员和实际节点选择。
+5. 要分发给订阅 Gist 的客户端，到 Sub-Store「同步」执行 `mihomo-dual.yaml`，或等唯一自动发布端的计划，确认成功后再刷新这些客户端。
 
-Sub-Store 关闭「合并来源」、关闭缓存，远程文件失败时报错；「双机场」读取最新镜像，不将备份快照作为网络失败时的发布后备。「远程优先」只是来源排列方式，不是保护 Gist 的开关，不能用它代替模板与成品分离。
+Sub-Store 关闭「合并来源」、关闭缓存，远程文件失败时报错；它会读取最新远程模板，不将备份快照作为网络失败时的发布后备。「远程优先」只是来源排列方式，不是保护 Gist 的开关，不能用它代替模板与成品分离。
 
 生成器保留节点原名，根据订阅来源填成员，检查两家来源非空、住宅/机房分类、重名、组引用、循环与规则目标。其结构检查不等于每次运行真实 Mihomo 内核检查；新增协议、复杂规则或大改配置后，还要确认目标客户端接受并实际加载。
 
@@ -110,13 +106,13 @@ journalctl -u mihomo-config-update.service -n 30 --no-pager
 | `host/base/sops.nix`、`.sops.yaml` | SOPS 机密来源、接收者规则及 root-only 权限 |
 | `host/secrets/mihomo-gist.yaml` | 沿用密文内的 bootstrap，沿用 SSH host key 作为解密依据；旧 Gist URL 不部署 |
 | `/var/lib/mihomo-config/` | systemd 管理的 root 私有运行状态；`shared-lastgood.yaml` 保存完整生成配置，`active.yaml` 是注入本机控制端和密钥后的启动配置 |
-| `/var/lib/sub-store/` | systemd 管理的 Sub-Store 私有数据库；包含订阅、模板正文、脚本及发布/备份设置 |
+| `/var/lib/sub-store/` | systemd 管理的 Sub-Store 私有数据库；包含订阅、脚本及发布/备份设置 |
 
 seed 与 update 都是 root 执行的 oneshot，平时没有更新脚本常驻；Mihomo 核心不以 root 常驻。系统级管理用于全机 TUN、登录前代理和系统级 SOPS；核心通过 systemd credential 接收有效配置，不直接读取原始 SOPS 文件。共享配置不应携带本机密钥；更新器固定回环控制端，并移除共享来源中的额外 TLS、Unix socket 和 named pipe 控制入口。
 
-新单元使用 `mihomo-config-*`。只有 update 请求 Sub-Store；seed 只读快照/bootstrap，避免启动时等待需要代理联网的生成服务。从旧四字段快照升级时，seed 会明确记录源校验失败并保留现有 active 配置；首次 update 成功后写入完整快照，随后可离线启动。新机器应恢复 Sub-Store 加密备份，并用包含启用的 DNS/TUN 的完整 bootstrap 引导。本机更新失败保留旧配置。Sub-Store 模板文件管完整公共配置（经 Gist 镜像分发），Sub-Store 管机场来源和生成，NixOS 管服务、网络权限与本机控制端密钥；rebuild 不重写 Sub-Store 数据库。
+新单元使用 `mihomo-config-*`。只有 update 请求 Sub-Store；seed 只读快照/bootstrap，避免启动时等待需要代理联网的生成服务。从旧四字段快照升级时，seed 会明确记录源校验失败并保留现有 active 配置；首次 update 成功后写入完整快照，随后可离线启动。新机器应恢复 Sub-Store 加密备份，并用包含启用的 DNS/TUN 的完整 bootstrap 引导。本机更新失败保留旧配置。Gist 模板管完整公共配置，Sub-Store 管机场来源和生成，NixOS 管服务、网络权限与本机控制端密钥；rebuild 不重写 Sub-Store 数据库。
 
-日常 DNS、TUN、规则、策略组与节点更新不需要 rebuild，修改 Sub-Store 模板后先同步镜像，再执行 update 即可。首次切换到完整配置消费，或修改服务与更新脚本时，编辑仓库源文件，完成验证后由用户正常应用：
+日常 DNS、TUN、规则、策略组与节点更新不需要 rebuild，修改远端模板后执行 update 即可。首次切换到完整配置消费，或修改服务与更新脚本时，编辑仓库源文件，完成验证后由用户正常应用：
 
 ```bash
 cd ~/myNixOSConfig
@@ -128,27 +124,26 @@ sudo systemctl start mihomo-config-update.service
 
 ## 加密备份与换机
 
-Sub-Store 的 `substore-full-backup` 在本机每 6 小时自动运行。其 `upload=false`，由备份脚本调用原生 age 备份接口写入独立 Secret Gist。模板正文是「Mihomo 模板」文件的本地内容，随整库一起进入备份，因此备份包含注释模板、来源 URL、原始订阅、生成脚本、同步计划与设置；备份脚本里“先把 Gist 模板抓进 content”的步骤按来源类型自动跳过。Token 或 age 配置缺失时备份报错，不降级为明文。
+Sub-Store 的 `substore-full-backup` 在本机每 6 小时自动运行。其 `upload=false`，由备份脚本调用原生 age 备份接口写入独立 Secret Gist。备份前读取最新模板，存入同一配置的 `content`，因此备份包含注释模板快照、来源 URL、原始订阅、生成脚本、同步计划与设置。模板、Token 或 age 配置缺失时备份报错，不降级为明文。
 
 恢复材料在发布端的 `Documents/Sub-Store-Recovery/`：`sub-store-age-key.txt`、`sub-store-backup.age`、`restore-info.json` 和恢复说明。私钥必须另存密码管理器或离线介质；本地密文副本不是每次定时同步都会更新。Secret Gist 完整成品包含节点凭据，Sub-Store 管理数据则使用 age 加密，两者用途不同。
 
-1. 准备该备份专用的 Gist Token 和 age 私钥；下载加密备份时保留当前 Token。备份包含两家订阅、双机场文件、模板正文、成品地址、生成脚本和同步任务。
+1. 准备该备份专用的 Gist Token 和 age 私钥；下载加密备份时保留当前 Token。备份包含两家订阅、双机场文件、模板与成品地址、生成脚本和同步任务。
 2. 后端重启会登记备份内的计划；修改单个任务也可能刷新全部计划，因此不要在恢复后逐项删除 cron 来停用自动任务。
 3. 选择一种计划处理方式：
    - **多机手动发布：**先导出备份副本，在副本中清除所有同步任务的 cron，再将副本恢复到各实例；保留手动同步。
    - **转移唯一自动发布端：**先停用旧端自动计划，再将备份恢复到新端，并只在新端启用自动发布和备份计划。
-4. 恢复后核对订阅、模板正文、成品地址、脚本和计划，再手动发布成品并让客户端刷新。模板以恢复数据里的「Mihomo 模板」文件为准，不必从 Gist 取回；确认后运行一次模板同步重建镜像。NixOS 迁移还需按 SOPS 文档保留解密依据或重新授权新接收者。
+4. 恢复后核对订阅、模板地址、成品地址、脚本和计划，再手动发布成品并让客户端刷新。若模板 Gist 丢失，从恢复数据的 `content` 取回模板快照并保存至新的 Secret Gist。NixOS 迁移还需按 SOPS 文档保留解密依据或重新授权新接收者。
 
 ## 故障排查与回退
 
 | 现象 | 检查与处理 |
 | --- | --- |
-| 模板改了，客户端没变 | 先确认 `mihomo-template.yaml` 同步成功（镜像还是旧版时，各实例读到的仍是旧模板）；本机再看 update 是否生成并应用；订阅 Gist 的客户端还需确认成品已发布。检查固定 revision 与上游传播延迟 |
-| 模板同步失败 | Sub-Store「同步」查看 `mihomo-template.yaml` 的任务错误；失败不影响本机正在使用的配置，但其他实例会继续读上一版镜像 |
+| Gist 模板改了，客户端没变 | 本机先检查 update 是否成功生成并应用；订阅 Gist 的其他客户端还需确认成品已发布。检查固定 revision、模板缓存与上游传播延迟 |
 | 新节点没出现 | 核对原始订阅地址、内部名称、PPVPN 分类标记及任务错误；不要直接编辑成品节点 |
 | 发布失败 | 两家来源或结构检查失败时保留旧成品；修复模板或来源后重新同步 |
 | NixOS 更新失败 | 看 update 日志；下载/校验失败保留旧快照，加载验证失败尝试回滚；控制端不可达时不能保证在线回滚成功 |
-| 想撤回规则修改 | 从 Gist 上 `mihomo-template.yaml` 的同步修订历史取回旧正文，粘回 Sub-Store「Mihomo 模板」，再依次同步模板与成品；不要把客户端长期订阅固定到历史 revision |
+| 想撤回规则修改 | 从 Gist 历史找回旧模板内容，保存到当前模板，再同步成品、刷新客户端；不要把客户端长期订阅固定到历史 revision |
 | 启动时外网不可用 | seed 使用本地最后有效共享快照或 SOPS bootstrap；两者都缺失时先恢复快照/bootstrap，不在启动阶段下载 Gist 成品 |
 
 ## 相关链接
