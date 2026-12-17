@@ -8,26 +8,24 @@
 
 python3Packages.buildPythonApplication {
   pname = "agent-reach";
-  version = "1.5.0-unstable-2026-10-07";
+  version = "1.6.2";
   pyproject = true;
 
-  # The release tag predates the read-only install/doctor and credential fixes.
   src = fetchFromGitHub {
     owner = "Panniantong";
     repo = "Agent-Reach";
-    rev = "94f06c1969dfc1834001269d79d3ad0972d9dee6";
-    hash = "sha256-P/odFlAc9NcNsmoQc3L2DQpH3oTh9a2NsJtWzoMTYRk=";
+    rev = "3bf3f00078d32d023b3ee150906e7cd006312e8a"; # release/1.6.2
+    hash = "sha256-cFII9K3/89QCVOvZFTGQrjnDFRC7IyJeoMx/Dpl6HV0=";
   };
 
   build-system = [ python3Packages.hatchling ];
 
+  pythonRelaxDeps = [ "yt-dlp" ];
+
   dependencies = with python3Packages; [
     requests
-    feedparser
-    python-dotenv
     loguru
     pyyaml
-    rich
     yt-dlp
   ];
 

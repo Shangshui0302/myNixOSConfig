@@ -2,7 +2,7 @@
 title: DSH-X 桌面启动器
 category: 开发与工具
 tags: [dsh, electron, mnemon, lsp, nix]
-updated: 2026-11-20
+updated: 2026-12-17
 ---
 
 # DSH-X（DSH 桌面启动器）
@@ -72,13 +72,13 @@ DSH-X 的默认目录与现有 profile 相关位置如下；共享目录不等�
   不会改变核心默认使用 Electron 的行为。这样可避开
   [Electron 与 sharp 的 GLib 符号冲突](https://sharp.pixelplumbing.com/install/#electron-and-linux)。
   核心及其生成的 dsh 命令行入口跟随这个运行时。
-- **登录自启与修复助手**：外壳加载核心时，在内存中将 Linux 自启和核心更新重启的目标
-  改为 Nix 的 `bin/dsh-x` 包装器，并让诊断卸载助手使用专用 Node。
+- **登录自启与修复助手**：外壳加载核心时，在内存中将 Linux 自启（`filemanager-linux.js`）和核心更新重启（`services/self-update.js`）的目标
+  改为 Nix 的 `bin/dsh-x` 包装器（0.3.0 上游已自带 `RUNTIME_NODE` 卸载助手调用）。
   登录自启通过 PATH 中的 `dsh-x` 跟随已应用的 Nix 版本，核心更新重启使用当前包装器的绝对路径。
   不修改 `~/.config/DSH/core/current` 内的文件。适配只针对已核对的调用点；核心结构变化时
   明确报错，提示更新 Nix 包，不将适配失败当作核心损坏来删除或回退。
 
-[dsh-x-node.nix](../../local-deriv/dsh-x-node.nix) 固定封装 Node 官方 Linux x64 24.21.0
+[dsh-x-node.nix](../../local-deriv/dsh-x-node.nix) 固定封装 Node 官方 Linux x64 24.24.0
 二进制及同一发布包中的 npm/npx，哈希与官方 `SHASUMS256.txt` 一致。DSH 的 `node-addon-require-builtin` 会探测
 Node/V8 私有机器码布局；当前 Nixpkgs 的同版本构建未通过该插件的 getter 探测。
 专用包保留官方符号，只修补解释器路径，通过 wrapper 提供 C++ 库；当前自动重写

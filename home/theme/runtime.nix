@@ -325,7 +325,7 @@ let
       pkgs_procps = pkgs.procps;
       pkgs_systemd = pkgs.systemd;
       pkgs_util_linux = pkgs.util-linux;
-      pkgs_waypaper = pkgs.waypaper;
+      pkgs_waypaper = pkgs.callPackage ../../local-deriv/waypaper.nix { };
     };
   };
 in

@@ -35,13 +35,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "zotero-bin";
-  version = "10.0.10";
+  version = "10.0.11";
 
   # Official prebuilt Linux tarball avoids local npm/JS rebuilds when nixpkgs'
   # source zotero derivation misses cache.nixos.org due to its unfree/EOL runtime.
   src = fetchurl {
     url = "https://download.zotero.org/client/release/${finalAttrs.version}/Zotero-${finalAttrs.version}_linux-x86_64.tar.xz";
-    hash = "sha256-Ky+/MAsyZOYqistdlEaWABw/9mMZNGIM5fC5Yh6FNU0=";
+    hash = "sha256-XoZwbY5vMm0tiOP2V/SmABI1my0W8qrhzT5oYyCy3Hc=";
   };
 
   nativeBuildInputs = [

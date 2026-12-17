@@ -7,13 +7,13 @@
 
 buildNpmPackage (finalAttrs: {
   pname = "opencli";
-  version = "2.0.0";
+  version = "2.1.0";
 
   src = fetchFromGitHub {
     owner = "jackwener";
     repo = "opencli";
-    rev = "74fe1dc11c26d44b2a01102fd341aa55ae407774"; # v2.0.0
-    hash = "sha256-B5rJpMI/4qtcAehD/XgQeGCC/JGIbBmKmuX+Fg+JVms=";
+    rev = "d836bf7c008268e3dced62210fd3189e207916a8"; # v2.1.0
+    hash = "sha256-kLnNviqM8ZEwUJhVWWDZi9wfd79gm8a0CG/tXjCwiuo=";
   };
 
   # Fetch each locked tarball by its upstream integrity hash, allowing Nix to

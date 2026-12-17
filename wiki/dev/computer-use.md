@@ -2,7 +2,7 @@
 title: 桌面 Computer Use
 category: 开发与工具
 tags: [computer-use, hyprland, wayland, mcp, ai]
-updated: 2026-11-23
+updated: 2026-12-17
 ---
 
 # 桌面 Computer Use（agent-sh + hypruse）
@@ -13,8 +13,8 @@ updated: 2026-11-23
 
 | 包 | 上游 | 用途 |
 |---|---|---|
-| `computer-use-linux` | agent-sh/computer-use-linux 0.7.60（预编译二进制） | 通用 Linux 桌面：AT-SPI 语义树、窗口/屏幕截图、点击输入、动作后校验 |
-| `hypruse` | IlyasKhallouki/hypruse 0.15.1（PyPI，hatchling） | Hyprland 专用：工作区/窗口树、grim 截图、虚拟指针；支持独立 workspace 后台操作 |
+| `computer-use-linux` | agent-sh/computer-use-linux 0.7.72（预编译二进制） | 通用 Linux 桌面：AT-SPI 语义树、窗口/屏幕截图、点击输入、动作后校验 |
+| `hypruse` | IlyasKhallouki/hypruse 0.16.1（PyPI，hatchling） | Hyprland 专用：工作区/窗口树、grim 截图、虚拟指针；支持独立 workspace 后台操作 |
 
 `computer-use-linux` 由 `home/dev/ai.nix` 安装，并通过 `COMPUTER_USE_LINUX_BIN`
 指向 Nix 产物，Pi 扩展不会去 GitHub 下载二进制。

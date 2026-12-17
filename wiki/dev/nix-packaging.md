@@ -2,7 +2,7 @@
 title: Nix 手工打包
 category: 开发与工具
 tags: [nix, packaging, local-deriv, development]
-updated: 2026-12-14
+updated: 2026-12-17
 ---
 # Nix 手工打包
 
@@ -170,19 +170,22 @@ sudo nixos-rebuild switch --flake .
 | 包 | 独立构建入口 | 说明 |
 | --- | --- | --- |
 | ScrollOverview | `nix build .#scrolloverview` | `scrolloverview-src` 暂时固定上游 `a8dcca6`，避开 Hyprland 0.57 的装饰钩子崩溃；无本地 C++ 补丁，使用系统 Hyprland 构建；见 [工作区总览](../desktop/hyprland.md#工作区总览-scrolloverview) |
-| Agent Reach | `nix build .#agent-reach` | 固定上游提交的 Python 应用，使用方式见 [Agent Reach 与 OpenCLI](agent-reach.md) |
-| OpenCLI | `nix build .#opencli` | 使用上游 npm lock 的 2.0.0 包，不在构建时执行用户目录迁移与补全安装 |
-| Zotero | `nix build .#zotero-bin` | 固定官方 Linux 10.0.10 二进制包，`autoPatchelfHook` + `patchelfUnstable` + `wrapGAppsHook3` 重打包，避开上游因 unfree/EOL 运行时缺少缓存导致的本机编译；见 [办公软件套件](../productivity/office.md#zotero-文献管理) |
+| Agent Reach | `nix build .#agent-reach` | 固定上游 1.6.2 提交（`3bf3f00`）的 Python 应用，使用方式见 [Agent Reach 与 OpenCLI](agent-reach.md) |
+| OpenCLI | `nix build .#opencli` | 使用上游 npm lock 的 2.1.0 包，不在构建时执行用户目录迁移与补全安装 |
+| mcporter | `nix build .#mcporter` | 固定 0.18.0（pnpm 构建），接管 nixpkgs 长期滞后的 `0.15.0`；见 [Agent Reach 与 OpenCLI](agent-reach.md) |
+| Zotero | `nix build .#zotero-bin` | 固定官方 Linux 10.0.11 二进制包，`autoPatchelfHook` + `patchelfUnstable` + `wrapGAppsHook3` 重打包，避开上游因 unfree/EOL 运行时缺少缓存导致的本机编译；见 [办公软件套件](../productivity/office.md#zotero-文献管理) |
 | DigUp | `nix build .#digup` | 固定官方 Linux 0.7.0-beta.3 `.deb`，修正动态库路径并保留 Vulkan 后端；见 [DigUp 本地搜索](../productivity/digup.md) |
-| DSH-X | `nix build .#dsh-x` | 固定 0.1.26-rc.5 AppImage，解包并适配 Nix 动态库及 tar 路径，见 [DSH-X](dsh-x.md) |
-| DSH-X 专用 Node | `nix build .#dsh-x-node` | 固定官方 Node 24.21.0 及同包 npm/npx，仅供 DSH-X 使用；保留私有模块探测需要的符号，运行时边界见 [DSH-X](dsh-x.md#打包要点) |
-| Mnemon | `nix build .#mnemon` | 固定 0.2.13 npm 启动器与 Linux x64 后端，见 [DSH-X](dsh-x.md#配套改动) |
-| Computer Use Linux | `nix build .#computer-use-linux` | 固定 0.7.60 预编译二进制（主程序/指示器/COSMIC 助手），只补 glibc；见 [桌面 Computer Use](computer-use.md) |
-| Hypruse | `nix build .#hypruse` | 固定 PyPI 0.15.1 sdist，hatchling + mcp，wrapper 补齐 hyprctl/grim/wtype/busctl；见 [桌面 Computer Use](computer-use.md) |
-| Mistral Vibe | `nix build .#mistral-vibe` | 直接安装官方 PyPI manylinux 3.2.3 wheel（含 Rust TUI 与 V8 原生扩展），`autoPatchelfHook` 补 glibc/libstdc++，领先 nixpkgs 的源码构建；见 [Mistral Vibe](#mistral-vibe) |
+| DSH-X | `nix build .#dsh-x` | 固定 0.3.0 AppImage，解包并适配 Nix 动态库及 tar 路径，见 [DSH-X](dsh-x.md) |
+| DSH-X 专用 Node | `nix build .#dsh-x-node` | 固定官方 Node 24.24.0 及同包 npm/npx，仅供 DSH-X 使用；保留私有模块探测需要的符号，运行时边界见 [DSH-X](dsh-x.md#打包要点) |
+| Mnemon | `nix build .#mnemon` | 固定 0.2.15 npm 启动器与 Linux x64 后端，见 [DSH-X](dsh-x.md#配套改动) |
+| Computer Use Linux | `nix build .#computer-use-linux` | 固定 0.7.72 预编译二进制（主程序/指示器/COSMIC 助手），只补 glibc；见 [桌面 Computer Use](computer-use.md) |
+| Hypruse | `nix build .#hypruse` | 固定 PyPI 0.16.1 sdist，hatchling + mcp，wrapper 补齐 hyprctl/grim/wtype/busctl；见 [桌面 Computer Use](computer-use.md) |
+| Mistral Vibe | `nix build .#mistral-vibe` | 直接安装官方 PyPI manylinux 3.2.4 wheel（含 Rust TUI 与 V8 原生扩展），`autoPatchelfHook` 补 glibc/libstdc++，领先 nixpkgs 的源码构建；见 [Mistral Vibe](#mistral-vibe) |
 | Vibe Desktop | `nix build .#vibe-desktop` | 官方 1.9.0 AppImage（Electron），`appimageTools.wrapType2` 构建期解包 + FHS 运行，额外补 `libxkbfile`；见 [Mistral Vibe](#mistral-vibe) |
-| WeTypeX | `nix build .#fcitx5-wetypex` | 直接构建 `wetypex` input 的上游默认包，`flake.lock` 固定源码；系统中的个人选项在 `host/base/input-method.nix` 通过 `.override` 设置，无本地包定义或补丁，原版引擎由用户初始化，见 [Fcitx5](../desktop/fcitx5.md#wetypex-首次使用) |
-| MyGo Music | `nix build .#mygo-music` | 固定官方 0.1.26 Linux tarball：上游无 flake，`go.mod` 要求 `go 1.27.3` 而锁定 nixpkgs 只有 1.26.10；二进制无 cgo，GTK/WebKit/托盘等靠 `dlopen`，由 wrapper 补 `LD_LIBRARY_PATH` 与 `GDK_PIXBUF_MODULE_FILE`；见 [媒体播放](../leisure/media.md) |
+| WeTypeX | `nix build .#fcitx5-wetypex` | 直接构建 `wetypex` input（`Shangshui0302/fcitx5-wetypex` 独立维护分支）的默认包，`flake.lock` 固定源码；系统中的个人选项在 `host/base/input-method.nix` 通过 `.override` 设置，无本地包定义或补丁，原版引擎由用户初始化，见 [Fcitx5](../desktop/fcitx5.md#wetypex-首次使用) |
+| MyGo Music | `nix build .#mygo-music` | 固定官方 0.1.27 Linux tarball：保留本地快速跟进上游的预编译封装；二进制无 cgo，GTK/WebKit/托盘等靠 `dlopen`，由 wrapper 补 `LD_LIBRARY_PATH` 与 `GDK_PIXBUF_MODULE_FILE`；见 [媒体播放](../leisure/media.md) |
+| Waypaper | `nix build .#waypaper` | 固定上游 2.9 源码构建，接管 nixpkgs 长期滞后的 `2.8`；供主桌面壁纸与 Matugen 管线使用 |
+| ani-cli | `nix build .#ani-cli` | 固定上游 v5.2 源码封装，接管 nixpkgs 滞后的 `5.1`（切换到 Miruro 源）；见 [媒体播放](../leisure/media.md) |
 
 NextKDE 的 `nextkde` 构建入口使用 `local-deriv/nextkde-shell.nix`，去掉控制中心和启动台的最低模糊限制。另提供 `nextkde-platform-whitesur`（复用锁定的平台服务，仅替换 WhiteSur 明暗配色对）、`nextkde-apps`（Qt 日历、待办、计算器与 PIM 服务）、`nextkde-spatial-models`（固定哈希的深度与前景 ONNX 模型）及 `nextkde-qdbus6`（Qt 6 qdbus 的兼容命令名）。仅在 NextKDE 变体集成，详见 [NextKDE 桌面变体](../desktop/nextkde.md)。
 
@@ -217,7 +220,7 @@ wheel 内含三部分，都是安装即用：
 
 与 `pkgs.mistral-vibe` 的区别：nixpkgs 那条路线从源码重建 Rust TUI 与 V8 扩展，版本随频道走（锁定 nixpkgs 是 3.1.5）；本地包只做安装，版本立刻跟上游，代价是不覆盖其它架构，且要自己复核依赖放宽。
 
-两个包都接在 `home/dev/ai.nix`：CLI 用本地 3.2.3 wheel，Vibe Desktop 作为桌面应用一起安装。nixpkgs 的 `pkgs.mistral-vibe`（3.1.5）留在频道里但不再被消费。
+两个包都接在 `home/dev/ai.nix`：CLI 用本地 3.2.4 wheel，Vibe Desktop 作为桌面应用一起安装。nixpkgs 的 `pkgs.mistral-vibe`（3.2.2）留在频道里但不再被消费。
 
 桌面端是另一条产物线：官方发 `vibe-<version>-x86_64-linux.AppImage`（Electron，内部主程序仍叫 `le-chat-desktop`，`.desktop` 里 `Name=Vibe`）。`local-deriv/vibe-desktop.nix` 用 `appimageTools.wrapType2`：构建期解包，运行期在 FHS 环境里跑 `AppRun`，因此不必 patch Electron 与 Chromium 的动态库，附带的 `rg`、`vibe-app-server` 与音频 helper 一并保留。
 

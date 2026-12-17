@@ -11,11 +11,11 @@
 # nixpkgs Node 24 build fails its getter probe, so use the official binary.
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "dsh-x-node";
-  version = "24.21.0";
+  version = "24.24.0";
 
   src = fetchurl {
     url = "https://nodejs.org/dist/v${finalAttrs.version}/node-v${finalAttrs.version}-linux-x64.tar.xz";
-    hash = "sha256-/Y5Z1aURUQ9qKYr7VI8Yx9KxvkBNi0on2U++SfVsstY=";
+    hash = "sha256-4Y9iXFkJZ3OgjqvIieQam0SiZUeMo602RBtm+CFt3hc=";
   };
 
   nativeBuildInputs = [

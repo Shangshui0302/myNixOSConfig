@@ -1,29 +1,18 @@
 { pkgs }:
 pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "netease-cloud-music-web-player";
-  version = "1.6.1";
+  version = "1.6.2";
 
   src = pkgs.fetchurl {
     url = "https://github.com/feng-yifan/Netease-Cloud-Music-Web-Player/releases/download/${finalAttrs.version}/netease-cloud-music-web-player-${finalAttrs.version}.tar.gz";
-    hash = "sha256-3unzEwrk1u1x0iILkjkHSBIKQINKSg5dg5SNN002ElQ=";
+    hash = "sha256-HPXygr3lDWzEadlVy4FfoP422dWqeJZGxW/40ZgMYN0=";
   };
 
   sourceRoot = ".";
 
   nativeBuildInputs = [
-    pkgs.asar
     pkgs.makeWrapper
   ];
-
-  postPatch = ''
-    asar extract app.asar app
-    # 1.6.1 首次启动没有 window-state.json，loadWindowState 未提供 zoomLevel。
-    # 使用上游已有默认值，避免 setZoomLevel(undefined) 中断窗口初始化。
-    substituteInPlace app/src/modules/WindowManager.js \
-      --replace-fail 'this.zoomLevel = windowState.zoomLevel;' \
-                     'this.zoomLevel = windowState.zoomLevel ?? config.zoom.defaultLevel;'
-    asar pack app app.asar
-  '';
 
   installPhase = ''
     runHook preInstall

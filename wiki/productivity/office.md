@@ -2,7 +2,7 @@
 title: 办公软件套件
 category: 生产力
 tags: [office, libreoffice, fonts, cjk, zotero]
-updated: 2026-12-11
+updated: 2026-12-17
 ---
 
 # 办公软件套件
@@ -27,7 +27,7 @@ updated: 2026-12-11
 zotero
 ```
 
-两个桌面变体共用此应用。`local-deriv/zotero-bin.nix` 直接拉取官方 Linux 预编译包（当前固定为 Zotero 10.0.10，内置 Gecko 140.17.0 运行时），通过 `autoPatchelfHook` 与 `wrapGAppsHook3` 重打包，并在 flake 暴露 `packages.x86_64-linux.zotero-bin`：
+两个桌面变体共用此应用。`local-deriv/zotero-bin.nix` 直接拉取官方 Linux 预编译包（当前固定为 Zotero 10.0.11），通过 `autoPatchelfHook` 与 `wrapGAppsHook3` 重打包，并在 flake 暴露 `packages.x86_64-linux.zotero-bin`：
 
 - 独立构建检查：`nix build .#zotero-bin --no-link -L`。
 - 选择官方二进制重打包而非 nixpkgs 源码包：上游 `pkgs.zotero` 依赖 unfree 且标记 EOL 的 `firefox-esr-140-bin-unwrapped`（`hydraPlatforms = []`），官方缓存不会构建它及其内部 npm 子包，导致每次升级都要本机编译；切到本地二进制包后同时移除了 `host/base/nix.nix` 中的 `permittedInsecurePackages` 例外。

@@ -7,21 +7,21 @@
 }:
 
 let
-  version = "0.7.60";
+  version = "0.7.72";
   release = "https://github.com/agent-sh/computer-use-linux/releases/download/v${version}";
 
   # 上游只发裸二进制（无 tarball），三个产物各带一个 .sha256。
   mainBin = fetchurl {
     url = "${release}/computer-use-linux-x86_64-unknown-linux-gnu";
-    hash = "sha256-Y/pTJvi8da9mGPVmGz5NBr0hmmLkW0kltokwlZjD438=";
+    hash = "sha256-KCB09vgcp31LwZUWUDoz0xuvJpaZ4XA/ql9mcWNZG5Q=";
   };
   indicatorBin = fetchurl {
     url = "${release}/computer-use-linux-indicator-x86_64-unknown-linux-gnu";
-    hash = "sha256-Nc0A2yUjUdLwnVxf5VwHMZgcIPjBIeuBTJDOBAUK3Lo=";
+    hash = "sha256-IzbbzUweDTOYjoMQS2V4KF/l5Am9QlK1qorvCf3SYMg=";
   };
   cosmicBin = fetchurl {
     url = "${release}/computer-use-linux-cosmic-x86_64-unknown-linux-gnu";
-    hash = "sha256-DCFjNB0Paxc8+/HdgY7ll/wk2In/NSAmicRLsotAURo=";
+    hash = "sha256-JP14dKQnQGagZepho784Ucvvxo9xKOxINidIsHPivgQ=";
   };
 in
 stdenv.mkDerivation {

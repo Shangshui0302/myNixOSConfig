@@ -2,7 +2,7 @@
 title: Agent Reach 与 OpenCLI
 category: 开发与工具
 tags: [ai, agent-reach, opencli, browser, yt-dlp, home-manager]
-updated: 2026-11-20
+updated: 2026-12-17
 ---
 
 # Agent Reach 与 OpenCLI
@@ -14,10 +14,10 @@ yt-dlp 负责 YouTube 视频信息与字幕。本机由 Nix 安装这些工具�
 
 | 工具 | 用途 | 来源 |
 | --- | --- | --- |
-| `agent-reach` | 工具与渠道体检 | 固定上游提交的本地 Python 包 |
-| `opencli` | 站内搜索、帖子内容与浏览器访问 | 本地 OpenCLI 2.0.0 包，含内建适配器 |
+| `agent-reach` | 工具与渠道体检 | 本地 Python 包（1.6.2，`3bf3f00`） |
+| `opencli` | 站内搜索、帖子内容与浏览器访问 | 本地 OpenCLI 2.1.0 包，含内建适配器 |
 | `yt-dlp` | YouTube 信息、已有字幕和自动字幕 | 锁定的 Nixpkgs，由 Home Manager 原生模块启用 |
-| `mcporter` | MCP 命令行客户端 | 锁定的 Nixpkgs；本次不添加服务配置 |
+| `mcporter` | MCP 命令行客户端 | 本地 mcporter 0.18.0 包；本次不添加服务配置 |
 | `gh` | GitHub 仓库、Issue 与代码 | 沿用开发工具模块已有安装 |
 
 Agent Reach 使用包含只读安装检查与凭据处理修复的固定提交；工具升级由 Nix 定义管理。

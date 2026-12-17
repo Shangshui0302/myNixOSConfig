@@ -21,10 +21,6 @@ export function patchCoreSource(file, source, launcher) {
     ],
   ] : [
     [
-      "spawn(process.execPath, [join(ROOT, 'repair-uninstall.mjs'),",
-      "spawn(RUNTIME_NODE, [join(ROOT, 'repair-uninstall.mjs'),",
-    ],
-    [
       "'--exe', process.env.APPIMAGE || process.execPath,",
       `'--exe', ${JSON.stringify(launcher)},`,
     ],
@@ -38,7 +34,7 @@ export function patchCoreSource(file, source, launcher) {
 
 export function installCoreRuntimeHooks(coreDir, launcher) {
   const targets = new Map()
-  for (const file of ['filemanager-linux.js', 'server.js']) {
+  for (const file of ['filemanager-linux.js', 'services/self-update.js']) {
     const path = join(coreDir, file)
     // Check before entering the shell's core-import recovery block: an adapter
     // mismatch must never classify a valid core as corrupt and delete it.

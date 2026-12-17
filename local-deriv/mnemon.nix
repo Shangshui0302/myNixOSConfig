@@ -8,13 +8,13 @@
 }:
 
 let
-  version = "0.2.13";
+  version = "0.2.15";
 
   # The CLI is a thin launcher; the actual backend is a Go binary shipped as
   # a platform-specific npm package under the same name with a suffixed version.
   native = fetchurl {
     url = "https://registry.npmjs.org/@mnemon-dev/mnemon/-/mnemon-${version}-linux-x64.tgz";
-    hash = "sha256-fjkQGn+Rwl7hc/SYaRF7qx2EFcz1sQmWBTpYguv6ycg=";
+    hash = "sha256-1y/kxtpvjl8/KfRy5oQrT/uYDxuzOo2c58OiEQdFMMw=";
   };
 in
 stdenv.mkDerivation {
@@ -23,7 +23,7 @@ stdenv.mkDerivation {
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@mnemon-dev/mnemon/-/mnemon-${version}.tgz";
-    hash = "sha256-TPAF5CTBudIBJ+JKknBKs83S8n0+yhVlPm4SHEcySF0=";
+    hash = "sha256-mtLZXEyRyKrq/PnZygHIHRByuIsCPg3Md7rBvqulRMI=";
   };
 
   nativeBuildInputs = [

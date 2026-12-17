@@ -10,6 +10,7 @@ let
     inputs.codex-desktop-linux.packages.${pkgs.stdenv.hostPlatform.system}.codex-desktop;
   agentReach = pkgs.callPackage ../../local-deriv/agent-reach.nix { };
   opencli = pkgs.callPackage ../../local-deriv/opencli.nix { };
+  mcporter = pkgs.callPackage ../../local-deriv/mcporter.nix { };
   dsh-x = pkgs.callPackage ../../local-deriv/dsh-x.nix { };
   mnemon = pkgs.callPackage ../../local-deriv/mnemon.nix { };
   computerUseLinux = pkgs.callPackage ../../local-deriv/computer-use-linux.nix { };
@@ -25,7 +26,7 @@ in
   home.packages = with pkgs; [
     codex
     codexDesktop
-    # 本地包：nixpkgs 的 mistral-vibe 是 3.1.5 源码构建，这里装官方 3.2.3 wheel。
+    # 本地包：nixpkgs 的 mistral-vibe 是 3.2.2 源码构建，这里装官方 3.2.4 wheel。
     mistralVibe
     vibeDesktop
     pi-coding-agent

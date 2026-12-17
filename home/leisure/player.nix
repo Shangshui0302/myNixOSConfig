@@ -11,7 +11,7 @@ in
 {
   home.packages = with pkgs; [
     mpv
-    ani-cli
+    (pkgs.callPackage ../../local-deriv/ani-cli.nix { })
     kazumi
     obs-studio
     (import ../../local-deriv/netease-cloud-music-web-player.nix { inherit pkgs; })

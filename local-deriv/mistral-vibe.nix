@@ -12,13 +12,13 @@
 # 扩展；代价是版本跟随 PyPI 产物，且需要 autoPatchelf 处理两个预编译 ELF。
 python3.pkgs.buildPythonApplication (finalAttrs: {
   pname = "mistral-vibe";
-  version = "3.2.3";
+  version = "3.2.4";
   format = "wheel";
 
   src = fetchurl {
     # PyPI 的不可变文件 URL（同 pypi.org JSON API 里 x86_64 manylinux 产物）。
-    url = "https://files.pythonhosted.org/packages/59/b1/1ab4d0eca6e0a3a09469e49583ff033f18ca4f5de37fe5fe7234f3286aec/mistral_vibe-${finalAttrs.version}-cp312-abi3-manylinux_2_28_x86_64.whl";
-    hash = "sha256-LZYawkQC1CYruuJxQ316Vg2Ktfhrn+lAXf+InlN7rK0=";
+    url = "https://files.pythonhosted.org/packages/fc/2b/b39fedd6f7aa590f76bb10d38ac33b3ec945b0e8dc4ed0b8baa6be3a1b57/mistral_vibe-${finalAttrs.version}-cp312-abi3-manylinux_2_28_x86_64.whl";
+    hash = "sha256-f5AWE82jiREBbj/B17q2QYMOGE7ZlhNo7WuuWHKF0Fo=";
     # 单一 84 MB 文件；家用网络对长连接敏感，下载中途断开时多给几次机会。
     curlOptsList = [
       "--retry"

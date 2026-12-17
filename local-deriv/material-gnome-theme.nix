@@ -15,13 +15,13 @@ let
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "material-gnome-theme";
-  version = "1.3.0";
+  version = "2.0.0";
 
   src = fetchFromGitHub {
     owner = "SakibShahariar";
     repo = "material-gnome-theme";
-    rev = "v.${finalAttrs.version}";
-    hash = "sha256-/oHVl8erXsLfvsFVk9qx5eI8M234IZYdzOjNQjE9UvU=";
+    rev = "v${finalAttrs.version}";
+    hash = "sha256-6Q9dVLXSiB12LtGgIe49j0UZuMcsHjGExDo4xN72YAk=";
   };
 
   nativeBuildInputs = lib.optionals hasWallpaper [

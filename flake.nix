@@ -126,6 +126,9 @@
           inherit pkgs;
         };
         strata = inputs.strata-nixpkgs.legacyPackages.${system}.strata;
+        waypaper = pkgs.callPackage ./local-deriv/waypaper.nix { };
+        ani-cli = pkgs.callPackage ./local-deriv/ani-cli.nix { };
+        mcporter = pkgs.callPackage ./local-deriv/mcporter.nix { };
       };
 
       checks.${system} =

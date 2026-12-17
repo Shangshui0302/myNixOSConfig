@@ -7,6 +7,7 @@
 
 let
   runAfter = import ./run-after.nix lib;
+  waypaper = pkgs.callPackage ../../local-deriv/waypaper.nix { };
   # waypaper 缓存 post_command；此稳定 wrapper 将壁纸变化委托给主题模式模块。
   wallpaperThemeScript = pkgs.writeShellScript "wallpaper-theme" ''
     mode="$(${pkgs.darkman}/bin/darkman get 2>/dev/null || true)"
@@ -18,10 +19,10 @@ let
 in
 {
   # 壁纸管理与主题模式解耦：waypaper 只传递新壁纸，theme-apply 决定当前深浅模式。
-  # swww 在 nixpkgs 已改名 awww（同作者 LGFae 继任），waypaper 2.8 原生支持 awww 后端；
+  # swww 在 nixpkgs 已改名 awww（同作者 LGFae 继任），local-deriv/waypaper.nix 原生支持 awww 后端；
   # 使用 HM 原生 services.awww 管理安装包与用户服务（awww.service）。
   home.packages = [
-    pkgs.waypaper
+    waypaper
   ];
 
   services.awww.enable = true;
@@ -62,7 +63,7 @@ in
               || [ ! -f "$HOME/.config/zellij/themes/matugen.kdl" ] \
               || ! grep -q 'prefers-color-scheme: dark' "$HOME/.themes/Material-Gnome-Matugen/gtk-4.0/colors.css" 2>/dev/null \
               || [ ! -f "$HOME/.local/share/icons/Papirus-Matugen/index.theme" ]; then
-              initial_wallpaper="$(${pkgs.waypaper}/bin/waypaper --list 2>/dev/null | ${pkgs.jq}/bin/jq -r '.[0].wallpaper // empty' 2>/dev/null || true)"
+              initial_wallpaper="$(${waypaper}/bin/waypaper --list 2>/dev/null | ${pkgs.jq}/bin/jq -r '.[0].wallpaper // empty' 2>/dev/null || true)"
               if [ ! -f "$initial_wallpaper" ]; then
                 initial_wallpaper=${../../assets/nixos_logo.png}
               fi

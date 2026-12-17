@@ -40,12 +40,12 @@
 
 let
   pname = "dsh-x";
-  version = "0.1.26-rc.5";
+  version = "0.3.0";
   runtimeNode = callPackage ./dsh-x-node.nix { };
 
   src = fetchurl {
-    url = "https://github.com/yyh-001/DSH-X/releases/download/v${version}/DSH-X-${version}-x86_64.AppImage";
-    hash = "sha256-l/JbssUs4SslETUsArnrIb0x8Bjs0+XEepu5072UgWU=";
+    url = "https://github.com/yyh-001/DSH-X/releases/download/v${version}/DSH-X-${version}-linux-x64.AppImage";
+    hash = "sha256-TQZYnzCznTyWk4/rlPcnzJ+8olx2wFOnKasmuX4UIQw=";
   };
 
   extracted = appimageTools.extract { inherit pname version src; };
@@ -137,20 +137,20 @@ stdenvNoCC.mkDerivation {
     install -m644 ${./dsh-x/runtime-hooks.mjs} \
       "$out/lib/${pname}/resources/app/shell/nix-runtime.mjs"
     substituteInPlace "$out/lib/${pname}/resources/app/shell/main.mjs" \
-      --replace-fail "import './env.mjs'" \
-        "import './env.mjs'
+      --replace-fail "import { APP_DIR } from './env.mjs'" \
+        "import { APP_DIR } from './env.mjs'
     import { installCoreRuntimeHooks } from './nix-runtime.mjs'" \
       --replace-fail '  let core
       try {' \
         "  const runtimeHooks = installCoreRuntimeHooks(coreDir, '$out/bin/${pname}')
       let core
       try {" \
-      --replace-fail '    // 用户目录里的核心坏到加载不了' \
+      --replace-fail '    // 核心自身坏到加载不了才恢复；权限/磁盘问题留下原件，修好环境后仍可重试。' \
         "    if (error?.code === 'DSH_NIX_RUNTIME_INCOMPATIBLE') {
           showStartupError('Nix 运行时适配失败', '请更新 DSH-X 的 Nix 包后重试。', error.message)
           return
         }
-        // 用户目录里的核心坏到加载不了" \
+        // 核心自身坏到加载不了才恢复；权限/磁盘问题留下原件，修好环境后仍可重试。" \
       --replace-fail '  }
       server = core' \
         '  } finally {

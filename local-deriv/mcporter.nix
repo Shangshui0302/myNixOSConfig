@@ -1,0 +1,68 @@
+{
+  lib,
+  stdenv,
+  fetchFromGitHub,
+  nodejs,
+  fetchPnpmDeps,
+  pnpmConfigHook,
+  pnpm_10,
+  npmHooks,
+  versionCheckHook,
+}:
+
+let
+  pnpm = pnpm_10;
+in
+stdenv.mkDerivation (finalAttrs: {
+  pname = "mcporter";
+  version = "0.18.0";
+
+  src = fetchFromGitHub {
+    owner = "openclaw";
+    repo = "mcporter";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-Ka/jBjOoQsOmZPi3uN0Qp+S/6S5AiMe5yzxcnYuj+NU=";
+  };
+
+  pnpmDeps = fetchPnpmDeps {
+    inherit (finalAttrs) pname version src;
+    inherit pnpm;
+    fetcherVersion = 3;
+    hash = "sha256-zUNWMjqiR2PnZuyPUuDjbR09aaTau306a3zwEtMy40g=";
+  };
+
+  nativeBuildInputs = [
+    nodejs
+    pnpmConfigHook
+    pnpm
+    npmHooks.npmInstallHook
+  ];
+
+  buildPhase = ''
+    runHook preBuild
+
+    pnpm run build
+
+    runHook postBuild
+  '';
+
+  preInstall = ''
+    CI=true pnpm prune --prod --ignore-scripts
+    # Clean up broken symlinks left behind by `pnpm prune`
+    find node_modules -xtype l -delete
+  '';
+
+  dontNpmPrune = true;
+
+  nativeInstallCheckInputs = [ versionCheckHook ];
+  doInstallCheck = true;
+
+  meta = {
+    description = "TypeScript runtime and CLI for connecting to configured Model Context Protocol servers";
+    homepage = "https://github.com/openclaw/mcporter";
+    changelog = "https://github.com/openclaw/mcporter/releases/tag/v${finalAttrs.version}";
+    license = lib.licenses.mit;
+    mainProgram = "mcporter";
+    platforms = lib.platforms.unix;
+  };
+})

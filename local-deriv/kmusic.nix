@@ -17,13 +17,13 @@
 
 stdenv.mkDerivation {
   pname = "kmusic";
-  version = "0.1.0-unstable-2026-10-24";
+  version = "0.1.0-unstable-2026-11-11";
 
   src = fetchFromGitHub {
     owner = "NextKde";
     repo = "KMusic";
-    rev = "ad0222d4404a166a1607e2967f3201cea64111c5";
-    hash = "sha256-dYIBOzlMuECIssnGNNB6ugvUi3M6QO0u8pe0UiX2P/U=";
+    rev = "24a08d5a1311f16a79f6057d54cd24b0693d3aae";
+    hash = "sha256-dGZPGBKtePps+xRm27H8syKlawuAySpCf9BlAUQBvAw=";
   };
 
   nativeBuildInputs = [

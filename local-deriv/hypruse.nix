@@ -12,12 +12,12 @@
 
 python3Packages.buildPythonApplication rec {
   pname = "hypruse";
-  version = "0.15.1";
+  version = "0.16.1";
   format = "pyproject";
 
   src = python3Packages.fetchPypi {
     inherit pname version;
-    hash = "sha256-fPydxj3fb9dS86s7a+sRo00EYYWvBec+gwglhOCIoGo=";
+    hash = "sha256-NsGJK17zcAIYxN30ta9RrevBjt4gyxNLGapI06bJtoM=";
   };
 
   nativeBuildInputs = [

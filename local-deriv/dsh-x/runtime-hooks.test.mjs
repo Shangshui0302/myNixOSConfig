@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -7,7 +7,6 @@ import { pathToFileURL } from 'node:url'
 
 const { installCoreRuntimeHooks } = await import(pathToFileURL(process.env.DSH_NIX_RUNTIME_HOOKS))
 const launcher = '/nix/test launcher/bin/dsh-x'
-const runtime = '/nix/test-node/bin/node'
 const linuxSource = `
 const IN_ELECTRON = true;
 export function launcherExecutable() {
@@ -15,13 +14,7 @@ export function launcherExecutable() {
   return '';
 }
 `
-const serverSource = `
-const RUNTIME_NODE = ${JSON.stringify(runtime)};
-const ROOT = '/core';
-const join = (...parts) => parts.join('/');
-export function repair(spawn, anchor, home, profile, name, options) {
-  return spawn(process.execPath, [join(ROOT, 'repair-uninstall.mjs'), anchor, home, profile, name], options);
-}
+const selfUpdateSource = `
 export function restartArgs() {
   return ['--exe', process.env.APPIMAGE || process.execPath,];
 }
@@ -32,25 +25,21 @@ function fixture(t) {
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   writeFileSync(join(dir, 'package.json'), '{"type":"module"}')
   writeFileSync(join(dir, 'filemanager-linux.js'), linuxSource)
-  writeFileSync(join(dir, 'server.js'), serverSource)
+  mkdirSync(join(dir, 'services'), { recursive: true })
+  writeFileSync(join(dir, 'services/self-update.js'), selfUpdateSource)
+  writeFileSync(join(dir, 'server.js'), 'export async function startServer() { return "http://127.0.0.1:0" }')
   return dir
 }
 
-test('autostart and core-update relaunch select the Nix wrapper; repair uses Node', async (t) => {
+test('autostart and core-update relaunch select the Nix wrapper', async (t) => {
   const dir = fixture(t)
   const hooks = installCoreRuntimeHooks(dir, launcher)
   t.after(() => hooks.deregister())
   const manager = await import(pathToFileURL(join(dir, 'filemanager-linux.js')))
-  const server = await import(pathToFileURL(join(dir, 'server.js')))
+  const selfUpdate = await import(pathToFileURL(join(dir, 'services/self-update.js')))
   assert.equal(manager.launcherExecutable(), 'dsh-x')
-  assert.deepEqual(server.restartArgs(), ['--exe', launcher])
-  const args = ['/version/bin.js', '/home/test', 'web', '@test/plugin']
-  const options = { cwd: '/home/test/profiles/web', env: { DSH_HOME: '/home/test' } }
-  const child = {}
-  let captured
-  assert.equal(server.repair((...values) => { captured = values; return child }, ...args, options), child)
-  assert.deepEqual(captured, [runtime, ['/core/repair-uninstall.mjs', ...args], options])
-  assert.equal(readFileSync(join(dir, 'server.js'), 'utf8'), serverSource)
+  assert.deepEqual(selfUpdate.restartArgs(), ['--exe', launcher])
+  assert.equal(readFileSync(join(dir, 'services/self-update.js'), 'utf8'), selfUpdateSource)
   assert.equal(readFileSync(join(dir, 'filemanager-linux.js'), 'utf8'), linuxSource)
 
   // The hook must not touch a same-named file outside this core directory.
@@ -60,11 +49,11 @@ test('autostart and core-update relaunch select the Nix wrapper; repair uses Nod
 })
 
 test('missing or duplicated call sites reject the core before registering hooks', (t) => {
-  for (const source of [serverSource.replace('spawn(process.execPath', 'spawn(otherRuntime'), serverSource + serverSource]) {
+  for (const source of [selfUpdateSource.replace('process.env.APPIMAGE || process.execPath', 'otherExe'), selfUpdateSource + selfUpdateSource]) {
     const dir = fixture(t)
-    writeFileSync(join(dir, 'server.js'), source)
+    writeFileSync(join(dir, 'services/self-update.js'), source)
     assert.throws(() => installCoreRuntimeHooks(dir, launcher), { code: 'DSH_NIX_RUNTIME_INCOMPATIBLE' })
-    assert.equal(readFileSync(join(dir, 'server.js'), 'utf8'), source)
+    assert.equal(readFileSync(join(dir, 'services/self-update.js'), 'utf8'), source)
   }
 })
 
@@ -72,8 +61,8 @@ test('a core changed between preflight and import fails explicitly', async (t) =
   const dir = fixture(t)
   const hooks = installCoreRuntimeHooks(dir, launcher)
   t.after(() => hooks.deregister())
-  writeFileSync(join(dir, 'server.js'), serverSource.replace('spawn(process.execPath', 'spawn(otherRuntime'))
-  await assert.rejects(import(pathToFileURL(join(dir, 'server.js'))), { code: 'DSH_NIX_RUNTIME_INCOMPATIBLE' })
+  writeFileSync(join(dir, 'services/self-update.js'), selfUpdateSource.replace('process.env.APPIMAGE || process.execPath', 'otherExe'))
+  await assert.rejects(import(pathToFileURL(join(dir, 'services/self-update.js'))), { code: 'DSH_NIX_RUNTIME_INCOMPATIBLE' })
 })
 
 // Exercise the installed shell's real import/recovery block without Electron,
@@ -112,7 +101,7 @@ test('shell keeps normal core-recovery behavior for unrelated import failures', 
 
 test('preflight failure stays outside the shell core-recovery block', async (t) => {
   const dir = fixture(t)
-  writeFileSync(join(dir, 'server.js'), 'export const incompatible = true;')
+  writeFileSync(join(dir, 'services/self-update.js'), 'export const incompatible = true;')
   await assert.rejects(loadCore(dir, installCoreRuntimeHooks, () => assert.fail('must not recover'), () => assert.fail('must propagate'), pathToFileURL, join), {
     code: 'DSH_NIX_RUNTIME_INCOMPATIBLE',
   })
