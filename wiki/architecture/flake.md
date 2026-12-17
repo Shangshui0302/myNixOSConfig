@@ -30,7 +30,7 @@ updated: 2026-12-11
 - `scrolloverview-src` 固定在 `a8dcca6`，只获取源码（`flake = false`），由系统 Hyprland 构建；`hypr-dynamic-cursors` 直接使用 `nixpkgs` 原包 `pkgs.hyprlandPlugins.hypr-dynamic-cursors`。
 - `nextkde`：固定上游提交 `3fa1d7006869bbd3404a05d362c6e6028e0fe3da`，跟随根 `nixpkgs`，提供 KOS 模块和包。
 - `strata-nixpkgs`：临时固定 fork 提交，只消费其中的 Strata，包集与系统隔离；官方频道可用后移除。
-- `wetypex`：WeTypeX 上游 flake，提交由 `flake.lock` 固定，依赖跟随根 `nixpkgs`；`host/base/input-method.nix` 直接使用其包参数设置个人功能和主题选项。
+- `wetypex`：WeTypeX 个人独立维护分支 flake（`Shangshui0302/fcitx5-wetypex`，原上游 `panxuc/fcitx5-wetypex` 已于 2026-12-14 停更），提交由 `flake.lock` 固定，依赖跟随根 `nixpkgs`；`host/base/input-method.nix` 直接使用其包参数设置个人功能和主题选项。
 - `home-manager`：用户环境管理框架，跟随上游 `master`，与 `nixos-unstable` 同周期；上游的 release check 保持开启，用作版本护栏。
 - `noctalia`：桌面壳模块；主桌面登录器由本地 `host/de/greeter.nix` 配置 greetd/tuigreet。
 - `sops-nix`：机密管理与注入。
@@ -171,7 +171,7 @@ Flake-->>User : 生成可重现的系统与用户配置
 - 手工包通过 `$nix-packaging` 维护，并用 flake package output 独立构建后再进入系统 dry-build。
 - 打包辅助工具从 `nix develop .#packaging` 获取，不常驻安装到用户环境。
 - 系统级变更用 `sudo nixos-rebuild switch --flake .`；用户级变更由 rebuild 自动处理。
-- 缓存加速：在 `host/base/nix.nix` 配置多个 substituters（官方 `cache.nixos.org`、清华与中科大镜像、`nix-community.cachix.org`），并启用 `nix-command`、`flakes` 实验特性；`nh` 自动清理旧代际以维持磁盘空间。
+- 缓存加速：在 `host/base/nix.nix` 配置多个 substituters（优先清华与中科大国内镜像，再回落到官方 `cache.nixos.org`、`nix-community.cachix.org`），并启用 `nix-command`、`flakes` 实验特性；`nh` 自动清理旧代际以维持磁盘空间。
   社区缓存连同公钥写在系统配置里，是因为 `substituters` 与 `trusted-public-keys` 属于受限设置，普通用户无法通过 flake 的 `nixConfig` 生效；放系统配置既不需要把个人账号提升成 `trusted-users`，也让缓存对所有人生效。
 
 ## 相关链接

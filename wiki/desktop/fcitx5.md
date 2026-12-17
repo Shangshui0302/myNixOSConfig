@@ -58,7 +58,7 @@ journalctl --user -u app-org.fcitx.Fcitx5@autostart.service
 
 ### WeTypeX 首次使用
 
-[WeTypeX](https://github.com/panxuc/fcitx5-wetypex) 是社区兼容层。本仓库通过 `wetypex` flake input 使用上游包定义，`flake.lock` 锁定提交 `10bd2d7`，包版本为 `3.0.3.697-2`。上游提供 `x86_64-linux` 与 `aarch64-linux` 两种包；本机使用前者。本机选项在 `host/base/input-method.nix` 中通过上游包的 `.override` 设置，不再维护本地包定义或补丁。`nix build .#fcitx5-wetypex` 构建上游默认包；系统实际使用的包包含本机的选项覆盖。
+[WeTypeX](https://github.com/Shangshui0302/fcitx5-wetypex) 是社区兼容层（原上游 `panxuc/fcitx5-wetypex` 已于 2026-12-14 停更并清空历史，当前由个人独立维护分支基于最后提交 `4fa3532` 继续维护）。本仓库通过 `wetypex` flake input 使用该独立分支的包定义，`flake.lock` 锁定提交 `3441116`，包版本为 `3.0.3.697-3`。仓库提供 `x86_64-linux` 与 `aarch64-linux` 两种包；本机使用前者。本机选项在 `host/base/input-method.nix` 中通过包的 `.override` 设置，不再维护本地包定义或补丁。`nix build .#fcitx5-wetypex` 构建默认包；系统实际使用的包包含本机的选项覆盖。
 
 Nix 安装 Fcitx5 插件、设置界面和引擎宿主。腾讯原版引擎、词典和界面资源由用户在首次使用时获取，初始化器会校验固定版本与哈希。先由用户应用包含该包的 NixOS 配置，再在本人接受微信输入法上游许可后执行：
 

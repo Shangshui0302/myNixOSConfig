@@ -90,6 +90,8 @@ in
 
   # 让 lan-mouse daemon 随图形会话独立常驻后台；
   # 之后按需打开/关闭 GUI 窗口仅附着或断开前端，不会中断键鼠共享。
+  # 显式使用 layer-shell 捕获后端，绕开 xdg-desktop-portal-hyprland 1.5.0
+  # InputCapture 的坐标越界弹跳与 EIS socket 泄漏问题（Hyprland / niri 均支持）。
   systemd.user.services.lan-mouse = {
     Unit = {
       Description = "Lan Mouse Software KVM Daemon";
@@ -98,7 +100,7 @@ in
       PartOf = [ "graphical-session.target" ];
     };
     Service = {
-      ExecStart = "${pkgs.lan-mouse}/bin/lan-mouse daemon";
+      ExecStart = "${pkgs.lan-mouse}/bin/lan-mouse --capture-backend layer-shell daemon";
       Restart = "on-failure";
       RestartSec = 3;
       TimeoutStopSec = 5;

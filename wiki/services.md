@@ -55,7 +55,7 @@ Note over Proxy,Desktop : 流量经TUN走代理，桌面应用通过系统代理
 - Mihomo 由 `mihomo-config-seed.service` 准备启动配置，更新由 `mihomo-config-update.service` 处理；敏感凭据通过 systemd credential 传递，运行状态保存在 `/var/lib/mihomo-config/`。
 - seed 从快照或 bootstrap 合成并校验启动配置；update 每 6 小时请求本机 Sub-Store，用最新 Gist 模板和机场节点生成成品，消费完整结果，仅注入本机控制端和密钥，校验并热加载。仅 update 启动并等待 Sub-Store，Mihomo 启动不依赖它。模板和运行时流程见 [Mihomo 配置修改与分发](networking/mihomo-distribution.md)。
 - 开启 IPv4/IPv6 转发，启用 `nftables` 防火墙，仅放行必要端口（如 LocalSend TCP/UDP 53317、Lan Mouse UDP 4242 等，信任 `Meta` 接口）。
-- 跨设备键鼠与音频共享：`home/productivity/comms.nix` 提供 `lan-mouse` 包与用户级 `lan-mouse.service`（随 `graphical-session.target` 独立运行 `lan-mouse daemon`，开关 GUI 不中断共享），以及用户级 `audio-cast.service`（通过 PipeWire 原生 RTP 单播以 24-bit/48kHz 无损 PCM 将音频投送至 `MyLabWin.lan:46000`，离开局域网自动静默退出）。
+- 跨设备键鼠与音频共享：`home/productivity/comms.nix` 提供 `lan-mouse` 包与用户级 `lan-mouse.service`（随 `graphical-session.target` 独立运行 `lan-mouse --capture-backend layer-shell daemon`，开关 GUI 不中断共享；显式指定 `layer-shell` 捕获后端以绕开 `xdg-desktop-portal-hyprland 1.5.0` 的 `InputCapture` 坐标越界弹跳与 EIS socket 泄漏，且对端主机名需可由路由器本地 DNS 解析），以及用户级 `audio-cast.service`（通过 PipeWire 原生 RTP 单播以 24-bit/48kHz 无损 PCM 将音频投送至 `MyLabWin.lan:46000`，离开局域网自动静默退出）。
 - 附带网络诊断工具：`dnsutils`、`iputils`、`tcpdump`、`mtr`、`nmap`、`iperf3`、`ethtool`、`iptables`。
 
 详细代理配置见 [Mihomo 代理](networking/mihomo.md)。

@@ -55,7 +55,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     wetypex = {
-      url = "github:panxuc/fcitx5-wetypex";
+      url = "github:Shangshui0302/fcitx5-wetypex";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     plasma-manager = {
