@@ -2,7 +2,7 @@
 title: VS Code 集成
 category: 开发
 tags: [vscode, editor, home-manager, dev, matugen, darkman]
-updated: 2026-11-27
+updated: 2026-12-18
 ---
 
 # VS Code 集成
@@ -127,6 +127,7 @@ Pi 使用 `~/.pi/agent/` 中的设置和登录状态；安装程序不会覆盖�
 ## 相关链接
 
 - [Neovim](nvim.md) — 另一套由 Nix 管理的编辑器环境
+- [Zed](zed.md) — 由 Home Manager 原生模块安装的编辑器，共用同一批 LSP
 - [深色模式与动态配色](../desktop/darkmode.md) — Darkman、Matugen 缓存与应用分发
 - [Matugen Theme](https://marketplace.visualstudio.com/items?itemName=haikalllp.matugen-theme) — 扩展说明
 - [wiki 首页](../README.md)

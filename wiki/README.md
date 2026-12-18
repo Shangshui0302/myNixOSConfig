@@ -56,6 +56,7 @@ updated: 2026-11-18
 |------|------|
 | [Neovim](dev/nvim.md) | 编辑器：按键、插件、LSP、工作流 |
 | [VS Code](dev/vscode.md) | VS Code 集成、AI 工具、扩展 |
+| [Zed](dev/zed.md) | 声明式安装、包变体、LSP 复用、验证 |
 | [DSH-X](dev/dsh-x.md) | 宿主 DSH 启动器、Mnemon 后端与 LSP 工具 |
 | [pi LSP 工具](dev/lsp.md) | 只读 LSP 扩展：诊断、定义、引用、hover |
 | [桌面 Computer Use](dev/computer-use.md) | agent-sh 与 hypruse 两套桌面驱动、Pi 接线与场景分工 |

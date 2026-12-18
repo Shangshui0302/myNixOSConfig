@@ -83,6 +83,9 @@ docs:
   dev/vscode.md:
     sources: [flake.nix, flake.lock, host/base/input-method.nix, home/dev/vscode.nix, home/dev/tools.nix, home/dev/ai.nix, home/theme/runtime.nix, home/theme/wallpaper.nix]
     memory:  [ai-tools-source]
+  dev/zed.md:
+    sources: [home/dev/zed.nix, home/dev/default.nix, home/dev/tools.nix, home/base.nix, host/base/desktop.nix]
+    memory:  []
   dev/dsh-x.md:
     sources: [flake.nix, local-deriv/dsh-x.nix, local-deriv/dsh-x, local-deriv/dsh-x-node.nix, local-deriv/mnemon.nix, home/dev/ai.nix, home/dev/tools.nix, home/env/shell/programs.nix]
     memory:  []
