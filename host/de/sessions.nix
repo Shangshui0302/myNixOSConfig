@@ -31,6 +31,11 @@
   # Expose niri's session entry to greetd; its actual user configuration stays in Home Manager.
   services.displayManager.sessionPackages = [ pkgs.niri ];
 
+  # Umbriel：Noctalia 自家 wlroots 合成器，作为并行会话试用（不替换 niri / Hyprland）。
+  # 模块自己注册 sessionPackage、systemd user 单元与 xdg-desktop-portal-umbriel；
+  # 用户配置在 home/de/umbriel.nix。
+  programs.umbriel.enable = true;
+
   # GUI privilege requests use polkit-1, independently of sudo or the lockscreen.
   # Face recognition may succeed on its own; failure continues to pam_unix.
   security.pam.services.polkit-1.howdy = {

@@ -29,6 +29,14 @@ Noctalia 是本机的桌面 Shell 环境，替代传统的顶栏、Dock、应用
 
 **模块来源**：使用锁定的 Noctalia Home Manager 模块。该模块已经屏蔽 HM 自带模块的旧文件路径和新目录路径，本地无需再声明 `disabledModules`。
 
+## 运行时状态
+
+声明式配置是 `~/.config/noctalia/config.toml`（Home Manager 生成的 store 软链，只读），
+但 shell 实际生效值持久化在 `~/.local/state/noctalia/settings.toml`（`config_version` 是 schema 版本）。
+GUI 里改过的面板胶囊分组、锁屏挂件坐标只留在后者。把这类改动固化时，按
+[noctalia-runtime-settings-freeze](../../memory/cards/noctalia-runtime-settings-freeze.md) 逐键 diff 回 `home/de/noctalia.nix`；
+插件密钥、`theme.mode`、壁纸路径不回写。
+
 ## 面板布局
 
 顶栏分三个区域：

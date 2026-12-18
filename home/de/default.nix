@@ -8,6 +8,7 @@
     ./noctalia.nix
     ./caelestia-shell.nix
     ./niri.nix
+    ./umbriel.nix
     ./shell-switcher.nix
     ./polkit.nix
   ];

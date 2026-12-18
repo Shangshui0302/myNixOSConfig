@@ -21,6 +21,8 @@ systemctl --user stop niri.service
 
 Hyprland ↔ niri 切换：注销当前 compositor 回到 greetd → 选择另一个 Wayland session；Hyprland 的手动入口仍是 `uwsm start hyprland`。
 
+第三个会话是 [Umbriel](umbriel.md)（Noctalia 自家 wlroots 合成器）：它同样列在 greetd 菜单里，配置在 `home/de/umbriel.nix`，键位与本页保持同一套语义；niri 仍是滚动平铺主力。
+
 ## 配置
 
 配置由 Nix 生成（`home/de/niri.nix` → `~/.config/niri/config.kdl`），手动改会被 rebuild 覆盖（与 hyprland.lua 相同约定）。验证语法：`niri validate`。

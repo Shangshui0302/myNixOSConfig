@@ -39,11 +39,12 @@ in
           center = [
             "bar"
             "bar_2"
+            "media"
             "workspaces"
+            "audio_visualizer"
             "github"
           ];
           end = [
-            "group:g5"
             "tray"
             "group:g2"
             "group:g4"
@@ -98,20 +99,6 @@ in
                 "widget_5"
                 "notifications"
                 "widget_6"
-              ];
-              opacity = 0.800000011920929;
-              padding = 6.0;
-            }
-            {
-              accordion = false;
-              accordion_direction = "end";
-              border_width = 1.0;
-              enabled = true;
-              fill = "surface_container";
-              id = "g5";
-              members = [
-                "media"
-                "audio_visualizer"
               ];
               opacity = 0.800000011920929;
               padding = 6.0;
@@ -237,7 +224,6 @@ in
           "google-chrome"
           "code"
           "foot"
-          "codex-desktop"
           "dsh-x"
           "antigravity-hub"
         ];
@@ -303,6 +289,7 @@ in
         blur_intensity = 0.7999999821186066;
         blurred_desktop = true;
         enabled = true;
+        grace_period_seconds = 20;
         tint_intensity = 0.0;
         allow_empty_password = true;
       };
@@ -323,7 +310,7 @@ in
             box_height = 196.0;
             box_width = 720.0;
             cx = 960.0;
-            cy = 1014.0;
+            cy = 998.0;
             output = "eDP-1";
             placement_height = 1200.0;
             placement_width = 1920.0;
@@ -341,6 +328,8 @@ in
               show_keyboard_layout = true;
               show_login_button = true;
               show_media = true;
+              show_media_controls = true;
+              show_password_reveal = true;
               show_session_buttons = true;
               show_unlock_hint = true;
               show_weather = true;
@@ -368,6 +357,8 @@ in
               show_keyboard_layout = true;
               show_login_button = true;
               show_media = true;
+              show_media_controls = true;
+              show_password_reveal = true;
               show_session_buttons = true;
               show_unlock_hint = true;
               show_weather = true;
@@ -451,9 +442,9 @@ in
           "kenn/keybind-cheatsheet"
           "notfinaldev/web-search"
           "icefish/phone-operate"
-          "mirei124/bangumi-progress"
           "shangshui0302/token-monitor"
           "shangshui0302/github-kanban"
+          "mirei124/bangumi-progress"
         ];
         source = [
           {

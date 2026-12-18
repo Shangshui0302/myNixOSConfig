@@ -39,6 +39,9 @@ docs:
   desktop/niri.md:
     sources: [home/de/niri.nix, home/de/polkit.nix, home/theme/runtime.nix, host/de/sessions.nix, host/de/greeter.nix]
     memory:  [greetd-tuigreet-tty, keybind-vim-alignment]
+  desktop/umbriel.md:
+    sources: [home/de/umbriel.nix, host/de/sessions.nix, home/de/niri.nix, home/de/shell-switcher.nix, home/de/noctalia.nix]
+    memory:  [umbriel-third-session, noctalia-runtime-settings-freeze]
   desktop/nextkde.md:
     sources: [flake.nix, flake.lock, host/default.nix, host/nextkde/default.nix, host/nextkde/desktop.nix, host/nextkde/bootstrap.py, host/base/home-manager.nix, local-deriv/nextkde-apps.nix, local-deriv/kmusic.nix, local-deriv/nextkde-shell.nix, local-deriv/nextkde-sync-shell.nix, tests/test_nextkde_sync.py, local-deriv/nextkde-platform-whitesur.nix, local-deriv/nextkde-spatial-models.nix, local-deriv/nextkde-qdbus6.nix, local-deriv/nextkde-session-tools.nix, home/nextkde.nix, home/theme/qt-whitesur.nix, home/theme/kde-runtime.nix, home/theme/kde-colors.py, tests/test_kde_colors.py, home/de/foot.nix, home/base.nix, host/base/desktop.nix, home/productivity/files.nix]
     memory:  []
