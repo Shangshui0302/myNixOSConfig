@@ -672,7 +672,7 @@ in
       -- description 字段，缺了就只有键位没有功能说明。
       hl.bind("SUPER + D", hl.dsp.exec_cmd("desktop-shell-action dashboard"), { description = "Dashboard（Caelestia）" })
       hl.bind("SUPER + A", hl.dsp.exec_cmd("desktop-shell-action sidebar"), { description = "侧栏（Caelestia）" })
-      hl.bind("SUPER + ALT + L", hl.dsp.exec_cmd("desktop-shell-action session"), { description = "会话菜单（Caelestia）" })
+      hl.bind("SUPER + SHIFT + Q", hl.dsp.exec_cmd("desktop-shell-action session"), { description = "会话菜单（Caelestia）" })
       hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("desktop-shell-action showall"), { description = "总开关：dashboard + OSD" })
 
       -- Launch
@@ -683,13 +683,13 @@ in
       hl.bind("SUPER + B", hl.dsp.exec_cmd("google-chrome"), { description = "浏览器 Chrome" })
       hl.bind("SUPER + C", hl.dsp.exec_cmd("desktop-shell-action clipboard"), { description = "剪贴板历史" })
       hl.bind("SUPER + SHIFT + C", hl.dsp.exec_cmd("desktop-shell-action clipboard-delete"), { description = "删除剪贴板条目" })
-      hl.bind("SUPER + SHIFT + L", hl.dsp.exec_cmd("desktop-shell-action lock"), { description = "锁屏" })
+      hl.bind("SUPER + SHIFT + escape", hl.dsp.exec_cmd("desktop-shell-action lock"), { description = "锁屏" })
       hl.bind("SUPER + SHIFT + PRINT", hl.dsp.exec_cmd("desktop-shell-action screenshot"), { description = "区域截图并复制" })
       hl.bind("SUPER + N", hl.dsp.exec_cmd("foot -e nvim"), { description = "Neovim（foot）" })
       hl.bind("SUPER + O", hl.dsp.exec_cmd("obsidian"), { description = "Obsidian" })
       hl.bind("SUPER + SHIFT + SPACE", hl.dsp.exec_cmd("digup-shell --toggle"), { description = "DigUp 内容搜索" })
       hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("desktop-shell-action launcher"), { description = "应用启动器" })
-      hl.bind("SUPER + ALT + K", hl.dsp.exec_cmd("desktop-shell-action control"), { description = "控制中心" })
+      hl.bind("SUPER + SHIFT + P", hl.dsp.exec_cmd("desktop-shell-action control"), { description = "控制中心" })
       hl.bind("SUPER + comma", hl.dsp.exec_cmd("desktop-shell-action settings"), { description = "设置面板" })
       hl.bind("SUPER + SHIFT + slash", hl.dsp.exec_cmd("noctalia msg panel-toggle kenn/keybind-cheatsheet:cheatsheet"), { description = "快捷键速查表" })
       hl.bind("SUPER + SHIFT + D", hl.dsp.exec_cmd("darkman toggle"), { description = "深浅模式切换（Darkman）" })
@@ -716,6 +716,9 @@ in
       hl.bind("SUPER + down", hl.dsp.focus({ direction = "d" }), { description = "焦点向下" })
 
       -- Workspace
+      -- 键盘切工作区：[ 上一个 / ] 下一个，与 Super+滚轮方向一致。
+      hl.bind("SUPER + bracketleft", hl.dsp.focus({ workspace = "e-1" }), { description = "上一个工作区" })
+      hl.bind("SUPER + bracketright", hl.dsp.focus({ workspace = "e+1" }), { description = "下一个工作区" })
       hl.bind("SUPER + 1", hl.dsp.focus({ workspace = 1 }), { description = "切到工作区 1" })
       hl.bind("SUPER + 2", hl.dsp.focus({ workspace = 2 }), { description = "切到工作区 2" })
       hl.bind("SUPER + 3", hl.dsp.focus({ workspace = 3 }), { description = "切到工作区 3" })
@@ -748,6 +751,10 @@ in
       hl.bind("SUPER + CTRL + right", hl.dsp.window.resize({ x = 50, y = 0, relative = true }), { description = "窗口向右缩放 50px" })
       hl.bind("SUPER + CTRL + up", hl.dsp.window.resize({ x = 0, y = -50, relative = true }), { description = "窗口向上缩放 50px" })
       hl.bind("SUPER + CTRL + down", hl.dsp.window.resize({ x = 0, y = 50, relative = true }), { description = "窗口向下缩放 50px" })
+      hl.bind("SUPER + CTRL + H", hl.dsp.window.resize({ x = -50, y = 0, relative = true }), { description = "窗口向左缩放 50px" })
+      hl.bind("SUPER + CTRL + L", hl.dsp.window.resize({ x = 50, y = 0, relative = true }), { description = "窗口向右缩放 50px" })
+      hl.bind("SUPER + CTRL + K", hl.dsp.window.resize({ x = 0, y = -50, relative = true }), { description = "窗口向上缩放 50px" })
+      hl.bind("SUPER + CTRL + J", hl.dsp.window.resize({ x = 0, y = 50, relative = true }), { description = "窗口向下缩放 50px" })
 
       -- Window resize presets for a 2880x1800 @ 1.5x display.
       -- Hyprland uses logical pixels here, so the effective size is 1920x1200.
@@ -763,17 +770,25 @@ in
       hl.bind("SUPER + CTRL + 9", hl.dsp.window.resize({ x = 1728, y = 1200, relative = false }), { description = "窗口宽度 1728px（预设）" })
       hl.bind("SUPER + CTRL + 0", hl.dsp.window.resize({ x = 1920, y = 1200, relative = false }), { description = "窗口宽度 1920px（预设）" })
 
-      -- Window move
+      -- Window move（方向键与 Vim 键一一对应：h 左 / j 下 / k 上 / l 右）
       hl.bind("SUPER + SHIFT + left", hl.dsp.window.move({ direction = "l" }), { description = "窗口左移" })
       hl.bind("SUPER + SHIFT + right", hl.dsp.window.move({ direction = "r" }), { description = "窗口右移" })
       hl.bind("SUPER + SHIFT + up", hl.dsp.window.move({ direction = "u" }), { description = "窗口上移" })
       hl.bind("SUPER + SHIFT + down", hl.dsp.window.move({ direction = "d" }), { description = "窗口下移" })
+      hl.bind("SUPER + SHIFT + H", hl.dsp.window.move({ direction = "l" }), { description = "窗口左移" })
+      hl.bind("SUPER + SHIFT + J", hl.dsp.window.move({ direction = "d" }), { description = "窗口下移" })
+      hl.bind("SUPER + SHIFT + K", hl.dsp.window.move({ direction = "u" }), { description = "窗口上移" })
+      hl.bind("SUPER + SHIFT + L", hl.dsp.window.move({ direction = "r" }), { description = "窗口右移" })
 
       -- Window swap
       hl.bind("SUPER + ALT + left", hl.dsp.window.swap({ direction = "l" }), { description = "与左窗交换" })
       hl.bind("SUPER + ALT + right", hl.dsp.window.swap({ direction = "r" }), { description = "与右窗交换" })
       hl.bind("SUPER + ALT + up", hl.dsp.window.swap({ direction = "u" }), { description = "与上窗交换" })
       hl.bind("SUPER + ALT + down", hl.dsp.window.swap({ direction = "d" }), { description = "与下窗交换" })
+      hl.bind("SUPER + ALT + H", hl.dsp.window.swap({ direction = "l" }), { description = "与左窗交换" })
+      hl.bind("SUPER + ALT + J", hl.dsp.window.swap({ direction = "d" }), { description = "与下窗交换" })
+      hl.bind("SUPER + ALT + K", hl.dsp.window.swap({ direction = "u" }), { description = "与上窗交换" })
+      hl.bind("SUPER + ALT + L", hl.dsp.window.swap({ direction = "r" }), { description = "与右窗交换" })
 
       -- Mouse workspace scroll
       hl.bind("SUPER + mouse_down", function()

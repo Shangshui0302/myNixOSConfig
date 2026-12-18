@@ -2,7 +2,7 @@
 title: Hyprland
 category: desktop
 tags: [wm, wayland, hyprland, scrolling-layout, workspace-overview]
-updated: 2026-12-11
+updated: 2026-12-18
 ---
 
 # Hyprland 使用指南
@@ -91,13 +91,13 @@ nixos-rebuild dry-build --flake .
 | `Super + Shift + C` | 删除剪贴板条目（Noctalia 清空历史 / Caelestia `cliphist delete`） |
 | `Super + Space` | 应用启动器（Noctalia / Caelestia） |
 | `Super + Shift + Space` | DigUp 内容搜索（小面板浮动，大结果窗口平铺） |
-| `Super + Alt + K` | 控制中心（Noctalia / Caelestia utilities） |
+| `Super + Shift + P` | 控制中心（Noctalia / Caelestia utilities） |
 | `Super + ,` | 设置面板（Noctalia / Caelestia Nexus） |
 | `Super + D` | dashboard（仅 Caelestia；Noctalia 下无响应） |
 | `Super + A` | 侧栏（仅 Caelestia；Noctalia 下无响应） |
-| `Super + Alt + L` | 会话菜单（仅 Caelestia；Noctalia 下无响应） |
+| `Super + Shift + Q` | 会话菜单（仅 Caelestia；Noctalia 下无响应） |
 | `Super + Shift + W` | 面板总开关：dashboard + OSD（仅 Caelestia） |
-| `Super + Shift + L` | 锁屏（Noctalia session lock / Caelestia 自带锁屏） |
+| `Super + Shift + Escape` | 锁屏（Noctalia session lock / Caelestia 自带锁屏） |
 | `Super + Tab` | ScrollOverview 工作区总览 |
 | `Super + Shift + D` | Darkman 切换深浅模式 |
 
@@ -145,6 +145,7 @@ nixos-rebuild dry-build --flake .
 | `Super + H/J/K/L` | 焦点向左/下/上/右（Vim 式） |
 | `Super + ←/→/↑/↓` | 切换焦点 |
 | `Super + 1–0` | 切换到工作区 1–10 |
+| `Super + ]` / `Super + [` | 下一个 / 上一个工作区（与 `Super + 滚轮` 方向一致） |
 | `Super + G` / `Super + Tab` | 打开 / 关闭 ScrollOverview 工作区总览 |
 | `Super + S` | 切换特殊工作区（scratchpad） |
 | `Super + Shift + S` | 移动窗口到特殊工作区 |
@@ -153,10 +154,10 @@ nixos-rebuild dry-build --flake .
 
 | 按键 | 功能 |
 |------|------|
-| `Super + Ctrl + ←/→/↑/↓` | 调整窗口大小 |
+| `Super + Ctrl + ←/→/↑/↓` 或 `Super + Ctrl + H/J/K/L` | 调整窗口大小（Vim 键位一一对应：h 左 / j 下 / k 上 / l 右） |
 | `Super + Ctrl + 0–9` | 调整窗口大小为 10% 增量预设（1920×1200 逻辑像素） |
-| `Super + Shift + ←/→/↑/↓` | 移动窗口 |
-| `Super + Alt + ←/→/↑/↓` | 交换窗口位置 |
+| `Super + Shift + ←/→/↑/↓` 或 `Super + Shift + H/J/K/L` | 移动窗口（Vim 键位一一对应） |
+| `Super + Alt + ←/→/↑/↓` 或 `Super + Alt + H/J/K/L` | 交换窗口位置（Vim 键位一一对应） |
 | `Super + Shift + 1–0` | 窗口移到工作区 1–10 |
 
 ### 退出
@@ -209,8 +210,8 @@ nixos-rebuild dry-build --flake .
 
 ```
 Super + Space   # 启动器搜索应用
-Super + Shift + ←/→  # 调整窗口位置
-Super + Ctrl + ←/→   # 调整窗口大小
+Super + Shift + ←/→  # 调整窗口位置（或 Super + Shift + H/L）
+Super + Ctrl + ←/→   # 调整窗口大小（或 Super + Ctrl + H/L）
 ```
 
 ### 多工作区管理

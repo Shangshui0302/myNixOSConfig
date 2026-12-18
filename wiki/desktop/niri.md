@@ -2,7 +2,7 @@
 title: Niri
 category: desktop
 tags: [wm, wayland, niri, scrolling-layout]
-updated: 2026-11-13
+updated: 2026-12-18
 ---
 
 # Niri 使用指南
@@ -39,26 +39,26 @@ Hyprland ↔ niri 切换：注销当前 compositor 回到 greetd → 选择另�
 |------|------|
 | Mod+W / E / B / N / O | foot / strata / chrome / nvim / obsidian |
 | Mod+Shift+Space | DigUp 内容搜索（小面板浮动，大结果窗口平铺） |
-| Mod+Space / C / Alt+K / Comma | 启动器 / 剪贴板 / 控制中心 / 设置（按当前 Shell 分发） |
-| Mod+Shift+C / Shift+L | 删除剪贴板历史 / 锁屏；Noctalia 清空历史，Caelestia 选择条目删除 |
-| Mod+D / A / Alt+L / Shift+W | Caelestia 的 dashboard / sidebar / session / 面板总开关；Noctalia 不响应 |
+| Mod+Space / C / Shift+P / Comma | 启动器 / 剪贴板 / 控制中心 / 设置（按当前 Shell 分发） |
+| Mod+Shift+C / Shift+Escape | 删除剪贴板历史 / 锁屏；Noctalia 清空历史，Caelestia 选择条目删除 |
+| Mod+D / A / Shift+Q / Shift+W | Caelestia 的 dashboard / sidebar / session / 面板总开关；Noctalia 不响应 |
 | Mod+G / Tab | niri 原生工作区总览 |
 | Mod+Shift+D | Darkman 切换深浅模式 |
 | Mod+Q / F / Shift+F / V / Shift+M | 关闭 / 全屏 / 最大化列 / 浮动 / 退出 |
 | Mod+Ctrl+Shift+W | 切换列的标签式显示 |
 | Mod+H/J/K/L 或方向键 | 聚焦相邻列或列内窗口 |
-| Mod+Shift+方向键 | 移动列或列内窗口（左右移动整列） |
-| Mod+Alt+方向键 | 左右交换窗口位置，上下移动列内窗口 |
-| Mod+Ctrl+方向键 | 调整窗口宽度或高度，每次 50 像素 |
+| Mod+Shift+方向键 或 H/J/K/L | 移动列或列内窗口（左右移动整列；Vim 键位一一对应） |
+| Mod+Alt+方向键 或 H/J/K/L | 左右交换窗口位置，上下移动列内窗口（Vim 键位一一对应） |
+| Mod+Ctrl+方向键 或 H/J/K/L | 调整窗口宽度或高度，每次 50 像素（Vim 键位一一对应） |
 | Mod+1..0 | 切换到当前编号的工作区；再次按相同编号回到上一个工作区 |
 | Mod+Shift+1..0 | 将当前窗口移到对应编号的工作区 |
 | Mod+Ctrl+1..0 | 将窗口宽度设置为 10%..100% |
-| Mod+滚轮 | 切换工作区 |
+| Mod+滚轮 或 Mod+BracketLeft/Right | 切换工作区（`[` 上一个 / `]` 下一个） |
 | Mod+Minus/Equal | 列宽 ±10%（Shift 为窗口高度） |
 | Mod+R / Ctrl+Shift+R | 循环预设列宽 / 窗口高度 |
 | Mod+Ctrl+F | 扩展列到可用宽度 |
-| Mod+BracketLeft/Right | 将窗口并入或移出相邻列 |
-| Mod+Ctrl+Comma / Period | 将窗口并入当前列 / 从当前列移出 |
+| Mod+Shift+BracketLeft/Right | 列结构开关：列里只有焦点窗口时，把它并入左/右相邻列（成为该列的第二个窗口）；列里有多窗口时，把焦点窗口拆出成独立列。最外侧列无操作；浮动窗口不参与 |
+| Mod+Ctrl+Comma / Period | 把右边窗口并入当前列 / 把列里最下面的窗口拆出成独立列 |
 | Mod+Shift+Slash | niri 原生快捷键帮助 |
 | Print / Shift+Print / Mod+Shift+Print | 当前屏幕 / niri 原生区域截图 / 原生区域截图 |
 | XF86 音量、亮度与媒体键 | 音量、亮度及播放控制 |

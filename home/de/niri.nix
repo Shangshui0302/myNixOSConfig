@@ -167,15 +167,15 @@
           Mod+Space hotkey-overlay-title="应用启动器" { spawn "desktop-shell-action" "launcher"; }
           Mod+C hotkey-overlay-title="剪贴板历史" { spawn "desktop-shell-action" "clipboard"; }
           Mod+Shift+C hotkey-overlay-title="剪贴板删除（Noctalia 清空历史）" { spawn "desktop-shell-action" "clipboard-delete"; }
-          Mod+Alt+K hotkey-overlay-title="控制中心" { spawn "desktop-shell-action" "control"; }
+          Mod+Shift+P hotkey-overlay-title="控制中心" { spawn "desktop-shell-action" "control"; }
           Mod+Comma hotkey-overlay-title="Shell 设置" { spawn "desktop-shell-action" "settings"; }
-          Mod+Shift+L repeat=false hotkey-overlay-title="锁屏" { spawn "desktop-shell-action" "lock"; }
+          Mod+Shift+Escape repeat=false hotkey-overlay-title="锁屏" { spawn "desktop-shell-action" "lock"; }
           Mod+Shift+D { spawn-sh "darkman toggle"; }
 
           // Caelestia 独有面板，Noctalia 下无对应动作。
           Mod+D hotkey-overlay-title="Dashboard（Caelestia）" { spawn "desktop-shell-action" "dashboard"; }
           Mod+A hotkey-overlay-title="侧栏（Caelestia）" { spawn "desktop-shell-action" "sidebar"; }
-          Mod+Alt+L hotkey-overlay-title="会话菜单（Caelestia）" { spawn "desktop-shell-action" "session"; }
+          Mod+Shift+Q hotkey-overlay-title="会话菜单（Caelestia）" { spawn "desktop-shell-action" "session"; }
           Mod+Shift+W hotkey-overlay-title="Dashboard / OSD（Caelestia）" { spawn "desktop-shell-action" "showall"; }
 
           // Niri 原生工作区总览（不经过 Noctalia）
@@ -220,29 +220,43 @@
           Mod+Home  { focus-column-first; }
           Mod+End   { focus-column-last; }
 
-          // 列操作：consume / expel（把窗口并入/移出当前列，tabbed 的配套操作）
-          Mod+BracketLeft  { consume-or-expel-window-left; }
-          Mod+BracketRight { consume-or-expel-window-right; }
+          // 列结构开关：列里只有焦点窗口时并入左/右相邻列，多窗口时把焦点窗口拆出成新列。
+          // 与 Mod+Ctrl+Comma（并入右窗）/ Mod+Period（拆出列内最下面的窗口）互为方向版。
+          // 方向版用 Shift+括号，空出 Mod+[ / Mod+] 给工作区切换。
+          Mod+Shift+BracketLeft  { consume-or-expel-window-left; }
+          Mod+Shift+BracketRight { consume-or-expel-window-right; }
           Mod+Ctrl+Comma { consume-window-into-column; }
           Mod+Period { expel-window-from-column; }
 
-          // 方向键：移动
+          // 方向键 + Vim 键：移动（h 左 / j 下 / k 上 / l 右）
           // 左右仍按 niri 的列移动，避免脚本拆列重组。
           Mod+Shift+Left  { move-column-left; }
           Mod+Shift+Right { move-column-right; }
           Mod+Shift+Up    { move-window-up; }
           Mod+Shift+Down  { move-window-down; }
+          Mod+Shift+H { move-column-left; }
+          Mod+Shift+J { move-window-down; }
+          Mod+Shift+K { move-window-up; }
+          Mod+Shift+L { move-column-right; }
 
           Mod+Alt+Left  { swap-window-left; }
           Mod+Alt+Right { swap-window-right; }
           Mod+Alt+Up    { move-window-up; }
           Mod+Alt+Down  { move-window-down; }
+          Mod+Alt+H { swap-window-left; }
+          Mod+Alt+J { move-window-down; }
+          Mod+Alt+K { move-window-up; }
+          Mod+Alt+L { swap-window-right; }
 
           // 原生 set-window-width 同时适用于平铺列和浮动窗口。
           Mod+Ctrl+Left  { set-window-width "-50"; }
           Mod+Ctrl+Right { set-window-width "+50"; }
           Mod+Ctrl+Up    { set-window-height "-50"; }
           Mod+Ctrl+Down  { set-window-height "+50"; }
+          Mod+Ctrl+H { set-window-width "-50"; }
+          Mod+Ctrl+L { set-window-width "+50"; }
+          Mod+Ctrl+K { set-window-height "-50"; }
+          Mod+Ctrl+J { set-window-height "+50"; }
 
           // 工作区
           Mod+1 { focus-workspace 1; }
@@ -282,6 +296,10 @@
           // 滚动切工作区（与 Hyprland Super+滚轮一致）
           Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
           Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+
+          // 键盘切工作区：与滚轮和 Hyprland 的 Mod+[ / Mod+] 一致
+          Mod+BracketLeft  { focus-workspace-up; }
+          Mod+BracketRight { focus-workspace-down; }
 
           // 宽度调整（列宽）
           Mod+R { switch-preset-column-width; }

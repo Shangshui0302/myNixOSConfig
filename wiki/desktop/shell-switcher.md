@@ -2,7 +2,7 @@
 title: 桌面 Shell 切换
 category: desktop
 tags: [shell-switcher, shell, noctalia, caelestia, systemd]
-updated: 2026-11-20
+updated: 2026-12-18
 ---
 
 # 桌面 Shell 切换指南
@@ -86,11 +86,11 @@ Caelestia 会自动保存 `~/.config/caelestia/shell.json`，而 Home Manager �
 Hyprland 和 niri 的常用 shell 相关快捷键统一调用 `desktop-shell-action`，它按当前 active service 分发到对应 shell，因此切换后无需更换快捷键。工作区总览快捷键由各 compositor 原生处理，不经过此兼容层：
 
 - `Super + Space`：打开启动器
-- `Super + Alt + K`：打开控制中心（Caelestia 的 utilities drawer）
+- `Super + Shift + P`：打开控制中心（Caelestia 的 utilities drawer）
 - `Super + ,`：打开设置（Caelestia 的 Nexus）
 - `Super + C`：剪贴板历史 —— Noctalia 面板；Caelestia 用 `caelestia clipboard`（`cliphist` + `fuzzel`）
 - `Super + Shift + C`：删除剪贴板历史 —— Noctalia `clipboard-clear` 清空历史；Caelestia `caelestia clipboard -d` 选择条目删除
-- `Super + Shift + L`：锁屏 —— Noctalia `session lock`；Caelestia `shell lock lock`
+- `Super + Shift + Escape`：锁屏 —— Noctalia `session lock`；Caelestia `shell lock lock`
 - `Super + Shift + Print`：区域截图 —— Hyprland 使用 Noctalia `screenshot-region` 或 Caelestia AreaPicker；niri 使用原生区域截图
 - 媒体键（`XF86AudioPlay/Next/Prev/Stop`）：Noctalia `media <action>`；Caelestia `shell mpris <fn>`
 - `Super + Tab`：Hyprland 使用 ScrollOverview；niri 使用原生 `toggle-overview`（`Super + G` 也可打开）

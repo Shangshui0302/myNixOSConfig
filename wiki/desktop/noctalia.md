@@ -2,7 +2,7 @@
 title: Noctalia Shell
 category: desktop
 tags: [noctalia, shell, panel, wayland]
-updated: 2026-11-25
+updated: 2026-12-18
 ---
 
 # Noctalia Shell 使用指南
@@ -56,7 +56,7 @@ Hyprland 和 niri 的 Shell 操作通过 `desktop-shell-action` 分发给当前 
 | 按键 | 功能 |
 |------|------|
 | `Super + Space` | 应用启动器 |
-| `Super + Alt + K` | 控制中心 |
+| `Super + Shift + P` | 控制中心 |
 | `Super + ,` | 设置面板 |
 | `Super + ?` | Hyprland 的 Keybind Cheatsheet；niri 显示原生快捷键帮助 |
 | `Super + Tab` | Hyprland 的 ScrollOverview；niri 使用原生 `toggle-overview`，不经过 Noctalia |
@@ -88,7 +88,7 @@ profile 提供，保留手机操作功能；从菜单启动的 Paseo 等应用�
 
 ## 控制中心
 
-点击顶栏最右侧图标或 `Super + Alt + K` 打开。
+点击顶栏最右侧图标或 `Super + Shift + P` 打开。
 
 **左侧快捷操作：**
 | 项目 | 说明 |
@@ -178,7 +178,7 @@ Super + Shift + D  # Darkman 切换暗色/亮色
 ### 更换壁纸
 
 ```
-Super + Alt + K        # 控制中心
+Super + Shift + P      # 控制中心
 WallpaperSelector # 浏览壁纸目录
 点击选择          # 带过渡动画切换
 ```
@@ -187,7 +187,7 @@ WallpaperSelector # 浏览壁纸目录
 
 ```
 顶栏左侧系统监视器  # 实时 CPU/内存
-Super + Alt + K → Media/Sysmon 卡片  # 详细信息
+Super + Shift + P → Media/Sysmon 卡片  # 详细信息
 ```
 
 ### 使用 AI 助手
