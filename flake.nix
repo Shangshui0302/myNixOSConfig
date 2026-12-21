@@ -112,6 +112,11 @@
         agent-reach = pkgs.callPackage ./local-deriv/agent-reach.nix { };
         opencli = pkgs.callPackage ./local-deriv/opencli.nix { };
         # 官方 PyPI manylinux 预编译产物，版本领先 nixpkgs 的源码构建。
+        mistralai-vibe-harness = pkgs.callPackage ./local-deriv/mistralai-vibe-harness.nix { };
+        mistralai-otel-observability = pkgs.callPackage ./local-deriv/mistralai-otel-observability.nix { };
+        opentelemetry-exporter-otlp-common =
+          pkgs.callPackage ./local-deriv/opentelemetry-exporter-otlp-common.nix
+            { };
         mistral-vibe = pkgs.callPackage ./local-deriv/mistral-vibe.nix { };
         vibe-desktop = pkgs.callPackage ./local-deriv/vibe-desktop.nix { };
         computer-use-linux = pkgs.callPackage ./local-deriv/computer-use-linux.nix { };

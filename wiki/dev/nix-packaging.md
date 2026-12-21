@@ -2,7 +2,7 @@
 title: Nix 手工打包
 category: 开发与工具
 tags: [nix, packaging, local-deriv, development]
-updated: 2026-12-17
+updated: 2026-12-21
 ---
 # Nix 手工打包
 
@@ -180,7 +180,7 @@ sudo nixos-rebuild switch --flake .
 | Mnemon | `nix build .#mnemon` | 固定 0.2.15 npm 启动器与 Linux x64 后端，见 [DSH-X](dsh-x.md#配套改动) |
 | Computer Use Linux | `nix build .#computer-use-linux` | 固定 0.7.72 预编译二进制（主程序/指示器/COSMIC 助手），只补 glibc；见 [桌面 Computer Use](computer-use.md) |
 | Hypruse | `nix build .#hypruse` | 固定 PyPI 0.16.1 sdist，hatchling + mcp，wrapper 补齐 hyprctl/grim/wtype/busctl；见 [桌面 Computer Use](computer-use.md) |
-| Mistral Vibe | `nix build .#mistral-vibe` | 直接安装官方 PyPI manylinux 3.2.4 wheel（含 Rust TUI 与 V8 原生扩展），`autoPatchelfHook` 补 glibc/libstdc++，领先 nixpkgs 的源码构建；见 [Mistral Vibe](#mistral-vibe) |
+| Mistral Vibe | `nix build .#mistral-vibe` | 直接安装官方 PyPI manylinux 3.2.4 wheel，并补齐独立 harness、observability 与 OTLP 依赖；`autoPatchelfHook` 补原生库，领先 nixpkgs 的源码构建；见 [Mistral Vibe](#mistral-vibe) |
 | Vibe Desktop | `nix build .#vibe-desktop` | 官方 1.9.0 AppImage（Electron），`appimageTools.wrapType2` 构建期解包 + FHS 运行，额外补 `libxkbfile`；见 [Mistral Vibe](#mistral-vibe) |
 | WeTypeX | `nix build .#fcitx5-wetypex` | 直接构建 `wetypex` input（`Shangshui0302/fcitx5-wetypex` 独立维护分支）的默认包，`flake.lock` 固定源码；系统中的个人选项在 `host/base/input-method.nix` 通过 `.override` 设置，无本地包定义或补丁，原版引擎由用户初始化，见 [Fcitx5](../desktop/fcitx5.md#wetypex-首次使用) |
 | MyGo Music | `nix build .#mygo-music` | 固定官方 0.1.27 Linux tarball：保留本地快速跟进上游的预编译封装；二进制无 cgo，GTK/WebKit/托盘等靠 `dlopen`，由 wrapper 补 `LD_LIBRARY_PATH` 与 `GDK_PIXBUF_MODULE_FILE`；见 [媒体播放](../leisure/media.md) |
@@ -216,9 +216,11 @@ wheel 内含三部分，都是安装即用：
 
 - Python 包 `vibe`，提供 `vibe`、`vibe-acp`、`vibe-app-server` 三个入口。
 - `vibe/_bin/vibe-rs`：Rust TUI，预编译产物，交由 `autoPatchelfHook` 换成 NixOS 的 glibc。
-- `mistralai_vibe_local_harness/_native.abi3.so`：Unified Harness 原生扩展（V8）。
+- `mistralai_vibe_local_harness/_native.abi3.so`：wheel 内置的 Unified Harness 原生扩展（V8）。
 
-与 `pkgs.mistral-vibe` 的区别：nixpkgs 那条路线从源码重建 Rust TUI 与 V8 扩展，版本随频道走（锁定 nixpkgs 是 3.1.5）；本地包只做安装，版本立刻跟上游，代价是不覆盖其它架构，且要自己复核依赖放宽。
+3.2.4 的 app server 还会懒加载独立的 `mistralai.vibe.harness`，它不是上面的内置目录，不能因 wheel 已含 `mistralai_vibe_local_harness` 就删掉外部依赖。本地包因此同时固定安装 `mistralai-vibe-harness 0.1.44`、`mistralai-otel-observability 0.5.2` 和 `opentelemetry-exporter-otlp-common 0.66b1`；三个包也分别暴露为 flake 构建目标。`pythonImportsCheck` 覆盖 `vibe.app_server._agents_md_hooks` 与 `_unified_harness_backend_adapter`，避免只检查懒加载的 `import vibe` 而漏掉运行时依赖。
+
+与 `pkgs.mistral-vibe` 的区别：nixpkgs 那条路线从源码重建 Rust TUI 与 V8 扩展，版本随频道走（锁定 nixpkgs 是 3.2.2）；本地包只做安装，版本立刻跟上游，代价是不覆盖其它架构，且要自己复核依赖放宽。
 
 两个包都接在 `home/dev/ai.nix`：CLI 用本地 3.2.4 wheel，Vibe Desktop 作为桌面应用一起安装。nixpkgs 的 `pkgs.mistral-vibe`（3.2.2）留在频道里但不再被消费。
 
@@ -244,13 +246,16 @@ nix hash convert --hash-algo sha256 --to sri <sha256>
 # 3. 改 version / url / hash 后再验证
 ```
 
-升级时同步核对上游 `pyproject.toml` 的依赖变化，确认 `pythonRemoveDeps` 里那三项前提仍成立（未打包、已内置、无引用），再跑：
+升级时同步核对上游 `pyproject.toml` 的依赖变化。新增依赖先查 locked nixpkgs；确实缺包时按本仓库 `local-deriv/` 固定来源补包，不要为通过构建直接放进 `pythonRemoveDeps`。保留上述懒加载模块导入检查，再跑：
 
 ```bash
 nix-instantiate --parse local-deriv/mistral-vibe.nix
-nix build .#mistral-vibe -L --no-link --print-out-paths
+nix build .#mistralai-vibe-harness .#mistralai-otel-observability .#opentelemetry-exporter-otlp-common .#mistral-vibe -L --no-link --print-out-paths
+nix flake check . --no-build
 nixos-rebuild dry-build --flake .
 ```
+
+若出现 `No module named 'mistralai.vibe'`，先检查独立 harness 是否进入闭包，以及 app-server 懒加载模块是否通过导入检查；不要仅以 `vibe --version` 判断修复完成。
 
 ## 已投稿包：Strata
 

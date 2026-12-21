@@ -4,8 +4,14 @@
   fetchurl,
   autoPatchelfHook,
   python3,
+  callPackage,
 }:
 
+let
+  mistralaiVibeHarness = callPackage ./mistralai-vibe-harness.nix { };
+  mistralaiOtelObservability = callPackage ./mistralai-otel-observability.nix { };
+  opentelemetryOtlpCommon = callPackage ./opentelemetry-exporter-otlp-common.nix { };
+in
 # 上游只通过 PyPI 发布预编译产物：manylinux wheel 内含 Python 包、Unified Harness
 # 原生扩展（mistralai_vibe_local_harness/_native.abi3.so）与 Rust TUI
 # （vibe/_bin/vibe-rs）。这里直接安装官方 wheel，省掉本地重建 Rust TUI 与 V8 原生
@@ -37,15 +43,9 @@ python3.pkgs.buildPythonApplication (finalAttrs: {
   buildInputs = [ stdenv.cc.cc.lib ];
 
   # 上游用精确 pin（==）锁依赖；nixpkgs 提供各自最新稳定版，按 nixpkgs 的做法放宽。
+  # 3.2.4 的 app server 会懒加载独立的 mistralai.vibe.harness；wheel 内的
+  # mistralai_vibe_local_harness 不能替代它，因此下列依赖均显式保留。
   pythonRelaxDeps = true;
-  pythonRemoveDeps = [
-    # nixpkgs 未打包，vibe 也未 import
-    "opentelemetry-exporter-otlp-common"
-    # harness 已随 wheel 内置为 mistralai_vibe_local_harness
-    "mistralai-vibe-harness"
-    # 本版本的代码没有 import 它，全树 grep 无引用
-    "mistralai-otel-observability"
-  ];
 
   dependencies =
     with python3.pkgs;
@@ -94,9 +94,12 @@ python3.pkgs.buildPythonApplication (finalAttrs: {
       mcp-types
       miniaudio
       mistralai
+      mistralaiVibeHarness
+      mistralaiOtelObservability
       more-itertools
       opentelemetry-api
       opentelemetry-exporter-http-transport
+      opentelemetryOtlpCommon
       opentelemetry-exporter-otlp-proto-common
       opentelemetry-exporter-otlp-proto-http
       opentelemetry-proto
@@ -145,7 +148,13 @@ python3.pkgs.buildPythonApplication (finalAttrs: {
       websockets
     ];
 
-  pythonImportsCheck = [ "vibe" ];
+  # `import vibe` 是懒加载，不能发现 app server 启动时才暴露的依赖漂移。
+  pythonImportsCheck = [
+    "vibe"
+    "vibe.acp.entrypoint"
+    "vibe.app_server._agents_md_hooks"
+    "vibe.app_server._unified_harness_backend_adapter"
+  ];
 
   meta = {
     description = "Minimal CLI coding agent by Mistral (official manylinux wheel)";

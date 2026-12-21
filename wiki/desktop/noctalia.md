@@ -2,7 +2,7 @@
 title: Noctalia Shell
 category: desktop
 tags: [noctalia, shell, panel, wayland]
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 
 # Noctalia Shell 使用指南
@@ -210,7 +210,7 @@ Super + Shift + P → Media/Sysmon 卡片  # 详细信息
 
 若终端能找到命令、菜单启动的应用却找不到，先比较 `systemctl --user show-environment`
 中的 PATH 与目标进程的 PATH。应用此修复后重新登录，再启动 Paseo；
-`paseo provider diagnostic deepseek-harness` 可检查 dsh 是否被发现。
+`paseo provider ls` 可检查当前可用的 provider。
 
 ```bash
 # 重启 Noctalia Shell
