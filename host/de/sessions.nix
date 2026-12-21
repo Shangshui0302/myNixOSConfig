@@ -50,11 +50,16 @@
     DeviceAllow = [ "${config.services.howdy.settings.video.device_path} rw" ];
   };
 
+  # Strata resolves integration interpreters only from system directories (/run/current-system/sw/bin).
+  environment.systemPackages = [
+    (pkgs.python3.withPackages (ps: [ ps.pygobject3 ]))
+  ];
+
   xdg.portal = {
     # Select Strata only for file dialogs; keep the original compositor/GTK
     # defaults for other interfaces and the shared KWallet credential provider.
     extraPortals = [
-      inputs.strata-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.strata
+      inputs.strata-nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.strata.fileChooserPortal
       pkgs.xdg-desktop-portal-gtk
       pkgs.kdePackages.kwallet
       pkgs.xdg-desktop-portal-wlr

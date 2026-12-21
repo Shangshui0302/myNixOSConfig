@@ -92,6 +92,8 @@ in
   systemd.user.services.at-spi-dbus-bus.wantedBy = [ "default.target" ];
   environment.systemPackages = [
     pkgs.wtype
+    # 供 Strata 的可信系统目录检测（integrations/localsend）与桌面共用；避免 HM 重复声明。
+    pkgs.localsend
   ]
   ++ lib.optionals (!plasma) (
     with pkgs.kdePackages;

@@ -84,7 +84,6 @@ in
 {
   home.packages = with pkgs; [
     qq
-    localsend
     lan-mouse
   ];
 

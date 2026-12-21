@@ -377,11 +377,11 @@
     },
     "strata-nixpkgs": {
       "locked": {
-        "lastModified": 1795167369,
-        "narHash": "sha256-jjuz+T27X+Zm4GbOGuwkAKHCP0bkm4C9GGZcCoqKT7o=",
+        "lastModified": 1797855103,
+        "narHash": "sha256-FxBGvDOlURMlN1uRIEu+qNrKEYFUcvtzoqH/BJ8rvig=",
         "owner": "Shangshui0302",
         "repo": "nixpkgs",
-        "rev": "48e7d6d97625c1d33c058af664122656718037c7",
+        "rev": "324dd572e706280b1300efa7117a252bf8866c92",
         "type": "github"
       },
       "original": {
