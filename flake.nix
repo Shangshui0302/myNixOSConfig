@@ -122,6 +122,8 @@
         computer-use-linux = pkgs.callPackage ./local-deriv/computer-use-linux.nix { };
         hypruse = pkgs.callPackage ./local-deriv/hypruse.nix { };
         material-gnome-theme = materialGnomeTheme;
+        # 猫咪主题指针「普通的鼠标指针」V1.5 修复版；官方 Linux zip 随包入库，构建时裁剪尺寸档。
+        cat-cursors = pkgs.callPackage ./local-deriv/cat-cursors.nix { };
         modernz-mpv = pkgs.callPackage ./local-deriv/modernz.nix { };
         scrolloverview = import ./local-deriv/hyprland-scroll-overview.nix {
           inherit pkgs;

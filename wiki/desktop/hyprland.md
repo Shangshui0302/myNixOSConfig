@@ -1,8 +1,8 @@
 ---
 title: Hyprland
 category: desktop
-tags: [wm, wayland, hyprland, scrolling-layout, workspace-overview]
-updated: 2026-12-18
+tags: [wm, wayland, hyprland, scrolling-layout, workspace-overview, cursor]
+updated: 2026-12-21
 ---
 
 # Hyprland 使用指南
@@ -62,6 +62,8 @@ Hyprland 的 shell 相关快捷键经 `desktop-shell-action` 按 active service 
 - **文本选择 / 准星 / 缩放边框**（`text`、`vertical-text`、`crosshair`、`cell` 及各类 `*-resize`）：`none`（保持不歪斜以便精准对准）
 
 插件直接使用 `nixpkgs` 原包 `pkgs.hyprlandPlugins.hypr-dynamic-cursors`，随系统 Hyprland 同步配对并命中官方缓存。
+
+指针主题为 **cat-cursors**（「普通的鼠标指针」V1.5 修复版，B 站 up「HappyCadogt」的猫咪主题，2026-12-21 起替换原 Bibata）。主题是纯 XCursor 格式，由 `home.pointerCursor` 提供到 `~/.local/share/icons` 与 `~/.icons`；Hyprland 在 hyprcursor 未命中时回退 XCursor 加载（与原 Bibata 相同路径），niri 等会话经 `XCURSOR_THEME` 同样生效，上述 dynamic-cursors 动效叠加在主题之上、与主题无关。官方包在构建时只保留 24/32/48 三档尺寸。换尺寸改 `home/theme/base.nix` 的 `home.pointerCursor.size`；想换回 Bibata 只需把该处的 `name`/`package` 改回 `Bibata-Modern-Classic` / `pkgs.bibata-cursors`。switch 后需重新登录会话才生效；NextKDE 下 GTK 应用同步生效，Plasma 自身光标仍由 kdeglobals 决定。主题素材与裁剪细节见 `local-deriv/cat-cursors/README.md`。
 
 ScrollOverview 暂时固定在 `a8dcca6`，普通输入更新不会越过该提交；更新 `nixpkgs` 后可单独验证其编译兼容性：
 
@@ -316,4 +318,5 @@ cat /sys/module/amdgpu/parameters/dcdebugmask   # 应为 262144
 - [Memory: AMD 背光曲线溢出](../../memory/cards/mechrevo-amd-backlight-curve.md) — 100% 亮度变黑的内核参数修复
 - [Memory: WUJIE14XA Fn 输入链路](../../memory/cards/mechrevo-wujie14xa-fn-input.md) — 触控板 Fn 的 Hyprland 用户态处理
 - [Memory: Hyprland 模糊 / AMD 780M](../../memory/cards/hyprland-056-blur-amd.md) — 模糊在 AMD 核显失效的处理
+- [Memory: cat-cursors 资产随包入库](../../memory/cards/cat-cursors-vendored-assets.md) — 上游仅 bilibili 分发、第三方移植已失效，故官方 zip 入库并在构建期裁剪
 - [wiki 首页](../README.md)
