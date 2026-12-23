@@ -260,7 +260,7 @@ nixos-rebuild dry-build --flake .
 
 ## 已投稿包：Strata
 
-Strata v1.0.0 的包定义和补丁统一在 `~/Projects/nixpkgs-maintain/nixpkgs` 的 `feature/strata` 分支维护（`pkgs/by-name/st/strata/`），继续修改时创建该分支的任务 worktree。贡献规范、任务入口和验证记录在外层维护仓库中；本仓库不保存第二份 derivation。
+Strata v1.0.0 的包定义和补丁统一在 `~/Projects/nix/nixpkgs-maintain/nixpkgs` 的 `feature/strata` 分支维护（`pkgs/by-name/st/strata/`），继续修改时创建该分支的任务 worktree。贡献规范、任务入口和验证记录在外层维护仓库中；本仓库不保存第二份 derivation。
 
 `flake.nix` 的临时 `strata-nixpkgs` input 跟随 fork 的 `feature/strata` 分支，`flake.lock` 当前固定到提交 `e9b01117f28bcb546bea973820cf307fef1e1d6b`。本仓库只获取 `legacyPackages.x86_64-linux.strata`，保留独立包集的完整依赖版本。不要将系统 `nixpkgs` 改为 fork，也不要用系统包集重新 `callPackage` 该定义后宣称复用了原构建。
 

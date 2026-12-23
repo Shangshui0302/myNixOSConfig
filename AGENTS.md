@@ -7,7 +7,7 @@
 ## 配置与包分类
 
 - 系统集成、硬件、网络、启动、字体、服务放 `host/`；用户应用和配置放 `home/`，优先使用 Home Manager。按主要用途单一归类：共享环境 `home/env/`、生产力 `home/productivity/`、开发 `home/dev/`、娱乐 `home/leisure/`；桌面专属内容放对应 `host/de/`、`host/nextkde/`、`home/de/` 或 `home/nextkde.nix`。支撑包跟随消费者，公共系统能力放 `host/`，禁止重复声明。
-- 长期本地包放 `local-deriv/` 直接 import，不为单点包创建 overlay。投稿包在 `~/Projects/nixpkgs-maintain` 的任务空间维护唯一包定义；本仓库只通过临时 input 消费验证过的固定提交和目标包，官方频道可用后移除 input。个人主题与配置留在 `home/`。
+- 长期本地包放 `local-deriv/` 直接 import，不为单点包创建 overlay。投稿包在 `~/Projects/nix/nixpkgs-maintain` 的任务空间维护唯一包定义；本仓库只通过临时 input 消费验证过的固定提交和目标包，官方频道可用后移除 input。个人主题与配置留在 `home/`。
 - 新增包先检查现有声明及 nixpkgs，同步导入关系和 Wiki 来源映射，执行 parse 和 dry-build。每个手工包在 `flake.nix` 暴露 `packages.${system}.<pname>`，以 `nix build .#<pname>` 独立构建。目录可按需调整，但须同步迁移导入、文档和来源映射。
 - 自动生成的 `hardware-configuration.nix` 除非明确要求不得手改；secrets 只放 `/persist/secrets/` 或 sops 加密文件，不进 Git。网络/TUN、内核、AMD 背光、硬件、sudo 规则及 secrets 须经用户明确要求才能修改。
 - 本地包新增、升级、修复和审查使用 `$nix-packaging`；上游 nixpkgs 维护及 PR 使用 `$nixpkgs-maintainer`；NixOS、Home Manager、服务、部署及恢复使用 `$nixos-ecosystem`。共享 skills 在 `~/.agents/skills/`，项目专用 skills 在 `.agents/skills/`。以锁定 revision 源码为接口依据，有新接口、更新或兼容性疑点时核对官方文档，可复用同 revision 有效证据。

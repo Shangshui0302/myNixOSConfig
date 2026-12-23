@@ -107,7 +107,7 @@ Strata 用自绘主题：`src/style.css` 只引用自己的 `@theme_*` 变量、
 
 独立包负责原生格式解析所需的 bubblewrap、Nix store 可见性、沙箱内工具路径、GStreamer 插件以及可信 helper 搜索路径。主机不再需要为 Strata 额外安装系统级 `bubblewrap`；桌面集成配置与 Matugen 主题仍由消费者决定。
 
-这些补丁与完整构建、上游测试和预览验证记录在 `~/Projects/nixpkgs-maintain/development/strata/`。升级先在该包开发目录集中修改和验证，再集成到 nixpkgs 投稿分支；未改变的 derivation 可复用既有构建证据。系统 dry-build 只验证集成，实际 GUI、媒体播放与 GVfs 访问仍以用户应用后的实测为准。
+这些补丁与完整构建、上游测试和预览验证记录在 `~/Projects/nix/nixpkgs-maintain/development/strata/`。升级先在该包开发目录集中修改和验证，再集成到 nixpkgs 投稿分支；未改变的 derivation 可复用既有构建证据。系统 dry-build 只验证集成，实际 GUI、媒体播放与 GVfs 访问仍以用户应用后的实测为准。
 
 ## 归档与压缩工具
 
