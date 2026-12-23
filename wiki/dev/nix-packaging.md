@@ -2,7 +2,7 @@
 title: Nix 手工打包
 category: 开发与工具
 tags: [nix, packaging, local-deriv, development]
-updated: 2026-12-21
+updated: 2026-12-23
 ---
 # Nix 手工打包
 
@@ -19,6 +19,7 @@ updated: 2026-12-21
 - [获取和更新哈希](#获取和更新哈希)
 - [验证](#验证)
 - [本地包与上游包入口](#本地包与上游包入口)
+- [Grok Build Desktop](#grok-build-desktop)
 - [已投稿包：Strata](#已投稿包strata)
 - [更新已有包](#更新已有包)
 - [故障排查](#故障排查)
@@ -182,6 +183,7 @@ sudo nixos-rebuild switch --flake .
 | Hypruse | `nix build .#hypruse` | 固定 PyPI 0.16.1 sdist，hatchling + mcp，wrapper 补齐 hyprctl/grim/wtype/busctl；见 [桌面 Computer Use](computer-use.md) |
 | Mistral Vibe | `nix build .#mistral-vibe` | 直接安装官方 PyPI manylinux 3.2.4 wheel，并补齐独立 harness、observability 与 OTLP 依赖；`autoPatchelfHook` 补原生库，领先 nixpkgs 的源码构建；见 [Mistral Vibe](#mistral-vibe) |
 | Vibe Desktop | `nix build .#vibe-desktop` | 官方 1.9.0 AppImage（Electron），`appimageTools.wrapType2` 构建期解包 + FHS 运行，额外补 `libxkbfile`；见 [Mistral Vibe](#mistral-vibe) |
+| Grok Build Desktop | `nix build .#grok-build-desktop` | 官方稳定版 3.35.19 AppImage，按 nixpkgs `code-cursor` 用 `buildVscode` 解包；3.30 起 ripgrep 路径改为 `@cursor/ripgrep-linux-x64`；见 [Grok Build Desktop](#grok-build-desktop) |
 | WeTypeX | `nix build .#fcitx5-wetypex` | 直接构建 `wetypex` input（`Shangshui0302/fcitx5-wetypex` 独立维护分支）的默认包，`flake.lock` 固定源码；系统中的个人选项在 `host/base/input-method.nix` 通过 `.override` 设置，无本地包定义或补丁，原版引擎由用户初始化，见 [Fcitx5](../desktop/fcitx5.md#wetypex-首次使用) |
 | MyGo Music | `nix build .#mygo-music` | 固定官方 0.1.27 Linux tarball：保留本地快速跟进上游的预编译封装；二进制无 cgo，GTK/WebKit/托盘等靠 `dlopen`，由 wrapper 补 `LD_LIBRARY_PATH` 与 `GDK_PIXBUF_MODULE_FILE`；见 [媒体播放](../leisure/media.md) |
 | Waypaper | `nix build .#waypaper` | 固定上游 2.9 源码构建，接管 nixpkgs 长期滞后的 `2.8`；供主桌面壁纸与 Matugen 管线使用 |
@@ -258,6 +260,21 @@ nixos-rebuild dry-build --flake .
 
 若出现 `No module named 'mistralai.vibe'`，先检查独立 harness 是否进入闭包，以及 app-server 懒加载模块是否通过导入检查；不要仅以 `vibe --version` 判断修复完成。
 
+### Grok Build Desktop
+
+锁定 nixpkgs 的 `code-cursor` 仍是改名前的 3.27.22。`llm-agents` 只有 CLI `grok` 和 `grok-bot`，没有桌面端。官方稳定频道当前是 3.35.19 AppImage，安装布局仍是 `usr/share/cursor`，显示名为 Grok Build，启动命令是 `cursor` 与 `grok-build`。
+
+`local-deriv/grok-build-desktop.nix` 沿用 nixpkgs `code-cursor` 的 `buildVscode` + `appimageTools.extract` 路线，并带上尚未合并的 nixpkgs PR #603519 的 ripgrep 处理：3.30 起真实 `rg` 在 `@cursor/ripgrep-linux-x64/bin/rg`，`@vscode/ripgrep/bin/rg` 已不存在。构建时先在旧路径放占位文件，让 `buildVscode` 的 `postPatch` 通过，再把新路径换成 nixpkgs 的 `ripgrep`。`vscodeVersion` 继续封顶到 `1.121.0`，避免 `generic.nix` 按 1.122+ 去找 `@vscode/ripgrep-universal`，也避免 1.148+ 的 `postFixup` 写死 `$out/lib/vscode`。
+
+`buildVscode` 会删掉 `product.json` 里的 `updateUrl` / `backupUpdateUrl`，版本只跟本地包走。许可证按 Anysphere EULA 标为 `unfree`。nixpkgs 能构建 3.30 之后的 `code-cursor` 后，消费者改回 `pkgs.code-cursor`，并删除这个本地包。
+
+```bash
+nix-instantiate --parse local-deriv/grok-build-desktop.nix
+nix build .#grok-build-desktop -L --no-link --print-out-paths
+```
+
+升级只改 `version`、下载 URL 里的 commit 与 `hash`，并重新核对该版本的 ripgrep 路径、desktop 名称和 `usr/share/cursor` 布局。
+
 ## 已投稿包：Strata
 
 Strata v1.0.0 的包定义和补丁统一在 `~/Projects/nix/nixpkgs-maintain/nixpkgs` 的 `feature/strata` 分支维护（`pkgs/by-name/st/strata/`），继续修改时创建该分支的任务 worktree。贡献规范、任务入口和验证记录在外层维护仓库中；本仓库不保存第二份 derivation。
@@ -311,6 +328,8 @@ nix why-depends .#<pname> <依赖 store path>
 - [约束与惯例](../constraints.md) — overlay、override、direct import 与验证边界
 - [部署与维护](../deployment.md) — dry-build、switch 和回滚
 - [文件管理器与归档工具](../productivity/files.md) — Strata 的用法、已知限制与回退
+- [VS Code 集成](vscode.md) — Grok Build 桌面端的启动方式
+- [grok-build-desktop-local-package](../../memory/cards/grok-build-desktop-local-package.md) — 为何不用锁定 nixpkgs 的 `code-cursor`
 - [nix.dev：打包现有软件](https://nix.dev/tutorials/packaging-existing-software.html)
 - [Nixpkgs Standard Environment](https://nixos.org/manual/nixpkgs/stable/#chap-stdenv)
 - [Nixpkgs package tests](https://github.com/NixOS/nixpkgs/blob/master/pkgs/README.md#package-tests)

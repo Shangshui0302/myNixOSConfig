@@ -124,6 +124,7 @@
             { };
         mistral-vibe = pkgs.callPackage ./local-deriv/mistral-vibe.nix { };
         vibe-desktop = pkgs.callPackage ./local-deriv/vibe-desktop.nix { };
+        grok-build-desktop = pkgs.callPackage ./local-deriv/grok-build-desktop.nix { };
         computer-use-linux = pkgs.callPackage ./local-deriv/computer-use-linux.nix { };
         hypruse = pkgs.callPackage ./local-deriv/hypruse.nix { };
         material-gnome-theme = materialGnomeTheme;
