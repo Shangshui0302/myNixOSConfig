@@ -63,7 +63,7 @@ Hyprland 的 shell 相关快捷键经 `desktop-shell-action` 按 active service 
 
 插件直接使用 `nixpkgs` 原包 `pkgs.hyprlandPlugins.hypr-dynamic-cursors`，随系统 Hyprland 同步配对并命中官方缓存。
 
-指针主题为 **cat-cursors**（「普通的鼠标指针」V1.5 修复版，B 站 up「HappyCadogt」的猫咪主题，2026-12-21 起替换原 Bibata）。主题是纯 XCursor 格式，由 `home.pointerCursor` 提供到 `~/.local/share/icons` 与 `~/.icons`；Hyprland 在 hyprcursor 未命中时回退 XCursor 加载（与原 Bibata 相同路径），niri 等会话经 `XCURSOR_THEME` 同样生效，上述 dynamic-cursors 动效叠加在主题之上、与主题无关。官方包在构建时只保留 24/32/48 三档尺寸。换尺寸改 `home/theme/base.nix` 的 `home.pointerCursor.size`；想换回 Bibata 只需把该处的 `name`/`package` 改回 `Bibata-Modern-Classic` / `pkgs.bibata-cursors`。switch 后需重新登录会话才生效；NextKDE 下 GTK 应用同步生效，Plasma 自身光标仍由 kdeglobals 决定。主题素材与裁剪细节见 `local-deriv/cat-cursors/README.md`。
+指针主题为 **cat-cursors**（「普通的鼠标指针」V1.5 修复版，B 站 up「HappyCadogt」的猫咪主题，2026-12-21 起替换原 Bibata）。主题是纯 XCursor 格式，由 `home.pointerCursor` 提供到 `~/.local/share/icons` 与 `~/.icons`；Hyprland 在 hyprcursor 未命中时回退 XCursor 加载（与原 Bibata 相同路径），niri 等会话经 `XCURSOR_THEME` 同样生效，上述 dynamic-cursors 动效叠加在主题之上、与主题无关。官方包保留全部六档原生尺寸（24/32/48/64/96/128，闭包约 369MB；需减小时可给 `local-deriv/cat-cursors.nix` 的 `sizes` 传子集重新构建）。换尺寸需同时改 `home/theme/base.nix` 的 `home.pointerCursor.size` 与 `home/de/hyprland.nix` env 中的 `XCURSOR_SIZE`/`HYPRCURSOR_SIZE`（Hyprland 配置 env 优先于 HM 会话变量，只改前者在 Hyprland 下不生效）；当前为 48。想换回 Bibata 只需把该处的 `name`/`package` 改回 `Bibata-Modern-Classic` / `pkgs.bibata-cursors`。switch 后需重新登录会话才生效；NextKDE 下 GTK 应用同步生效，Plasma 自身光标仍由 kdeglobals 决定。主题素材与裁剪细节见 `local-deriv/cat-cursors/README.md`。
 
 ScrollOverview 暂时固定在 `a8dcca6`，普通输入更新不会越过该提交；更新 `nixpkgs` 后可单独验证其编译兼容性：
 

@@ -26,14 +26,14 @@ in
 
   # Pointer cursor：「普通的鼠标指针」V1.5 修复版猫咪主题（B 站 up「HappyCadogt」）。
   # 上游仅按动态分发，官方 Linux XCursor 包随包入库于 local-deriv/cat-cursors/，
-  # 构建时裁剪为 24/32/48 三档。纯 XCursor 格式：Hyprland 经 hyprcursor 未命中后
+  # 保留全部六档原生尺寸（24/32/48/64/96/128）。纯 XCursor 格式：Hyprland 经 hyprcursor 未命中后
   # 回退 XCursor 加载（与原 Bibata 相同路径）。两 DE 共享本文件：NextKDE 下
   # GTK/XCursor 消费者同步生效，Plasma 自身光标仍以 kdeglobals 为源。
   home.pointerCursor = {
     enable = true;
     name = "cat-cursors";
     package = pkgs.callPackage ../../local-deriv/cat-cursors.nix { };
-    size = 24;
+    size = 48;
     gtk.enable = true;
   };
 

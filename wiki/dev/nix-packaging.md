@@ -186,7 +186,7 @@ sudo nixos-rebuild switch --flake .
 | MyGo Music | `nix build .#mygo-music` | 固定官方 0.1.27 Linux tarball：保留本地快速跟进上游的预编译封装；二进制无 cgo，GTK/WebKit/托盘等靠 `dlopen`，由 wrapper 补 `LD_LIBRARY_PATH` 与 `GDK_PIXBUF_MODULE_FILE`；见 [媒体播放](../leisure/media.md) |
 | Waypaper | `nix build .#waypaper` | 固定上游 2.9 源码构建，接管 nixpkgs 长期滞后的 `2.8`；供主桌面壁纸与 Matugen 管线使用 |
 | ani-cli | `nix build .#ani-cli` | 固定上游 v5.2 源码封装，接管 nixpkgs 滞后的 `5.1`（切换到 Miruro 源）；见 [媒体播放](../leisure/media.md) |
-| cat-cursors | `nix build .#cat-cursors` | 「普通的鼠标指针」V1.5 修复版官方 Linux XCursor 包随包入库（上游仅 bilibili 动态分发，无固定 URL），构建期裁剪为 24/32/48 三档；替换 Bibata 作为 `home.pointerCursor`；见 [Hyprland 光标](../desktop/hyprland.md#光标) |
+| cat-cursors | `nix build .#cat-cursors` | 「普通的鼠标指针」V1.5 修复版官方 Linux XCursor 包随包入库（上游仅 bilibili 动态分发，无固定 URL），默认保留全部六档原生尺寸（24–128，约 369MB，`sizes` 参数可裁剪）；替换 Bibata 作为 `home.pointerCursor`；见 [Hyprland 光标](../desktop/hyprland.md#光标) |
 
 NextKDE 的 `nextkde` 构建入口使用 `local-deriv/nextkde-shell.nix`，去掉控制中心和启动台的最低模糊限制。另提供 `nextkde-platform-whitesur`（复用锁定的平台服务，仅替换 WhiteSur 明暗配色对）、`nextkde-apps`（Qt 日历、待办、计算器与 PIM 服务）、`nextkde-spatial-models`（固定哈希的深度与前景 ONNX 模型）及 `nextkde-qdbus6`（Qt 6 qdbus 的兼容命令名）。仅在 NextKDE 变体集成，详见 [NextKDE 桌面变体](../desktop/nextkde.md)。
 

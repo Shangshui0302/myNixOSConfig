@@ -198,13 +198,13 @@ in
         {
           _args = [
             "XCURSOR_SIZE"
-            "24"
+            "48"
           ];
         }
         {
           _args = [
             "HYPRCURSOR_SIZE"
-            "24"
+            "48"
           ];
         }
       ];
