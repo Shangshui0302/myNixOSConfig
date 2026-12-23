@@ -42,6 +42,11 @@
       url = "github:ilysenko/codex-desktop-linux";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Grok Build CLI 与 Grok Bot；固定到已审查提交，包集跟随本仓库 nixpkgs。
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix/e5e483bbf77175d7f71e3e656021c6644bd2f774";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";

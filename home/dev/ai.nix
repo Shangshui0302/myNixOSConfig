@@ -26,6 +26,9 @@ in
   home.packages = with pkgs; [
     codex
     codexDesktop
+    # grok 关闭自更新；grok-bot 的 Electron wrapper 当前强制 --no-sandbox。
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.grok
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.grok-bot
     # 本地包：nixpkgs 的 mistral-vibe 是 3.2.2 源码构建，这里装官方 3.2.4 wheel。
     mistralVibe
     vibeDesktop
