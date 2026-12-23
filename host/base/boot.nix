@@ -24,6 +24,7 @@
   boot = {
     kernelPackages = pkgs.linuxPackages_zen;
     kernelModules = [ "ntfs3" ];
+    binfmt.emulatedSystems = [ "aarch64-linux" ];
     kernelParams = [
       "amdgpu.dcdebugmask=0x40000"
       # AX200 (cc-a0-77.ucode) 在 5GHz 802.11ax 下反复触发固件内部断言：
