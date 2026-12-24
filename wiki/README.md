@@ -47,7 +47,7 @@ updated: 2026-11-18
 |------|------|
 | [办公软件套件](productivity/office.md) | LibreOffice、Obsidian、Markdown 编辑器、Zotero 文献管理 |
 | [图像与视频工具](productivity/graphics.md) | gThumb、GIMP、Kdenlive、Glaxnimate |
-| [文件管理器与归档工具](productivity/files.md) | Dolphin、Strata、Ark、归档与缩略图工具 |
+| [文件管理器与归档工具](productivity/files.md) | Dolphin、Strata、File Roller / Ark、归档与缩略图工具 |
 | [Yazi 文件管理器](productivity/yazi.md) | 文件管理器：按键、插件、主题 |
 | [DigUp 本地搜索](productivity/digup.md) | 文档与媒体语义搜索、模型、Wayland 入口与更新 |
 

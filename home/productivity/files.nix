@@ -17,15 +17,16 @@ in
     [
       ouch
       rich-cli
-      p7zip
+      _7zz-rar
       unzip
+      ripunzip
       ffmpegthumbnailer
       dragon-drop
       (pkgs.callPackage ../../local-deriv/digup.nix { })
     ]
     ++ lib.optionals mainDesktop [
       kdePackages.dolphin
-      kdePackages.ark
+      file-roller
       strata
     ];
 

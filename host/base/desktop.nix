@@ -60,6 +60,7 @@ in
       browser = "google-chrome.desktop";
       pdfViewer = "org.gnome.Papers.desktop";
       ebookReader = "com.github.johnfactotum.Foliate.desktop";
+      archiveManager = if plasma then "org.kde.ark.desktop" else "org.gnome.FileRoller.desktop";
       # 辅助函数：把同一组 MIME 映射到同一个 .desktop
       bind = app: mimes: lib.genAttrs mimes (_: app);
     in
@@ -67,6 +68,21 @@ in
       "inode/directory" =
         if plasma then "org.kde.dolphin.desktop" else "io.github.lgse.Strata.desktop";
     }
+    // bind archiveManager [
+      "application/zip"
+      "application/x-tar"
+      "application/gzip"
+      "application/x-bzip2"
+      "application/x-xz"
+      "application/zstd"
+      "application/x-compressed-tar"
+      "application/x-bzip-compressed-tar"
+      "application/x-xz-compressed-tar"
+      "application/x-zstd-compressed-tar"
+      "application/x-7z-compressed"
+      "application/vnd.rar"
+      "application/x-rar"
+    ]
     // bind browser [
       "text/html"
       "application/xhtml+xml"

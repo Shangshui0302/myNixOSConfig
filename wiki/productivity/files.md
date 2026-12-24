@@ -32,6 +32,7 @@ updated: 2026-12-24
 系统级默认关联集中在 `host/base/desktop.nix` 的 NixOS 原生 `xdg.mime.defaultApplications`（应用配置后生成 `/etc/xdg/mimeapps.list`）；用户的 `~/.config/mimeapps.list` 保持可写，已有用户级覆盖仍优先于系统默认值。
 
 - 文件夹（`inode/directory`）：主 DE 为 `io.github.lgse.Strata.desktop`，NextKDE 变体为 `org.kde.dolphin.desktop`
+- 归档压缩包（`zip/tar/gz/bz2/xz/zst/7z/rar` 等）：主 DE 为 `org.gnome.FileRoller.desktop`，NextKDE 变体为 `org.kde.ark.desktop`
 - 图片（`image/*` 常见格式）：`org.gnome.gthumb.desktop`
 - 文本 / 脚本 / 配置文件（含 `text/plain`、`text/markdown`、`text/x-shellscript`、`application/x-shellscript`、`application/json` 等）：`nvim.desktop`
 - 音视频（`audio/*`、`video/*` 常见格式）：`mpv.desktop`
@@ -121,9 +122,10 @@ Strata 用自绘主题：`src/style.css` 只引用自己的 `@theme_*` 变量、
 
 | 程序 | 用途 |
 |------|------|
-| `ark` | 图形归档管理器；NextKDE 由 Plasma 提供，主桌面单独安装 |
+| `file-roller` | 主 DE 的 GTK4/libadwaita 图形归档管理器（NextKDE 保留 Plasma 自带 `ark`） |
 | `ouch` | 统一解压/压缩命令，Yazi 也复用 |
-| `p7zip` / `unzip` | 7z、zip 归档 |
+| `_7zz-rar` | 官方 7-Zip（`7zz`，含 RAR 解压与多线程优化），File Roller / CLI 共用 |
+| `unzip` / `ripunzip` | 标准与并行 zip 解压 |
 | `rich-cli` | 终端富文本渲染（Yazi 富预览依赖） |
 | `dragon-drop` | 拖拽文件到其他窗口 |
 | `ffmpegthumbnailer` | 视频缩略图生成器，Yazi 也复用 |
