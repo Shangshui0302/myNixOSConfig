@@ -2,7 +2,7 @@
 title: 项目概述
 category: 顶层
 tags: [nixos, home-manager, flake, hyprland, overview]
-updated: 2026-11-18
+updated: 2026-12-24
 ---
 
 # 项目概述
@@ -35,7 +35,7 @@ myNixOSConfig 是一套为机械革命（MechRevo）笔记本定制的 NixOS + H
 
 - `flake.nix`：Flake 入口，定义 inputs（`nixpkgs` 跟随 `nixos-unstable`、`nixos-stable` 无消费者的备用稳定频道、`home-manager`、`noctalia`、`sops-nix` 等）与 outputs（NixOS 系统配置与 Home Manager 用户配置）。
 - `host/`：系统级模块，含启动、硬件、网络、服务、桌面、Greeter、游戏、容器与安全（SOPS）。
-- `home/`：用户级模块，按 `env`/`dev`/`productivity`/`leisure` 划分职责，并集成 Flatpak。
+- `home/`：用户级模块，按 `env`/`dev`/`productivity`/`leisure` 划分职责。
 - `local-deriv/`：对本地构建补充包；单点修补使用模块内 `overrideAttrs`。
 - `wiki/` 与 `memory/`：文档与决策记忆，辅助理解与维护。
 
@@ -58,7 +58,7 @@ C --> I["local-deriv/"]
 - **Fcitx5 + Rime**：中文输入方案，集成 GTK/Qt/SDL 前端、深色联动与垂直候选窗。
 - **Mihomo（TUN 模式）**：系统级代理，结合 nftables/firewall 与 systemd 编排，提供稳定网络访问。
 - **SOPS + age**：敏感信息加密与注入，密钥与环境变量安全落地。
-- **游戏与虚拟化**：Steam、Flatpak、libvirtd，满足娱乐与 Windows 兼容需求。
+- **游戏与虚拟化**：Steam、Bottles、libvirtd，满足娱乐与 Windows 兼容需求。
 - **AI 开发工具链**：Codex CLI、Codex Desktop 与 Google Antigravity CLI / Agents 由 Home Manager 管理。
 
 配置要点从对应的 nix 模块提取，详见 `home/de/foot.nix`、`host/base/network.nix`、`host/base/gaming.nix`、`host/base/sops.nix`。

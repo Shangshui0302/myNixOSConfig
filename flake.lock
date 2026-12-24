@@ -187,21 +187,6 @@
         "type": "github"
       }
     },
-    "nix-flatpak": {
-      "locked": {
-        "lastModified": 1791644268,
-        "narHash": "sha256-f7Z4PmfnRxf7+37NN48ep+KsQauGtL5REE99pJtMNp8=",
-        "owner": "gmodena",
-        "repo": "nix-flatpak",
-        "rev": "02656785ab214fa1c9655f1beaaf0269eeeec2ca",
-        "type": "github"
-      },
-      "original": {
-        "owner": "gmodena",
-        "repo": "nix-flatpak",
-        "type": "github"
-      }
-    },
     "nixos-stable": {
       "locked": {
         "lastModified": 1797243615,
@@ -305,7 +290,6 @@
         "fcitx5-matugen-theme": "fcitx5-matugen-theme",
         "home-manager": "home-manager",
         "nextkde": "nextkde",
-        "nix-flatpak": "nix-flatpak",
         "nixos-stable": "nixos-stable",
         "nixpkgs": "nixpkgs",
         "noctalia": "noctalia",

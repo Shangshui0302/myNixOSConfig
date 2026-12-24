@@ -2,7 +2,7 @@
 title: NextKDE 桌面变体
 category: 桌面
 tags: [nextkde, kos, plasma, sddm, specialisation]
-updated: 2026-11-20
+updated: 2026-12-24
 ---
 
 # NextKDE 桌面变体
@@ -81,7 +81,7 @@ KOS 的玻璃参数、面板、Dock 和快捷键仍归 KOS；动态颜色、显�
 
 ## 状态边界
 
-NextKDE 撤销主桌面留下的 Flatpak 全局 `GTK_THEME`，让沙箱应用自行读取桌面主题；其它 Flatpak 权限和环境覆盖继续保留。设备挂载由 KDE 提供，不另启动 udiskie。
+设备挂载由 KDE 提供，不另启动 udiskie。
 
 各变体使用同一个用户家目录。应用写入的设置、数据和状态不会随系统 generation 回滚；切换或回退系统时，这些可写文件仍可能影响其他会话。
 

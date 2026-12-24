@@ -224,12 +224,6 @@ in
     font-awesome
   ];
 
-  fileSystems."/usr/share/fonts" = {
-    device = "/run/current-system/sw/share/X11/fonts";
-    fsType = "bind";
-    options = [ "bind" "ro" ];
-  };
-
   services.libinput.enable = true;
 
   # 屏幕录制：启用原生 gpu-screen-recorder 模块，自动为 gsr-kms-server 创建

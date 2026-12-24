@@ -9,7 +9,6 @@ let
     nh = pkgs.nh;
     codex = pkgs.codex;
     eza = pkgs.eza;
-    flatpak = pkgs.flatpak;
     nixos-firewall-tool = pkgs.nixos-firewall-tool;
     podman-remote = pkgs.podman;
     rclone = pkgs.rclone;

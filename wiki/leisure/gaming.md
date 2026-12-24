@@ -1,8 +1,8 @@
 ---
 title: 游戏平台
 category: 娱乐
-tags: [steam, proton, gaming, amdgpu, libvirtd, flatpak, mangohud, bottles, wine]
-updated: 2026-11-10
+tags: [steam, proton, gaming, amdgpu, libvirtd, mangohud, bottles, wine]
+updated: 2026-12-24
 ---
 
 # 游戏平台
@@ -16,7 +16,7 @@ graph TB
 A["flake.nix<br/>定义系统与 HM 模块"] --> B["host/default.nix<br/>导入各子系统模块"]
 B --> C["host/base/gaming.nix<br/>Steam"]
 B --> D["host/base/hardware.nix<br/>amdgpu/udev/graphics 32bit"]
-B --> E["host/base/services.nix<br/>PipeWire/蓝牙/Flatpak"]
+B --> E["host/base/services.nix<br/>PipeWire/蓝牙"]
 B --> V["host/base/virtualization.nix<br/>libvirtd"]
 A --> F["home/dev/containers.nix<br/>virt-manager"]
 A --> G["home/leisure/gaming.nix<br/>Bottles"]
@@ -30,7 +30,6 @@ A --> H["home/leisure/player.nix<br/>OBS"]
 | 32 位图形 + 视频加速 | `host/base/hardware.nix` | `enable32Bit` + `libva-vdpau-driver`、`libvdpau-va-gl` |
 | AMD GPU 驱动 | `host/base/hardware.nix` | amdgpu 内核模块与显示驱动 |
 | 音频/蓝牙手柄 | `host/base/services.nix` | PipeWire（Pulse/ALSA）+ 按需 `pw-jack` + 蓝牙开机自启 |
-| Flatpak 运行时 | `host/base/services.nix` | 为用户级 Flatpak 应用提供系统运行时 |
 | Windows 虚拟机 | `host/base/virtualization.nix` | libvirtd + 用户加入 `libvirtd` 组 |
 | 性能叠加 / 录制 | `home/leisure/gaming.nix`、`home/leisure/player.nix` | mangohud、obs-studio |
 

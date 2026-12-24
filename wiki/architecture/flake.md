@@ -34,7 +34,6 @@ updated: 2026-12-24
 - `home-manager`：用户环境管理框架，跟随上游 `master`，与 `nixos-unstable` 同周期；上游的 release check 保持开启，用作版本护栏。
 - `noctalia`：桌面壳模块；主桌面登录器由本地 `host/de/greeter.nix` 配置 greetd/tuigreet。
 - `sops-nix`：机密管理与注入。
-- `nix-flatpak`：Flatpak 集成。
 - `codex-desktop-linux`：Codex Desktop 的桌面发行来源。
 
 所有依赖 nixpkgs 的输入通过 `inputs.nixpkgs.follows = "nixpkgs"` 复用主包集，模块统一使用 `pkgs`。外部桌面 shell 的例外见下文「依赖锁定与跟随」。
@@ -68,7 +67,7 @@ Host -. specialisation .-> NextKDE["host/nextkde/default.nix"]
 NextKDE --> NextHome["home/nextkde.nix"]
 ```
 
-各子模块的组合方式：`host/default.nix` 导入共享的 `host/base/default.nix` 与主桌面的 session/greeter；`host/base/default.nix` 再集中导入硬件与系统服务。Home Manager 集成由系统装配入口显式导入。`home/base.nix` 导入两个变体共享的环境、开发、生产力和娱乐模块，并启用 nix-flatpak 用户模块；主题与桌面模块由各自 HM 入口组合。
+各子模块的组合方式：`host/default.nix` 导入共享的 `host/base/default.nix` 与主桌面的 session/greeter；`host/base/default.nix` 再集中导入硬件与系统服务。Home Manager 集成由系统装配入口显式导入。`home/base.nix` 导入两个变体共享的环境、开发、生产力和娱乐模块；主题与桌面模块由各自 HM 入口组合。
 
 ## 统一检查入口
 

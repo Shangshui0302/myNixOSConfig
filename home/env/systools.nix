@@ -1,10 +1,6 @@
 { pkgs, lib, ... }:
 
 {
-  services.flatpak.packages = [
-    "io.github.wh201906.serialtest"
-  ];
-
   home.packages = with pkgs; [
     fastfetch
     wget
@@ -16,6 +12,7 @@
     rclone
     imagemagick
     poppler-utils
+    serial-studio
   ];
 
   programs.btop = {

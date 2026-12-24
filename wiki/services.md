@@ -1,8 +1,8 @@
 ---
 title: 系统服务
 category: 顶层
-tags: [systemd, pipewire, bluetooth, cups, flatpak, networkmanager, mihomo, sub-store, avahi, mdns, howdy, polkit, power-profiles, tlp, amdgpu]
-updated: 2026-11-25
+tags: [systemd, pipewire, bluetooth, cups, networkmanager, mihomo, sub-store, avahi, mdns, howdy, polkit, power-profiles, tlp, amdgpu]
+updated: 2026-12-24
 ---
 
 # 系统服务
@@ -76,7 +76,7 @@ Note over Proxy,Desktop : 流量经TUN走代理，桌面应用通过系统代理
 - `services.printing`（CUPS）提供系统级打印。
 - `services.gvfs` 启用虚拟文件系统，配合 `ntfs3g` 挂载 NTFS。udiskie 仅在主 DE 启用；NextKDE 使用原生设备挂载机制。
 - `environment.systemPackages` 提供 `ntfs3g` 和当前 PipeWire 包的 `jack` 输出（`pw-jack`）。Strata 的 `bubblewrap` 和工具搜索路径由独立包提供，不再要求系统额外安装。
-- `services.flatpak.enable` 提供用户级 Flatpak 的系统运行时；具体应用仍按主要用途放在对应的 Home Manager 模块。
+- 本机不再启用 Flatpak 体系：微信与串口调试工具分别使用 nixpkgs 原生 `pkgs.wechat`（`home/productivity/comms.nix` 薄封装）与 `pkgs.serial-studio`（`home/env/systools.nix`）。
 
 ## 电源与存储维护
 

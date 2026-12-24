@@ -80,10 +80,28 @@ let
       exec pipewire -c "$conf_file"
     '';
   };
+  # 微信 4.1.13+ 原生支持 Wayland；宿主机全局导出了 QT_IM_MODULE=fcitx 与
+  # Qt5/6 插件主题变量，会阻止上游 wrapper 在 Wayland 下启用 text-input-unstable-v3，
+  # 并可能把 ABI 不兼容的外部 Qt 插件注入微信静态链接的 Qt6。
+  # 仅做薄封装清理上述变量，Wayland/X11 自动检测与桌面文件沿用 pkgs.wechat。
+  wechatWrapped = pkgs.symlinkJoin {
+    name = "wechat-${pkgs.wechat.version}";
+    paths = [ pkgs.wechat ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      rm "$out/bin/wechat"
+      makeWrapper "${pkgs.wechat}/bin/wechat" "$out/bin/wechat" \
+        --unset QT_IM_MODULE \
+        --unset QT_PLUGIN_PATH \
+        --unset QT_QPA_PLATFORMTHEME \
+        --unset QT_STYLE_OVERRIDE
+    '';
+  };
 in
 {
   home.packages = with pkgs; [
     qq
+    wechatWrapped
     lan-mouse
   ];
 
@@ -135,31 +153,6 @@ in
     };
     Install = {
       WantedBy = [ "graphical-session.target" ];
-    };
-  };
-
-  services.flatpak.packages = [
-    "com.tencent.WeChat"
-  ];
-
-  services.flatpak.overrides = {
-    "com.tencent.WeChat" = {
-      Context = {
-        filesystems = [
-          "~/Downloads:rw"
-          "~/Documents:rw"
-          "/usr/share/fonts:ro"
-          "xdg-data/fonts:ro"
-          "/run/current-system/sw/share/fonts:ro"
-        ];
-        sockets = [ "x11" ];  # WeChat 4.1.1.7 Wayland 兼容问题，用 X11
-      };
-      Environment = {
-        QT_IM_MODULE = "fcitx";
-        GTK_IM_MODULE = "fcitx";
-        XMODIFIERS = "@im=fcitx";
-        ELECTRON_FORCE_SCALE_FACTOR = "1.5";
-      };
     };
   };
 }

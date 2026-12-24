@@ -285,7 +285,8 @@ in
             vibrancy = 0.3;
             ignore_opacity = true;
             popups = true;
-            popups_ignorealpha = 0.2;
+            # 忽略 CSD 菜单外圈半透明阴影，避免 Wayland xdg_popup 出现一圈毛玻璃层。
+            popups_ignorealpha = 0.6;
           };
         };
 
@@ -387,6 +388,19 @@ in
           float = true;
           center = true;
           size = "60% 70%";
+        }
+        {
+          name = "wechat-popups";
+          # 微信菜单、气泡与子弹窗自带透明阴影边距，去掉合成器模糊、阴影、边框与半透明。
+          match = {
+            class = "^wechat$";
+            title = "negative:^(微信|朋友圈|设置|聊天文件|图片和视频|预览)$";
+          };
+          no_blur = true;
+          no_shadow = true;
+          border_size = 0;
+          rounding = 0;
+          opacity = "1 override 1 override";
         }
       ];
 

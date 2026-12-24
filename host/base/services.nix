@@ -4,8 +4,6 @@
   security.rtkit.enable = true;
   security.polkit.enable = true;
 
-  services.flatpak.enable = true;
-
   services.pipewire = {
     enable = true;
     pulse.enable = true;

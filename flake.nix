@@ -35,7 +35,6 @@
       url = "github:caelestia-dots/shell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nix-flatpak.url = "github:gmodena/nix-flatpak";
     # ChatGPT/Codex 桌面端：社区 flake 打包 OpenAI 官方 Linux .deb，版本比
     # nixpkgs 的 chatgpt 包更新。确认保留这个源，不切换到 nixpkgs 官方打包。
     codex-desktop-linux = {

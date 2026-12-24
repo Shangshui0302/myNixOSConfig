@@ -2,7 +2,7 @@
 title: 深色模式与动态配色
 category: desktop
 tags: [darkmode, darkman, matugen, gtk, qt, portal, btop, yazi, mpv, modernz, zellij, nvim, obsidian, vscode, strata]
-updated: 2026-11-20
+updated: 2026-12-24
 ---
 
 # 深色模式与动态配色
@@ -74,7 +74,6 @@ journalctl --user -u darkman -b
 
 - **GTK4**：`Material-Gnome-Matugen/gtk-4.0/colors.css` 始终同时包含浅色和深色变量，用 `@media (prefers-color-scheme: dark)` 选择。GTK4 收到 portal 模式事件时不再依赖 Matugen 写文件的先后顺序，因此不会读取上一轮颜色而反向。
 - **GTK3**：同时维护 `Material-Gnome-Matugen` 和 `Material-Gnome-Matugen-Dark` 两个完整主题。Matugen 先渲染两套颜色，再由 `theme-apply` 写入当前 `gtk-theme`。主桌面文件选择器改由 Strata Portal 提供，不再为文件选择器重启 GTK Portal。
-- **Flatpak GTK 应用**：继续通过 `$HOME/.themes:ro` 和固定 `GTK_THEME=Material-Gnome-Matugen` 读取主题。GTK4 4.20 及以上可使用双配色媒体查询；GTK3 Flatpak 暂不动态切换到 `-Dark` 目录。
 - **Qt 与 Dolphin**：两个桌面共用 WhiteSur 的 Kvantum 明暗主题和 KDE 色板；主桌面由 `qtct` 提供 Qt5/Qt6 平台主题，Darkman 经 `theme-apply` 选择 `WhiteSur` 或 `WhiteSurDark`，并为 Dolphin 选择对应色板。NextKDE 保持 Plasma 平台和 KDE 色源，由 `kos-colors` 根据 KDE 模式选择相同的 Kvantum 主题。Qt 资源使用 WhiteSur 原始配色，不随壁纸重新着色；已运行的 Qt 应用可能需要重新启动才能采用新模式。
 - **Kvantum 资源与状态**：Home Manager 将 WhiteSur 明暗资源安装到 `~/.local/share/Kvantum/WhiteSur/`，锁定的 Qt5/Qt6 Kvantum 从 XDG 数据目录发现主题；`~/.config/Kvantum/kvantum.kvconfig` 只由运行时脚本选择明暗，保留可写状态。不启用 HM 的静态 `qt.kvantum` 配置模块，避免再次激活时报 `would be clobbered`；无需删除当前选择文件或设置全局备份后缀。
 - **认证窗口 / KDE**：使用官方 `polkit-kde-agent-1`，Qt/Kirigami 外观沿用现有 qtct/Kvantum 与 WhiteSur 深浅配置，服务单独取消优先级更高的 `QT_STYLE_OVERRIDE`，并设置 `QT_QUICK_CONTROLS_STYLE=org.kde.desktop`，使用 KDE 的 Qt Quick 控件样式而非把 Kvantum 当作 QML 模块；不再生成 hyprtoolkit 专属主题，也不通过重启认证代理切换颜色。窗口尺寸由上游布局决定，Hyprland/niri 负责浮动规则。切换后的外观和深浅色表现需人工验收。
