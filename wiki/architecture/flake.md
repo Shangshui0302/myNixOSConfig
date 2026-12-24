@@ -2,7 +2,7 @@
 title: Flake 配置管理
 category: 架构
 tags: [flake, nix, inputs, outputs, lock, reproducible]
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Flake 配置管理
@@ -36,7 +36,6 @@ updated: 2026-12-23
 - `sops-nix`：机密管理与注入。
 - `nix-flatpak`：Flatpak 集成。
 - `codex-desktop-linux`：Codex Desktop 的桌面发行来源。
-- `llm-agents`：固定到已审查提交 `e5e483b…`，提供 `grok` 2.0.15 与 `grok-bot` 1.15.0，跟随根 `nixpkgs`；不接受其 flake `nixConfig`，也不添加上游 cache 或 trusted key。
 
 所有依赖 nixpkgs 的输入通过 `inputs.nixpkgs.follows = "nixpkgs"` 复用主包集，模块统一使用 `pkgs`。外部桌面 shell 的例外见下文「依赖锁定与跟随」。
 
@@ -127,7 +126,7 @@ nix develop .#checks.x86_64-linux.repository-structure -c \
 ## 依赖锁定与跟随
 
 - **依赖锁定**：`flake.lock` 记录所有直接与间接依赖的版本、提交哈希与来源，确保构建可重现。
-- **依赖跟随**：`home-manager`、`sops-nix`、桌面 shell（`noctalia`、`caelestia`、`shell-switcher`）、AI 工具（`codex-desktop-linux`、`llm-agents` 等）全部通过 `follows` 复用根 `nixpkgs`，包统一取自 `pkgs`；`nixos-stable` 不参与装配，没有消费者。
+- **依赖跟随**：`home-manager`、`sops-nix`、桌面 shell（`noctalia`、`caelestia`、`shell-switcher`）、AI 工具（`codex-desktop-linux` 等）全部通过 `follows` 复用根 `nixpkgs`，包统一取自 `pkgs`；`nixos-stable` 不参与装配，没有消费者。
 - **投稿包例外**：`strata-nixpkgs` 保留已验证 revision 的包集，只取 `strata`；不替换系统包集、不配置 `follows` 或本地 overlay。
 - **升级路径**：`nix flake update nixpkgs home-manager` 一起推进（两者必须同周期）；`nixos-stable` 只在真正开始消费时单独 `nix flake update nixos-stable`。配合 rebuild 验证，失败时用 `git checkout flake.lock` 回到上一个锁定状态。
 - **Hyprland 插件**：`hypr-dynamic-cursors` 随 `nixpkgs` 同步更新并命中官方缓存。ScrollOverview 的 revision 写在 input URL 中，单独更新锁不会越过 `a8dcca6`；要升级须先更改该 URL。更新 nixpkgs 或插件后需实际构建 ScrollOverview，具体步骤见 [Hyprland 插件更新](../desktop/hyprland.md#光标)。

@@ -80,12 +80,4 @@ in
       "application/json" "application/toml" "application/x-yaml"
     ];
   };
-
-  xdg.mimeApps.defaultApplications = {
-    "text/plain" = "nvim.desktop";
-    "text/markdown" = "nvim.desktop";
-    "text/x-nix" = "nvim.desktop";
-    "application/json" = "nvim.desktop";
-    "application/toml" = "nvim.desktop";
-  };
 }

@@ -7,5 +7,7 @@
     typora
     kdePackages.ghostwriter
     (pkgs.callPackage ../../local-deriv/zotero-bin.nix { })
+    papers
+    foliate
   ];
 }

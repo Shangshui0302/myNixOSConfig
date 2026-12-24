@@ -2,7 +2,7 @@
 title: 文件管理器与归档工具
 category: 生产力
 tags: [dolphin, strata, file-manager, archive, matugen]
-updated: 2026-11-20
+updated: 2026-12-24
 ---
 
 # 文件管理器与归档工具
@@ -27,9 +27,17 @@ updated: 2026-11-20
 
 主 DE 安装 Strata 和 Dolphin，默认使用 Strata；NextKDE 默认使用 Dolphin，不安装 Strata。
 
-### 文件夹默认打开方式
+### 默认打开方式（MIME）
 
-使用系统默认打开方式的「打开文件夹」由目录 MIME 类型 `inode/directory` 选择默认程序。`host/base/desktop.nix` 使用 NixOS 原生 `xdg.mime.defaultApplications`，主 DE 设为 `io.github.lgse.Strata.desktop`，NextKDE 变体设为 `org.kde.dolphin.desktop`；应用配置后生成 `/etc/xdg/mimeapps.list`。用户的 `~/.config/mimeapps.list` 保持可写，其他文件类型的默认程序沿用现状；已有用户级目录关联会优先于系统默认值。
+系统级默认关联集中在 `host/base/desktop.nix` 的 NixOS 原生 `xdg.mime.defaultApplications`（应用配置后生成 `/etc/xdg/mimeapps.list`）；用户的 `~/.config/mimeapps.list` 保持可写，已有用户级覆盖仍优先于系统默认值。
+
+- 文件夹（`inode/directory`）：主 DE 为 `io.github.lgse.Strata.desktop`，NextKDE 变体为 `org.kde.dolphin.desktop`
+- 图片（`image/*` 常见格式）：`org.gnome.gthumb.desktop`
+- 文本 / 脚本 / 配置文件（含 `text/plain`、`text/markdown`、`text/x-shellscript`、`application/x-shellscript`、`application/json` 等）：`nvim.desktop`
+- 音视频（`audio/*`、`video/*` 常见格式）：`mpv.desktop`
+- 网页（`text/html`、`http`/`https`）：`google-chrome.desktop`
+- 文档（PDF/DjVu）：`org.gnome.Papers.desktop`
+- 电子书（EPUB/MOBI/AZW3/FB2）：`com.github.johnfactotum.Foliate.desktop`
 
 应用配置后检查：
 

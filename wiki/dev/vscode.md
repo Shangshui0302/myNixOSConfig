@@ -2,7 +2,7 @@
 title: VS Code 集成
 category: 开发
 tags: [vscode, editor, home-manager, dev, matugen, darkman]
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # VS Code 集成
@@ -90,9 +90,6 @@ VS Code 常搭配 AI 辅助扩展（补全、对话）使用。本仓库的 AI C
 |------|----------|--------|
 | Codex CLI | `codex` | `codex` |
 | Codex 桌面端 | `codex-desktop` | `codex-desktop-linux` input（latest） |
-| Grok Build CLI | `grok`（另提供 `agent`、`cursor-agent`） | `llm-agents` input 的 `grok`（2.0.15） |
-| Grok Build 桌面端 | `grok-build` 或 `cursor` | 本地包 `grok-build-desktop`（官方稳定版 3.35.19） |
-| Grok Bot | `grok-bot` | `llm-agents` input 的 `grok-bot`（1.15.0） |
 | Pi 编程代理 | `pi` | `pi-coding-agent` |
 | Paseo CLI／服务端 | `paseo`、`paseo-server` | `paseo` |
 | Paseo 桌面端 | `paseo-desktop` | `paseo.desktop` |
@@ -105,8 +102,6 @@ VS Code 常搭配 AI 辅助扩展（补全、对话）使用。本仓库的 AI C
 | Mnemon | `mnemon` | 本地包 |
 
 Antigravity CLI 在终端用 `agy` 启动；Agents 界面在应用菜单选择 Antigravity，或运行 `antigravity`。未安装 `antigravity-ide`。
-
-Grok Build CLI 首次启动按应用提示登录，Nix wrapper 已关闭自更新，升级只走 `flake.lock`，不要运行上游安装器或自更新。Grok Build 桌面端从应用菜单选择 Grok Build，或运行 `grok-build`／`cursor` 打开；同样不配置登录自启动。桌面端版本跟随本地包，不要在应用内自更新。用户数据仍在 `~/.cursor` 与 `~/.config/Cursor`。Grok Bot 从应用菜单或运行 `grok-bot` 手动打开，不配置登录自启动。当前 Grok Bot wrapper 强制添加 `--no-sandbox`，并移除 Nix store 中无法设为 setuid 的 `chrome-sandbox`；这是已知安全折中，升级时必须重新审查，不能静默跟进。
 
 Codex 桌面端仅声明式安装，不配置登录自启动；需要时从应用菜单或运行 `codex-desktop` 手动打开。它不是开机时运行的 CLI 服务；如需恢复登录自启，可在 `home/dev/ai.nix` 中重新启用 `xdg.autostart`。
 
@@ -137,4 +132,3 @@ Pi 使用 `~/.pi/agent/` 中的设置和登录状态；安装程序不会覆盖�
 - [Matugen Theme](https://marketplace.visualstudio.com/items?itemName=haikalllp.matugen-theme) — 扩展说明
 - [wiki 首页](../README.md)
 - [ai-tools-source](../../memory/cards/ai-tools-source.md) — AI 工具来源与安全审查决策
-- [grok-build-desktop-local-package](../../memory/cards/grok-build-desktop-local-package.md) — 桌面端为何不用 nixpkgs `code-cursor`

@@ -2,7 +2,7 @@
 title: 办公软件套件
 category: 生产力
 tags: [office, libreoffice, fonts, cjk, zotero]
-updated: 2026-12-17
+updated: 2026-12-24
 ---
 
 # 办公软件套件
@@ -16,6 +16,7 @@ updated: 2026-12-17
 - **LibreOffice Stable** — 文档 / 表格 / 演示，全能主力
 - **笔记 / Markdown**：Obsidian、Typora、Ghostwriter
 - **文献管理**：Zotero（`local-deriv/zotero-bin.nix` 重打包的官方 Linux 二进制包）
+- **文档与电子书阅读器**：Papers（PDF/DjVu）、Foliate（EPUB/MOBI/AZW3/FB2）
 
 办公套件保留 LibreOffice；默认打开方式可在桌面的文件关联设置中选择。
 

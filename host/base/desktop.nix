@@ -50,10 +50,89 @@ in
     };
   };
 
-  # 目录默认值与各变体已安装的文件管理器一致；保留用户层可写的其他 MIME 关联。
-  # 不启用 HM 的整份 mimeapps.list 管理，避免顺带激活已有的文本默认值。
-  xdg.mime.defaultApplications."inode/directory" =
-    if plasma then "org.kde.dolphin.desktop" else "io.github.lgse.Strata.desktop";
+  # 系统级默认打开方式（生成 /etc/xdg/mimeapps.list），同时保留用户层 ~/.config/mimeapps.list 可写。
+  # 不启用 HM 的整份 mimeapps.list 管理，避免把用户文件锁成只读。
+  xdg.mime.defaultApplications =
+    let
+      imageViewer = "org.gnome.gthumb.desktop";
+      textEditor = "nvim.desktop";
+      mediaPlayer = "mpv.desktop";
+      browser = "google-chrome.desktop";
+      pdfViewer = "org.gnome.Papers.desktop";
+      ebookReader = "com.github.johnfactotum.Foliate.desktop";
+      # 辅助函数：把同一组 MIME 映射到同一个 .desktop
+      bind = app: mimes: lib.genAttrs mimes (_: app);
+    in
+    {
+      "inode/directory" =
+        if plasma then "org.kde.dolphin.desktop" else "io.github.lgse.Strata.desktop";
+    }
+    // bind browser [
+      "text/html"
+      "application/xhtml+xml"
+      "x-scheme-handler/http"
+      "x-scheme-handler/https"
+    ]
+    // bind pdfViewer [
+      "application/pdf"
+      "application/x-ext-pdf"
+      "image/vnd.djvu"
+      "image/vnd.djvu+multipage"
+    ]
+    // bind ebookReader [
+      "application/epub+zip"
+      "application/x-mobipocket-ebook"
+      "application/vnd.amazon.mobi8-ebook"
+      "application/x-fictionbook+xml"
+      "application/x-zip-compressed-fb2"
+    ]
+    // bind imageViewer [
+      "image/png"
+      "image/apng"
+      "image/jpeg"
+      "image/webp"
+      "image/gif"
+      "image/bmp"
+      "image/svg+xml"
+      "image/avif"
+      "image/heif"
+      "image/heic"
+      "image/tiff"
+      "image/jxl"
+      "image/x-ico"
+      "image/vnd.microsoft.icon"
+    ]
+    // bind textEditor [
+      "text/plain"
+      "text/markdown"
+      "text/x-nix"
+      "text/x-python"
+      "text/x-shellscript"
+      "application/x-shellscript"
+      "application/x-sh"
+      "application/json"
+      "application/toml"
+      "application/x-yaml"
+      "application/xml"
+      "text/xml"
+    ]
+    // bind mediaPlayer [
+      "audio/mpeg"
+      "audio/flac"
+      "audio/ogg"
+      "audio/wav"
+      "audio/x-wav"
+      "audio/mp4"
+      "audio/x-m4a"
+      "audio/aac"
+      "audio/opus"
+      "audio/webm"
+      "video/mp4"
+      "video/x-matroska"
+      "video/webm"
+      "video/quicktime"
+      "video/x-msvideo"
+    ];
 
   # 主桌面的手机互联；原生模块同时安装 KDE Connect 并开放发现所需端口。
   programs.kdeconnect.enable = true;

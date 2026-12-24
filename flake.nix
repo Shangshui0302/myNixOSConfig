@@ -42,11 +42,6 @@
       url = "github:ilysenko/codex-desktop-linux";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # Grok Build CLI 与 Grok Bot；固定到已审查提交，包集跟随本仓库 nixpkgs。
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix/e5e483bbf77175d7f71e3e656021c6644bd2f774";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -124,7 +119,6 @@
             { };
         mistral-vibe = pkgs.callPackage ./local-deriv/mistral-vibe.nix { };
         vibe-desktop = pkgs.callPackage ./local-deriv/vibe-desktop.nix { };
-        grok-build-desktop = pkgs.callPackage ./local-deriv/grok-build-desktop.nix { };
         computer-use-linux = pkgs.callPackage ./local-deriv/computer-use-linux.nix { };
         hypruse = pkgs.callPackage ./local-deriv/hypruse.nix { };
         material-gnome-theme = materialGnomeTheme;

@@ -2,7 +2,7 @@
 title: KWallet 共享凭据存储
 category: desktop
 tags: [keyring, kwallet, libsecret, pam, electron, secret-service]
-updated: 2026-11-08
+updated: 2026-12-24
 ---
 
 # KWallet 共享凭据存储
