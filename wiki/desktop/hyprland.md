@@ -2,7 +2,7 @@
 title: Hyprland
 category: desktop
 tags: [wm, wayland, hyprland, scrolling-layout, workspace-overview, cursor]
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Hyprland 使用指南
@@ -256,7 +256,7 @@ Shift + Print   # 区域截图 → Swappy 标注 → 存文件 + 剪贴板
 
 Fcitx5 候选窗使用上游 `both-blur` 主题；`decoration.blur.input_methods = true` 让 Hyprland 接受其原生模糊请求。
 
-Foot 背景不透明度为 `alpha = 0.55`，并启用客户端 `blur` 请求；Hyprland 的全局窗口不透明度为聚焦 `0.88`、失焦 `0.82`，背景模糊使用 `size = 15`、`passes = 4`，`popups_ignorealpha = 0.6` 以忽略 CSD 菜单外圈半透明阴影；微信右键菜单与子弹窗（`wechat-popups` 规则）额外关闭模糊、阴影、边框与半透明。调整终端透明度时修改 Foot 的 `alpha`，详见 [Foot 透明度与模糊](shell.md#foot-透明度与模糊)。
+Foot 背景不透明度为 `alpha = 0.55`，并启用客户端 `blur` 请求；Hyprland 的全局窗口不透明度为聚焦 `0.88`、失焦 `0.82`，背景模糊使用 `size = 15`、`passes = 4`，`popups_ignorealpha = 0.6` 以忽略 CSD 菜单外圈半透明阴影；微信右键菜单与子弹窗（`wechat-popups` 规则）额外关闭模糊、阴影、边框与半透明。同时通过 `~/.config/uwsm/env-hyprland` 与 Hyprland `env` 设置 `GDK_WAYLAND_DISABLE=ext_background_effect_manager_v1`，避免 GTK 4.24+ 应用（如 Papers、Foliate、gThumb）因协议提交空模糊区域而只透明不模糊，并仅限于 Hyprland 会话生效。调整终端透明度时修改 Foot 的 `alpha`，详见 [Foot 透明度与模糊](shell.md#foot-透明度与模糊)。
 
 ---
 
