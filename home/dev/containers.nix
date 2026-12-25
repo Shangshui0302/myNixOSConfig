@@ -1,6 +1,6 @@
 { config, lib, pkgs, ... }:
 let
-  containerNames = [ "arch" "fedora" "ubuntu" ];
+  containerNames = [ "arch" "ubuntu" ];
   hostHome = config.home.homeDirectory;
 
   distroboxImages = pkgs.writeShellApplication {
@@ -119,6 +119,29 @@ let
           force = true;
         };
       }
+      {
+        name = "${containerHome}/.local/share/fonts";
+        value = {
+          source = hostLink ".local/share/fonts";
+          force = true;
+        };
+      }
+      # 复用宿主 NixOS 系统字体（00-nixos-cache.conf，容器已挂 /nix 与 /run/host）
+      # 及宿主 Home Manager 字体规则，避免 include /etc/fonts/fonts.conf 引起递归。
+      {
+        name = "${containerHome}/.config/fontconfig/fonts.conf";
+        value = {
+          text = ''
+            <?xml version="1.0" encoding="UTF-8"?>
+            <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+            <fontconfig>
+              <include ignore_missing="yes">/run/host/etc/fonts/conf.d/00-nixos-cache.conf</include>
+              <include ignore_missing="yes">${hostHome}/.config/fontconfig/conf.d</include>
+            </fontconfig>
+          '';
+          force = true;
+        };
+      }
     ]) containerNames);
 in
 {
@@ -132,7 +155,7 @@ in
   # 上游生成的入口会写死当时的 store 路径；由 HM 随 generation 一起更新并保活。
   xdg.desktopEntries = lib.genAttrs containerNames (name:
     let
-      displayName = { arch = "Arch"; fedora = "Fedora"; ubuntu = "Ubuntu"; }.${name};
+      displayName = { arch = "Arch"; ubuntu = "Ubuntu"; }.${name};
     in {
       name = displayName;
       genericName = "Terminal entering ${displayName}";
@@ -164,11 +187,10 @@ in
   # 镜像配方由 Home Manager 部署；Podman 镜像和容器仍是可变运行状态。
   xdg.configFile = {
     "distrobox/images/arch.Containerfile".source = ./container-images/arch.Containerfile;
-    "distrobox/images/fedora.Containerfile".source = ./container-images/fedora.Containerfile;
     "distrobox/images/ubuntu.Containerfile".source = ./container-images/ubuntu.Containerfile;
     "distrobox/distrobox.ini".text = ''
       # ==========================================
-      # 1. arch all-in-one
+      # 1. arch 滚动兼容容器（AUR / AppImage）
       # ==========================================
       [arch]
       image=localhost/distrobox-arch:managed
@@ -176,19 +198,11 @@ in
       init_hooks=sudo chsh -s /usr/bin/fish $USER
       additional_flags="--hostname=arch-dbx --privileged"
       volume="/etc/profiles:/etc/profiles:ro"
+      volume="/run/dbus:/run/dbus"
+      volume="/run/avahi-daemon:/run/avahi-daemon"
 
       # ==========================================
-      # 2. fedora开发容器
-      # ==========================================
-      [fedora]
-      image=localhost/distrobox-fedora:managed
-      home=~/distrobox/fedora
-      init_hooks=sudo chsh -s /usr/bin/fish $USER
-      additional_flags="--hostname=fedora-dbx --privileged"
-      volume="/etc/profiles:/etc/profiles:ro"
-
-      # ==========================================
-      # 3. 备用开发容器
+      # 2. ubuntu LTS 兼容容器（.deb / 闭源厂商二进制）
       # ==========================================
       [ubuntu]
       image=localhost/distrobox-ubuntu:managed
@@ -196,6 +210,8 @@ in
       init_hooks=sudo chsh -s /usr/bin/fish $USER
       additional_flags="--hostname=ubuntu-dbx --privileged"
       volume="/etc/profiles:/etc/profiles:ro"
+      volume="/run/dbus:/run/dbus"
+      volume="/run/avahi-daemon:/run/avahi-daemon"
     '';
   };
 }

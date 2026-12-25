@@ -24,7 +24,7 @@ build_one() {
 for_each_image() {
   local action="$1"
   local name
-  for name in arch fedora ubuntu; do
+  for name in arch ubuntu; do
     "$action" "$name"
   done
 }
@@ -32,8 +32,8 @@ for_each_image() {
 usage() {
   cat <<'EOF'
 Usage:
-  distrobox-images build <arch|fedora|ubuntu|all>
-  distrobox-images plan [arch|fedora|ubuntu]
+  distrobox-images build <arch|ubuntu|all>
+  distrobox-images plan [arch|ubuntu]
   distrobox-images status
 
 build   Build a managed image without replacing a container.
@@ -48,7 +48,7 @@ target="${2:-all}"
 case "$command" in
   build)
     case "$target" in
-      arch|fedora|ubuntu) build_one "$target" ;;
+      arch|ubuntu) build_one "$target" ;;
       all) for_each_image build_one ;;
       *) usage >&2; exit 2 ;;
     esac
@@ -59,7 +59,7 @@ case "$command" in
       exit 1
     fi
     case "$target" in
-      arch|fedora|ubuntu)
+      arch|ubuntu)
         distrobox assemble create --dry-run --file "$manifest" --name "$target"
         ;;
       all)

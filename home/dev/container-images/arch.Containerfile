@@ -1,15 +1,15 @@
 FROM quay.io/toolbx/arch-toolbox@sha256:d6a3baf2e9370276b110ddf6dc7b616528ba6cb38fd017e366cdb242af499fa1
 
-ARG PARU_COMMIT=329be2113c590046cb29858c23d9b96a8d7bd586
-ARG CODE_SERVER_COMMIT=e84a7da7a16a0fb9842974c39182b9eb5d00dd0e
+ARG PARU_BIN_COMMIT=1f8f309d0a77ce6ff76d39900a0bc0a8b564cd71
 
 RUN pacman -Syu --noconfirm && \
     pacman -S --needed --noconfirm \
-      base-devel bash-completion bat bc btop curl eza fastfetch fd fish \
-      flatpak-xdg-utils fzf git glibc-locales grc inetutils lsof man-db \
-      man-pages mesa mtr neovim nodejs npm nss-mdns openssh pigz plocate \
-      ripgrep rsync starship sudo tcpdump time traceroute tree unzip \
-      vte-common vulkan-intel vulkan-radeon wget words xorg-xauth zip zoxide && \
+      base-devel bash-completion bat bc btop curl desktop-file-utils eza \
+      fastfetch fd fish flatpak-xdg-utils fuse2 fzf git glibc-locales grc \
+      inetutils libnotify libpulse lsof man-db man-pages mesa mtr neovim \
+      nodejs npm nss-mdns openssh pigz plocate ripgrep rsync starship sudo \
+      tcpdump time traceroute tree unzip vte-common vulkan-intel \
+      vulkan-radeon wget words xdg-utils xorg-xauth zip zoxide && \
     useradd --create-home builder && \
     printf 'builder ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/90-image-builder && \
     chmod 0440 /etc/sudoers.d/90-image-builder
@@ -27,14 +27,10 @@ RUN sed -i -E \
 USER builder
 WORKDIR /tmp
 
-RUN git clone https://aur.archlinux.org/paru.git && \
-    git -C paru checkout "$PARU_COMMIT" && \
-    cd paru && \
-    makepkg --syncdeps --install --noconfirm --needed
-
-RUN git clone https://aur.archlinux.org/code-server.git && \
-    git -C code-server checkout "$CODE_SERVER_COMMIT" && \
-    cd code-server && \
+# 使用预编译 paru-bin，避免在构建镜像时拉取和编译整套 Rust 工具链。
+RUN git clone https://aur.archlinux.org/paru-bin.git && \
+    git -C paru-bin checkout "$PARU_BIN_COMMIT" && \
+    cd paru-bin && \
     makepkg --syncdeps --install --noconfirm --needed
 
 USER root
