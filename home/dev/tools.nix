@@ -14,6 +14,7 @@
     tree-sitter
     ripgrep
     python3
+    uv
     sops
 
     # Language servers consumed by DSH's LSP plugins (dsh-lsp-stdio and

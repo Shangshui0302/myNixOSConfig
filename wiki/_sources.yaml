@@ -70,6 +70,9 @@ docs:
   productivity/graphics.md:
     sources: [home/productivity/graphics.nix, home/leisure/player.nix]
     memory:  []
+  productivity/cad.md:
+    sources: [home/productivity/cad.nix, home/productivity/default.nix, home/dev/tools.nix]
+    memory:  []
   productivity/files.md:
     sources: [flake.nix, flake.lock, home/productivity/files.nix, home/leisure/gaming.nix, home/de/hyprland.nix, home/de/niri.nix, home/de/noctalia.nix, home/de/caelestia-shell.nix, host/base/desktop.nix, host/base/services.nix, home/theme/runtime.nix, home/theme/scripts/select-strata-theme.py, home/theme/matugen/strata-theme.toml.tpl]
     memory:  [strata-preview-sandbox-nixos, strata-matugen-theme]

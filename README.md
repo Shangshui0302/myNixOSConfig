@@ -48,7 +48,7 @@ home/
 ├── nextkde.nix           # NextKDE 变体 HM 入口（base + KOS shell/锁屏 + KDE 取色分发 + KMusic）
 ├── env/                  # Shell、系统工具、OneDrive
 ├── dev/                  # 编辑器、AI、开发工具、容器
-├── productivity/         # 办公、通讯、文件管理（主 DE 保留 Strata）、图像工具、Yazi
+├── productivity/         # 办公、通讯、文件管理（主 DE 保留 Strata）、图像工具、CAD/EDA/3D、Yazi
 └── leisure/              # 浏览器、影音、游戏
 local-deriv/              # 不在 nixpkgs 的本地包
 checks/                   # flake 检查入口：已有测试与仓库结构校验
