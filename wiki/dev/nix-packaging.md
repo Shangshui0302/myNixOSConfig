@@ -2,7 +2,7 @@
 title: Nix 手工打包
 category: 开发与工具
 tags: [nix, packaging, local-deriv, development]
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 # Nix 手工打包
 
@@ -187,6 +187,7 @@ sudo nixos-rebuild switch --flake .
 | Waypaper | `nix build .#waypaper` | 固定上游 2.9 源码构建，接管 nixpkgs 长期滞后的 `2.8`；供主桌面壁纸与 Matugen 管线使用 |
 | ani-cli | `nix build .#ani-cli` | 固定上游 v5.2 源码封装，接管 nixpkgs 滞后的 `5.1`（切换到 Miruro 源）；见 [媒体播放](../leisure/media.md) |
 | cat-cursors | `nix build .#cat-cursors` | 「普通的鼠标指针」V1.5 修复版官方 Linux XCursor 包随包入库（上游仅 bilibili 动态分发，无固定 URL），默认保留全部六档原生尺寸（24–128，约 369MB，`sizes` 参数可裁剪）；替换 Bibata 作为 `home.pointerCursor`；见 [Hyprland 光标](../desktop/hyprland.md#光标) |
+| JLCEDA Pro | `nix build .#lceda-pro` | 固定官方 Linux x64 4.1.140 zip（专有许可证，含 `LCEDA-Distribution-License.txt`），使用 `bsdtar` 避开中文 EULA PDF 的 zip header 编码不一致，复用 nixpkgs `electron_44` 运行 `resources/app` 并用 `autoPatchelfHook` 修补内置 `node_sqlite3.node`，安装 desktop entry、多尺寸图标与 MIME 定义，接入 `home/productivity/cad.nix`；见 [CAD、3D 与电气设计工具](../productivity/cad.md) |
 
 NextKDE 的 `nextkde` 构建入口使用 `local-deriv/nextkde-shell.nix`，去掉控制中心和启动台的最低模糊限制。另提供 `nextkde-platform-whitesur`（复用锁定的平台服务，仅替换 WhiteSur 明暗配色对）、`nextkde-apps`（Qt 日历、待办、计算器与 PIM 服务）、`nextkde-spatial-models`（固定哈希的深度与前景 ONNX 模型）及 `nextkde-qdbus6`（Qt 6 qdbus 的兼容命令名）。仅在 NextKDE 变体集成，详见 [NextKDE 桌面变体](../desktop/nextkde.md)。
 

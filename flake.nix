@@ -135,6 +135,7 @@
         waypaper = pkgs.callPackage ./local-deriv/waypaper.nix { };
         ani-cli = pkgs.callPackage ./local-deriv/ani-cli.nix { };
         mcporter = pkgs.callPackage ./local-deriv/mcporter.nix { };
+        lceda-pro = pkgs.callPackage ./local-deriv/lceda-pro.nix { };
       };
 
       checks.${system} =

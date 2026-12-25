@@ -1,13 +1,13 @@
 ---
 title: CAD、3D 与电气设计工具
 category: 生产力
-tags: [freecad, openscad, blender, kicad, easyeda2kicad, f3d, uv, cad, eda, 3d]
+tags: [freecad, openscad, blender, kicad, easyeda2kicad, lceda-pro, f3d, uv, cad, eda, 3d]
 updated: 2026-12-25
 ---
 
 # CAD、3D 与电气设计工具
 
-本机在 Home Manager 的 `home/productivity/cad.nix` 中提供开源机械设计、通用 3D 建模与电气/PCB 设计套件，并在 `home/dev/tools.nix` 中提供 `uv` 供项目级 Python Code-CAD（如 `build123d`）按需使用。
+本机在 Home Manager 的 `home/productivity/cad.nix` 中提供机械设计、通用 3D 建模与电气/PCB 设计套件（含本地打包的嘉立创 EDA 专业版），并在 `home/dev/tools.nix` 中提供 `uv` 供项目级 Python Code-CAD（如 `build123d`）按需使用。
 
 ## 工具清单与分工
 
@@ -18,6 +18,7 @@ updated: 2026-12-25
 | Blender | `blender` | 通用 3D 建模、材质与渲染 | `blender -b --python script.py` 无头建模与出图 |
 | KiCad | `kicad` | 原理图与 PCB 设计（含完整官方 3D 封装库） | 纯文本 `.kicad_sch` / `.kicad_pcb` + `kicad-cli`（ERC/DRC、Gerber、BOM、STEP） |
 | easyeda2kicad | `easyeda2kicad` | 立创商城器件库导入 | CLI 拉取立创符号、封装与 3D 模型到 KiCad |
+| JLCEDA Pro（嘉立创 EDA 专业版） | `lceda-pro`（本地包 `local-deriv/lceda-pro.nix`） | 原理图、PCB、`.eprj3` 工程与立创生态设计 | `lceda-pro` CLI 及 `lceda-pro --mcp stdio` MCP 服务（宿主机原生运行，无容器 D-Bus/管道问题） |
 | F3D | `f3d` | 轻量 3D 查看与离屏截图器 | CLI 渲染 STEP/STL/GLB 多视角 PNG 供 AI 自检 |
 | uv | `uv`（位于 `home/dev/tools.nix`） | Python 环境管理 | 配合主机 `nix-ld` 在项目目录独立运行 `build123d` |
 
@@ -53,7 +54,8 @@ uv run python main.py
 
 | 配置 | 位置 |
 |------|------|
-| FreeCAD、OpenSCAD、Blender、KiCad、easyeda2kicad、F3D | `home/productivity/cad.nix` |
+| FreeCAD、OpenSCAD、Blender、KiCad、easyeda2kicad、JLCEDA Pro、F3D | `home/productivity/cad.nix` |
+| JLCEDA Pro 本地包定义 | `local-deriv/lceda-pro.nix`（独立构建 `nix build .#lceda-pro`） |
 | 生产力模块导入入口 | `home/productivity/default.nix` |
 | `uv`（Python 工具链） | `home/dev/tools.nix` |
 
@@ -73,4 +75,5 @@ sudo nixos-rebuild switch --flake .
 
 - [图像与视频工具](graphics.md)
 - [办公软件套件](office.md)
+- [Nix 手工打包](../dev/nix-packaging.md)
 - [约束与惯例](../constraints.md)
