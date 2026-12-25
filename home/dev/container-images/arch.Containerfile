@@ -2,14 +2,21 @@ FROM quay.io/toolbx/arch-toolbox:latest
 
 ARG PARU_BIN_COMMIT=1f8f309d0a77ce6ff76d39900a0bc0a8b564cd71
 
-RUN pacman -Syu --noconfirm && \
+# 前置国内高速 Arch 镜像站，保留上游源作兜底，避免 fastly.mirror.pkgbuild.com 超时。
+RUN printf '%s\n' \
+      'Server = https://mirrors.tuna.tsinghua.edu.cn/archlinux/$repo/os/$arch' \
+      'Server = https://mirrors.nju.edu.cn/archlinux/$repo/os/$arch' \
+      'Server = https://mirrors.ustc.edu.cn/archlinux/$repo/os/$arch' \
+      | cat - /etc/pacman.d/mirrorlist > /etc/pacman.d/mirrorlist.new && \
+    mv /etc/pacman.d/mirrorlist.new /etc/pacman.d/mirrorlist && \
+    pacman -Syu --noconfirm && \
     pacman -S --needed --noconfirm \
       base-devel bash-completion bat bc btop curl desktop-file-utils eza \
-      fastfetch fd fish flatpak-xdg-utils fuse2 fzf git glibc-locales grc \
-      inetutils libnotify libpulse lsof man-db man-pages mesa mtr neovim \
-      nodejs npm nss-mdns openssh pigz plocate ripgrep rsync starship sudo \
-      tcpdump time traceroute tree unzip vte-common vulkan-intel \
-      vulkan-radeon wget words xdg-utils xorg-xauth zip zoxide && \
+      fastfetch fd fish flatpak-xdg-utils fontconfig fuse2 fzf git \
+      glibc-locales grc inetutils libnotify libpulse lsof man-db man-pages \
+      mesa mtr neovim nodejs npm nss-mdns openssh pigz plocate ripgrep rsync \
+      starship sudo tcpdump time traceroute tree unzip vte-common \
+      vulkan-intel vulkan-radeon wget words xdg-utils xorg-xauth zip zoxide && \
     useradd --create-home builder && \
     printf 'builder ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/90-image-builder && \
     chmod 0440 /etc/sudoers.d/90-image-builder

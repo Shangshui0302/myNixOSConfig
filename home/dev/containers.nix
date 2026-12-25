@@ -195,6 +195,7 @@ in
       [arch]
       image=localhost/distrobox-arch:managed
       home=~/distrobox/arch
+      entry=false
       init_hooks=sudo chsh -s /usr/bin/fish $USER
       additional_flags="--hostname=arch-dbx --privileged"
       volume="/etc/profiles:/etc/profiles:ro"
@@ -207,6 +208,7 @@ in
       [ubuntu]
       image=localhost/distrobox-ubuntu:managed
       home=~/distrobox/ubuntu
+      entry=false
       init_hooks=sudo chsh -s /usr/bin/fish $USER
       additional_flags="--hostname=ubuntu-dbx --privileged"
       volume="/etc/profiles:/etc/profiles:ro"
