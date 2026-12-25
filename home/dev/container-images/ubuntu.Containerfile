@@ -1,4 +1,4 @@
-FROM quay.io/toolbx/ubuntu-toolbox@sha256:2000ed7af9098f1792a37be694c5d28a5829e89f8e57533cc71f7cb44e009870
+FROM quay.io/toolbx/ubuntu-toolbox:24.04
 
 ARG STARSHIP_VERSION=1.25.1
 

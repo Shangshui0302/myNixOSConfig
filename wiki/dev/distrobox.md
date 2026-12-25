@@ -114,7 +114,7 @@ distrobox enter <name> -- distrobox-export --bin /usr/bin/<binary>
 
 Containerfile 是镜像的声明式来源；Podman image、容器可写层和包管理数据库都是可变运行状态。
 更新软件版本时修改配方并重新构建，不能把容器内手工升级当作可重建来源。
-两份配方都锁定 Toolbx 基础镜像 digest；发行版仓库中的软件包版本仍随仓库更新，
+两份配方分别基于 `quay.io/toolbx/arch-toolbox:latest` 与 `quay.io/toolbx/ubuntu-toolbox:24.04`（不锁死单次 digest，避免 Quay.io 回收历史层后导致按需重建报 `manifest unknown`）；发行版仓库中的软件包版本仍随仓库更新，
 所以当前目标是可审查、可重建的功能环境，而不是逐字节相同的镜像。
 
 ### Shell 与 Neovim 配置

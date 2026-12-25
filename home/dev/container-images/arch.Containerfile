@@ -1,4 +1,4 @@
-FROM quay.io/toolbx/arch-toolbox@sha256:d6a3baf2e9370276b110ddf6dc7b616528ba6cb38fd017e366cdb242af499fa1
+FROM quay.io/toolbx/arch-toolbox:latest
 
 ARG PARU_BIN_COMMIT=1f8f309d0a77ce6ff76d39900a0bc0a8b564cd71
 
