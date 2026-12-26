@@ -62,7 +62,7 @@ memory/                   # 本地决策卡与硬件约束（不进 Git）
 
 本机 Sub-Store 操作说明：[`wiki/networking/sub-store.md`](wiki/networking/sub-store.md)。
 
-Tailscale 首次登录与连通性检查：[`wiki/networking/tailscale.md`](wiki/networking/tailscale.md)。本机 Mihomo 对 Tailscale 公共服务域名返回真实 IP，避免登录连接绕过 TUN 后访问 Fake-IP 超时。
+Tailscale 首次登录与连通性检查：[`wiki/networking/tailscale.md`](wiki/networking/tailscale.md)。本机 Mihomo 对 Tailscale 公共服务域名返回真实 IP，避免登录连接绕过 TUN 后访问 Fake-IP 超时。Paseo 直连仅在 `tailscale0` 放行 TCP 6767，不将该端口暴露到物理接口。
 
 Hyprland 滚动布局的单窗默认居中占显示器逻辑尺寸的 75%，多窗列宽默认约为三分之二；详见 [Hyprland 使用指南](wiki/desktop/hyprland.md#滚动布局-scrolling-layout)。
 

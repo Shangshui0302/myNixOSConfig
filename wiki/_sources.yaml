@@ -138,7 +138,7 @@ docs:
     memory:  []
 
   security/index.md:
-    sources: [host/base/sops.nix, host/base/users.nix, host/de/greeter.nix]
+    sources: [host/base/sops.nix, host/base/users.nix, host/de/greeter.nix, host/base/network.nix]
     memory:  [portal-gtk-dangling-symlink]
   security/sops.md:
     sources: [host/base/sops.nix, host/base/mihomo.nix, host/secrets/secrets.yaml, host/secrets/mihomo-gist.yaml, .sops.yaml]

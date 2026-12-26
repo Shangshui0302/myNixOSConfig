@@ -2,7 +2,7 @@
 title: 安全与隐私总览
 category: 安全
 tags: [security, sops, pam, howdy, firewall, polkit, keyring]
-updated: 2026-11-04
+updated: 2026-12-26
 ---
 
 # 安全与隐私总览
@@ -84,7 +84,7 @@ SS-->>S : 提供 /run/secrets/* 或环境变量
 `host/base/users.nix` 中普通用户 `lishangshui` 加入 `wheel`、`networkmanager`、`video`、`dialout` 组。`security.sudo.extraRules` 仅对 `/run/current-system/sw/bin/nixos-rebuild` 保留 NOPASSWD；`nix`、`tee`、`chmod`、`chown`、`install`、`mv`、`cp`、`rm` 使用常规 sudo 认证。保留的重建入口可以选择并应用系统配置，仍授予完整系统维护能力，是用户明确保留的例外。Polkit 在 `host/base/services.nix` 中启用，并允许 wheel 组执行特定动作。
 
 ## 防火墙与网络安全
-`host/base/network.nix` 启用 nftables 与 `networking.firewall`，仅开放必要端口（如 TCP/UDP 53317），配置 `trustedInterfaces` 与 `checkReversePath`；启用 IPv4/IPv6 转发以支撑 Mihomo 的 TUN 模式；启用 OpenSSH（当前允许密码认证，生产建议改密钥）。代理相关见 [../networking/mihomo.md](../networking/mihomo.md)。
+`host/base/network.nix` 启用 nftables 与 `networking.firewall`，仅开放必要端口（如 TCP/UDP 53317），配置 `trustedInterfaces` 与 `checkReversePath`；Paseo 直连的 TCP 6767 只通过 `networking.firewall.interfaces."tailscale0"` 放行，不暴露到物理接口。启用 IPv4/IPv6 转发以支撑 Mihomo 的 TUN 模式；启用 OpenSSH（当前允许密码认证，生产建议改密钥）。代理相关见 [../networking/mihomo.md](../networking/mihomo.md)。
 
 ## 引导与文件系统加固
 `host/base/boot.nix` 通过 `fmask`/`dmask=0077` 限制 `/boot` 下文件与目录默认权限，降低引导区被非授权修改的风险。建议保持引导器与固件更新，硬件支持时启用 Secure Boot。
@@ -93,7 +93,7 @@ SS-->>S : 提供 /run/secrets/* 或环境变量
 - 登录变慢：检查 PAM 模块是否超时，查看 `journalctl` 中 pam 相关日志。
 - Keyring 未自动解锁：确认钱包密码与登录密码一致，且 PAM 包含 `pam_kwallet5.so`；注销重新登录生效。
 - 服务无法读取机密：确认 `sops-install-secrets.service` 已启动且 `/run/secrets` 存在；检查服务 `after`/`wants` 依赖。
-- 防火墙阻断：核对 `allowedTCPPorts`/`allowedUDPPorts` 与期望端口；检查 nftables 规则。
+- 防火墙阻断：核对全局 `allowedTCPPorts`/`allowedUDPPorts`、`networking.firewall.interfaces.<接口>` 与期望端口；检查 nftables 规则。
 
 ## 相关链接
 - SOPS 机密管理详解：[sops.md](./sops.md)
