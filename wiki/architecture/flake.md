@@ -2,7 +2,7 @@
 title: Flake 配置管理
 category: 架构
 tags: [flake, nix, inputs, outputs, lock, reproducible]
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Flake 配置管理
@@ -128,6 +128,7 @@ nix develop .#checks.x86_64-linux.repository-structure -c \
 - **依赖跟随**：`home-manager`、`sops-nix`、桌面 shell（`noctalia`、`caelestia`、`shell-switcher`）、AI 工具（`codex-desktop-linux` 等）全部通过 `follows` 复用根 `nixpkgs`，包统一取自 `pkgs`；`nixos-stable` 不参与装配，没有消费者。
 - **投稿包例外**：`strata-nixpkgs` 保留已验证 revision 的包集，只取 `strata`；不替换系统包集、不配置 `follows` 或本地 overlay。
 - **升级路径**：`nix flake update nixpkgs home-manager` 一起推进（两者必须同周期）；`nixos-stable` 只在真正开始消费时单独 `nix flake update nixos-stable`。配合 rebuild 验证，失败时用 `git checkout flake.lock` 回到上一个锁定状态。
+- **临时 backport 例外**（2026-12-26）：当前 `cdaea047` 锁在 `host/base/compat.nix` 保留 GNUstep、Python doc 和 QQ 三个窄 overlay，分别对应上游 `#607236`、`#607232` 和 `#607145`。它们只用于让当前锁完成构建，不是永久包替换；移除条件与缓存代价见下方决策卡。
 - **Hyprland 插件**：`hypr-dynamic-cursors` 随 `nixpkgs` 同步更新并命中官方缓存。ScrollOverview 的 revision 写在 input URL 中，单独更新锁不会越过 `a8dcca6`；要升级须先更改该 URL。更新 nixpkgs 或插件后需实际构建 ScrollOverview，具体步骤见 [Hyprland 插件更新](../desktop/hyprland.md#光标)。
 
 ```mermaid
@@ -179,3 +180,4 @@ Flake-->>User : 生成可重现的系统与用户配置
 - [主机系统架构与启动流程](host.md)
 - [项目概述](../overview.md)
 - 为何锁定 unstable 频道：[../../memory/cards/flake-unstable-strategy.md](../../memory/cards/flake-unstable-strategy.md)
+- 当前临时构建 backport 的移除条件：[../../memory/cards/cdaea047-build-backports.md](../../memory/cards/cdaea047-build-backports.md)

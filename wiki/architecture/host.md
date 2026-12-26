@@ -2,7 +2,7 @@
 title: 主机系统架构与启动流程
 category: 架构
 tags: [host, boot, hardware, compat, systemd, tty, greetd, tuigreet, amdgpu]
-updated: 2026-12-11
+updated: 2026-12-26
 ---
 
 # 主机系统架构与启动流程
@@ -35,6 +35,8 @@ NextKDE 使用独立的 `host/nextkde/` specialisation，复用共享主机基�
 该文件顶部注释明确提示**不要手工修改**，变更应通过模块覆盖。`host/base/hardware.nix` 在其之上叠加 GPU 与外设策略：启用 `amdgpu` 驱动、声明 X server 视频驱动，并通过 udev 规则设置串口设备（`dialout` 组）权限。
 
 运行时兼容层单独放在 `host/base/compat.nix`：其中的 `nix-ld` 与库列表为 AppImage 等非 Nix 二进制提供动态链接支持，避免把硬件策略和兼容策略混在一起。
+
+此外，`host/base/compat.nix` 当前还集中放置 GNUstep、Python doc 和 QQ 的临时构建 backport。它们不属于硬件兼容策略，各有明确的上游移除条件，见下方「相关链接」。
 
 ```mermaid
 flowchart TD
@@ -130,3 +132,4 @@ SV --> IM["Fcitx5"]
 - AMD 内核为何留在 LTS：[../../memory/cards/amd-kernel-stay-lts.md](../../memory/cards/amd-kernel-stay-lts.md)
 - 亮度曲线溢出与内核参数：[../../memory/cards/mechrevo-amd-backlight-curve.md](../../memory/cards/mechrevo-amd-backlight-curve.md)
 - greetd/tuigreet 取代 kmscon 的决策：[../../memory/cards/greetd-tuigreet-tty.md](../../memory/cards/greetd-tuigreet-tty.md)
+- 当前临时构建 backport 的移除条件：[../../memory/cards/cdaea047-build-backports.md](../../memory/cards/cdaea047-build-backports.md)

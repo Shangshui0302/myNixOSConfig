@@ -28,10 +28,10 @@ docs:
     memory:  [flake-unstable-strategy, desktop-environment-host-hm-boundary]
   architecture/flake.md:
     sources: [flake.nix, flake.lock, host/base/input-method.nix, checks/default.nix, checks/theme-activation.nix, .gitignore, scripts/flake-candidate.py, scripts/check-repo-structure.py, tests, host/base/nix.nix, host/base/home-manager.nix, host/default.nix]
-    memory:  [flake-unstable-strategy]
+    memory:  [flake-unstable-strategy, cdaea047-build-backports]
   architecture/host.md:
     sources: [host/default.nix, host/base/default.nix, host/de/sessions.nix, host/base/boot.nix, host/base/hardware.nix, host/base/compat.nix, host/de/greeter.nix, host/base/users.nix, host/base/locale.nix, host/base/services.nix]
-    memory:  [amd-kernel-stay-lts, mechrevo-amd-backlight-curve, greetd-tuigreet-tty]
+    memory:  [amd-kernel-stay-lts, mechrevo-amd-backlight-curve, greetd-tuigreet-tty, cdaea047-build-backports]
 
   desktop/hyprland.md:
     sources: [flake.nix, flake.lock, home/de/hyprland.nix, home/de/hyprland/scrolling-policy.lua, home/de/hyprland/token-monitor-size.lua, home/de/polkit.nix, host/de/sessions.nix, local-deriv/hyprland-scroll-overview.nix, home/de/default.nix, home/de/noctalia.nix, home/de/shell-switcher.nix, home/de/caelestia-shell.nix, home/de/foot.nix, home/theme/wallpaper.nix, home/theme/gtk-matugen.nix, host/base/boot.nix, home/theme/runtime.nix, home/theme/base.nix, local-deriv/cat-cursors.nix]
