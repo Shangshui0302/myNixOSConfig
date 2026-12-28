@@ -17,6 +17,7 @@ let
   # 上游最新版只发 PyPI manylinux wheel / AppImage，本地包直接装官方预编译产物。
   mistralVibe = pkgs.callPackage ../../local-deriv/mistral-vibe.nix { };
   vibeDesktop = pkgs.callPackage ../../local-deriv/vibe-desktop.nix { };
+  tokenMonitor = pkgs.callPackage ../../local-deriv/token-monitor.nix { };
 in
 {
   # DSH-X generates its CLI entry point outside the Nix store.
@@ -25,9 +26,12 @@ in
   home.packages = with pkgs; [
     codex
     codexDesktop
-    # 本地包：nixpkgs 的 mistral-vibe 是 3.2.2 源码构建，这里装官方 3.2.4 wheel。
+    # 本地包：nixpkgs 的 mistral-vibe 是 3.2.2 源码构建，这里装官方 3.2.5 wheel。
     mistralVibe
     vibeDesktop
+    # 本地包：上游只发 AppImage，wrapType2 与 vibe-desktop 同路线；
+    # 从 arch 容器迁移到宿主，容器重建不再影响。
+    tokenMonitor
     pi-coding-agent
     paseo
     paseo.desktop
@@ -55,4 +59,9 @@ in
   # Keep the local workflow declarative; upstream's installer also installs tools
   # and registers a broader skill. Exa and credential files are intentionally absent.
   home.file.".agents/skills/agent-reach/SKILL.md".source = ./agent-reach/SKILL.md;
+
+  # 登录自启：直接链接包内 desktop 入口，UWSM 与原生 niri 会话按 XDG autostart
+  # 执行。替代原来 distrobox-export 生成的 arch-token-monitor.desktop 链接。
+  home.file.".config/autostart/token-monitor.desktop".source =
+    "${tokenMonitor}/share/applications/token-monitor.desktop";
 }

@@ -113,7 +113,7 @@ nix fmt -- --check flake.nix
 - [Nix 手工打包](wiki/dev/nix-packaging.md)：`$nix-packaging`、本地派生和验证流程。
 - [Agent Reach 与 OpenCLI](wiki/dev/agent-reach.md)：平台访问、Chrome 扩展连接与字幕提取。
 - [桌面 Computer Use](wiki/dev/computer-use.md)：agent-sh 与 hypruse 两套驱动、Pi 接线和场景分工。
-- [Token Monitor](wiki/dev/token-monitor.md)：Arch desktop 与 Distrobox 导出、登录自启、托盘弹窗与 Noctalia 连接。
+- [Token Monitor](wiki/dev/token-monitor.md)：宿主 Nix 包（2026-12-28 自 Arch 容器迁移）、登录自启、托盘弹窗与 Noctalia 连接。
 - [Distrobox](wiki/dev/distrobox.md)：容器镜像、持久化 home、共用 Fish 配置与各环境独立的 PATH，以及 Home Manager 管理的容器启动器入口。
 
 ## 约束

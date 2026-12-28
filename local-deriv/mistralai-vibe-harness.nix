@@ -8,12 +8,12 @@
 
 python3.pkgs.buildPythonPackage rec {
   pname = "mistralai-vibe-harness";
-  version = "0.1.44";
+  version = "0.1.49";
   format = "wheel";
 
   src = fetchurl {
-    url = "https://files.pythonhosted.org/packages/17/c8/3b329b2eb1b6ae0eaeea658917c0a9740409cfc86ea427a35bac66bcd7db/mistralai_vibe_harness-${version}-cp312-abi3-manylinux_2_28_x86_64.whl";
-    hash = "sha256-jCRwcX2yXvoWxyTtUZyzcv3eNGuEJWQ2g+WqOCSLeAE=";
+    url = "https://files.pythonhosted.org/packages/1b/8a/7d6bd07d58cbe7421f77d0785779cf77f30bf5521055858f36568423c1b6/mistralai_vibe_harness-${version}-cp312-abi3-manylinux_2_28_x86_64.whl";
+    hash = "sha256-X2j0YX1pcrWIpuBoTkEJG7XRV9UXDvhTXePm6IhGXqI=";
   };
 
   nativeBuildInputs = [ autoPatchelfHook ];

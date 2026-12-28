@@ -1,45 +1,41 @@
 ---
 title: Token Monitor
 category: dev
-tags: [ai, token-monitor, distrobox, autostart]
-updated: 2026-11-02
+tags: [ai, token-monitor, autostart]
+updated: 2026-12-28
 ---
 
 # Token Monitor
 
-Token Monitor 在现有 `arch` Distrobox 中运行，向 Noctalia 插件提供额度和使用情况。
-应用、启动参数和 desktop 文件由 Arch 容器维护，通过 Distrobox 导出菜单入口与图标。
-Nix 不管理此应用的安装、菜单或登录自启；Hyprland 的窗口尺寸规则仍属于桌面配置。
+Token Monitor 是宿主机 Nix 包（`local-deriv/token-monitor.nix`，官方 AppImage 经
+`appimageTools.wrapType2` 封装），向 Noctalia 插件提供额度和使用情况。
+应用、desktop 入口和登录自启由 Nix / Home Manager 管理；Hyprland 的窗口尺寸规则
+仍属于桌面配置。
+
+2026-12-28 从 arch Distrobox 容器迁移到宿主：容器重建会清空手工安装的包，
+而原来的导出、自启链路都是手工的，重建后必断。迁移时版本保持 0.114.0
+（与容器内已验证版本一致），数据格式不跨版本。
 
 ## 登录自启
 
-容器内包提供 `/usr/share/applications/token-monitor.desktop`。
-用户级副本保存在容器的 `~/.local/share/applications/token-monitor.desktop`，其中启动行为：
+HM 在 `~/.config/autostart/token-monitor.desktop` 链接包内 desktop 入口，
+Hyprland 的 UWSM 与原生 niri-session 按 XDG autostart 执行。
+desktop 的启动行为：
 
 ```ini
-Exec=/usr/bin/env CODEX_HOME=/home/lishangshui/.codex /usr/bin/token-monitor --ozone-platform=wayland %U
+Exec=token-monitor --ozone-platform=wayland %U
 Icon=token-monitor
 ```
 
-修改该副本后，从宿主以普通用户调用容器中的导出工具：
-
-```bash
-distrobox enter arch -- distrobox-export --app /home/lishangshui/distrobox/arch/.local/share/applications/token-monitor.desktop --export-label none
-```
-
-Distrobox 生成宿主 `~/.local/share/applications/arch-token-monitor.desktop`，
-并复制应用自带的蓝底白色 Σ 图标到宿主用户图标目录。
-登录自启通过宿主 `~/.config/autostart/arch-token-monitor.desktop`
-链接到该导出文件，Hyprland 的 UWSM与原生 niri-session 负责执行。
-容器停止时由 Distrobox 启动；应用的账号、Hub 密钥和窗口设置继续保存在容器 home。
+应用的账号、Hub 密钥和窗口设置保存在宿主 `~/.config/Token Monitor/`。
 
 若在托盘菜单中主动退出，可在桌面启动器搜索 **Token Monitor** 重新启动。
 切换 Noctalia 与 Caelestia 不会重新执行图形登录自启。
-包升级后若需同步上游 desktop 的其他字段，先更新容器用户级副本，再重新导出。
 
-从旧 Nix 入口迁移时，旧的 `token-monitor-distrobox.desktop` 自启链接已撤下并备份到
-`~/.local/state/token-monitor-migration/`。宿主应用目录保留同名 `Hidden=true` 条目，
-用于隐藏尚在当前系统 generation 中的旧菜单入口；下次手动应用 Nix 配置后旧包会退出配置。
+迁移归档：旧的断链自启、退役 Nix 条目（Hidden=true）和容器内用户级 desktop
+副本已移到 `~/.local/state/token-monitor-migration/20261228-host-migration/`；
+容器内旧配置目录 `~/distrobox/arch/.config/Token Monitor/` 保留作备份，
+确认宿主运行稳定后可手动删除。
 
 ## 托盘与窗口尺寸
 
@@ -73,44 +69,45 @@ Token Monitor 中选择 **Settings → Sync method → Host hub on this device**
 应用的 **Local only** 模式不提供插件需要的 HTTP Hub。
 
 - 本机 Hub：`http://127.0.0.1:17321`。
-- 数据接口：只读 `/api/stats` 和 `/api/history`。
-- 标准容器凭据位置：`~/distrobox/arch/.config/Token Monitor/credentials.json`。
-- Noctalia 插件支持自动发现此目录，也可在高级设置中指定凭据文件。
+- 数据接口：只读 `/api/stats` 和 `/api/history`，请求需带
+  `Authorization: Bearer <hostSecret>`（hostSecret 在凭据文件内）。
+- 凭据位置：宿主 `~/.config/Token Monitor/credentials.json`。
+- Noctalia 插件自动发现顺序：先查宿主标准路径（`$XDG_CONFIG_HOME/Token Monitor/`
+  与 `~/.config/Token Monitor/credentials.json`），再扫 `~/distrobox/*/`
+  下的容器副本；也可在高级设置中手工指定凭据文件。宿主路径优先，
+  迁移后插件配置无需改动。
 
-`arch` 当前使用宿主机网络，因此本机插件不需要额外端口映射。
-应用退出后 Hub 随之停止，插件会保留旧快照并显示连接状态。
-登录自启不替代应用中的账号登录与 Host hub 设置。
+## 升级
+
+上游只发 AppImage，且发版频繁（2026-12 月平均每 1–2 天一个版本）。升级只改
+`local-deriv/token-monitor.nix` 的 `version` 与 `hash`，步骤见
+[Nix 手工打包](nix-packaging.md#token-monitor)。升级前备份
+`~/.config/Token Monitor/`，升级后做一次启动冒烟（Hub 监听 + 带凭据的
+`/api/stats` 返回 200）。
 
 ## 检查与故障排查
 
-查看自启入口和容器中的安装版本：
-
 ```bash
-cat ~/.local/share/applications/arch-token-monitor.desktop
-readlink ~/.config/autostart/arch-token-monitor.desktop
-distrobox list
-podman exec arch pacman -Q token-monitor-bin
-```
-
-检查 Hub 是否监听：
-
-```bash
-ss -ltnp '( sport = :17321 )'
+nix build .#token-monitor -L --no-link --print-out-paths  # 包独立构建
+ss -ltnp '( sport = :17321 )'                             # Hub 是否监听
+readlink ~/.config/autostart/token-monitor.desktop        # 自启入口
 ```
 
 | 现象 | 排查 |
 | --- | --- |
-| 启动器找不到应用 | 在 Arch 内重新执行 Distrobox 导出，搜索 `Token Monitor` |
-| 启动器显示通用齿轮 | 检查导出入口的 `Icon=token-monitor` 和宿主 `~/.local/share/icons/hicolor/512x512/apps/token-monitor.png` |
-| 登录后没有托盘图标 | 确认 `arch` 存在、应用已安装，并检查桌面会话的自启日志 |
-| 平铺时没有恢复原尺寸 | 确认已应用并重载新配置；调整列宽后收回再打开。单窗回到默认 75% 居中尺寸，多窗高度仍由布局决定 |
+| 启动器找不到应用 | 确认已 switch 到包含 `token-monitor` 的 configuration；包自带 `share/applications/token-monitor.desktop` |
+| 启动器显示通用齿轮 | 检查包内 `share/icons/hicolor/1024x1024/apps/token-monitor.png` |
+| 登录后没有托盘图标 | 确认自启链接有效，检查桌面会话的自启日志 |
 | 点击图标后很快消失 | 检查焦点是否转到其他窗口；仅托盘模式会在失焦时隐藏 |
 | 额度停止更新 | 确认应用仍运行、Host hub 已启用，再使用插件的 Test connection |
-| 容器重建后程序缺失 | 在容器内恢复 `token-monitor-bin` 并重新导出 |
+| 启动提示 profile 正在使用 | 上次未正常退出留下的 `Singleton*` 锁；确认进程已退出后删除 `~/.config/Token Monitor/Singleton*` |
+| 平铺时没有恢复原尺寸 | 确认已应用并重载新配置；调整列宽后收回再打开。单窗回到默认 75% 居中尺寸，多窗高度仍由布局分配 |
 
 ## 相关链接
 
 - [Distrobox](distrobox.md)
 - [Hyprland](../desktop/hyprland.md)
 - [Noctalia](../desktop/noctalia.md)
+- [Nix 手工打包](nix-packaging.md#token-monitor)
 - [Token Monitor 上游](https://github.com/Javis603/token-monitor)
+- [迁移决策卡](../../memory/cards/token-monitor-host-package.md)

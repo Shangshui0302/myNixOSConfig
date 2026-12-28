@@ -2,7 +2,7 @@
 title: Wiki 首页
 category: 顶层
 tags: [index, moc]
-updated: 2026-12-25
+updated: 2026-12-28
 ---
 
 # Wiki — NixOS 配置操作手册
@@ -63,7 +63,7 @@ updated: 2026-12-25
 | [pi LSP 工具](dev/lsp.md) | 只读 LSP 扩展：诊断、定义、引用、hover |
 | [桌面 Computer Use](dev/computer-use.md) | agent-sh 与 hypruse 两套桌面驱动、Pi 接线与场景分工 |
 | [Agent Reach 与 OpenCLI](dev/agent-reach.md) | 平台检索、Chrome 扩展连接、YouTube 字幕 |
-| [Token Monitor](dev/token-monitor.md) | 容器内登录自启、托盘弹窗、Noctalia Hub 连接 |
+| [Token Monitor](dev/token-monitor.md) | 宿主 Nix 包登录自启、托盘弹窗、Noctalia Hub 连接 |
 | [Nix 手工打包](dev/nix-packaging.md) | `$nix-packaging`、本地派生、独立构建和验证流程 |
 | [Distrobox](dev/distrobox.md) | 容器（arch + ubuntu）：创建、进入、导出 |
 | [Bottles 离线方案（历史）](dev/bottles-offline-workaround.md) | 历史 Flatpak Bottles 离线索引接管方案 |

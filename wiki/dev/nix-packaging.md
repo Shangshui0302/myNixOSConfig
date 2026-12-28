@@ -2,7 +2,7 @@
 title: Nix 手工打包
 category: 开发与工具
 tags: [nix, packaging, local-deriv, development]
-updated: 2026-12-25
+updated: 2026-12-28
 ---
 # Nix 手工打包
 
@@ -180,8 +180,9 @@ sudo nixos-rebuild switch --flake .
 | Mnemon | `nix build .#mnemon` | 固定 0.2.15 npm 启动器与 Linux x64 后端，见 [DSH-X](dsh-x.md#配套改动) |
 | Computer Use Linux | `nix build .#computer-use-linux` | 固定 0.7.72 预编译二进制（主程序/指示器/COSMIC 助手），只补 glibc；见 [桌面 Computer Use](computer-use.md) |
 | Hypruse | `nix build .#hypruse` | 固定 PyPI 0.16.1 sdist，hatchling + mcp，wrapper 补齐 hyprctl/grim/wtype/busctl；见 [桌面 Computer Use](computer-use.md) |
-| Mistral Vibe | `nix build .#mistral-vibe` | 直接安装官方 PyPI manylinux 3.2.4 wheel，并补齐独立 harness、observability 与 OTLP 依赖；`autoPatchelfHook` 补原生库，领先 nixpkgs 的源码构建；见 [Mistral Vibe](#mistral-vibe) |
+| Mistral Vibe | `nix build .#mistral-vibe` | 直接安装官方 PyPI manylinux 3.2.5 wheel，并补齐独立 harness、observability 与 OTLP 依赖；`autoPatchelfHook` 补原生库，领先 nixpkgs 的源码构建；见 [Mistral Vibe](#mistral-vibe) |
 | Vibe Desktop | `nix build .#vibe-desktop` | 官方 1.9.0 AppImage（Electron），`appimageTools.wrapType2` 构建期解包 + FHS 运行，额外补 `libxkbfile`；见 [Mistral Vibe](#mistral-vibe) |
+| Token Monitor | `nix build .#token-monitor` | 官方 0.114.0 AppImage（Electron），`appimageTools.wrapType2` 与 Vibe Desktop 同路线；2026-12-28 从 arch 容器迁移到宿主，上游发版频繁需勤跟进；见 [Token Monitor](#token-monitor) |
 | WeTypeX | `nix build .#fcitx5-wetypex` | 直接构建 `wetypex` input（`Shangshui0302/fcitx5-wetypex` 独立维护分支）的默认包，`flake.lock` 固定源码；系统中的个人选项在 `host/base/input-method.nix` 通过 `.override` 设置，无本地包定义或补丁，原版引擎由用户初始化，见 [Fcitx5](../desktop/fcitx5.md#wetypex-首次使用) |
 | MyGo Music | `nix build .#mygo-music` | 固定官方 0.1.27 Linux tarball：保留本地快速跟进上游的预编译封装；二进制无 cgo，GTK/WebKit/托盘等靠 `dlopen`，由 wrapper 补 `LD_LIBRARY_PATH` 与 `GDK_PIXBUF_MODULE_FILE`；见 [媒体播放](../leisure/media.md) |
 | Waypaper | `nix build .#waypaper` | 固定上游 2.9 源码构建，接管 nixpkgs 长期滞后的 `2.8`；供主桌面壁纸与 Matugen 管线使用 |
@@ -220,11 +221,11 @@ wheel 内含三部分，都是安装即用：
 - `vibe/_bin/vibe-rs`：Rust TUI，预编译产物，交由 `autoPatchelfHook` 换成 NixOS 的 glibc。
 - `mistralai_vibe_local_harness/_native.abi3.so`：wheel 内置的 Unified Harness 原生扩展（V8）。
 
-3.2.4 的 app server 还会懒加载独立的 `mistralai.vibe.harness`，它不是上面的内置目录，不能因 wheel 已含 `mistralai_vibe_local_harness` 就删掉外部依赖。本地包因此同时固定安装 `mistralai-vibe-harness 0.1.44`、`mistralai-otel-observability 0.5.2` 和 `opentelemetry-exporter-otlp-common 0.66b1`；三个包也分别暴露为 flake 构建目标。`pythonImportsCheck` 覆盖 `vibe.app_server._agents_md_hooks` 与 `_unified_harness_backend_adapter`，避免只检查懒加载的 `import vibe` 而漏掉运行时依赖。
+3.2.5 的 app server 还会懒加载独立的 `mistralai.vibe.harness`，它不是上面的内置目录，不能因 wheel 已含 `mistralai_vibe_local_harness` 就删掉外部依赖。本地包因此同时固定安装 `mistralai-vibe-harness 0.1.49`、`mistralai-otel-observability 0.6.1` 和 `opentelemetry-exporter-otlp-common 0.66b1`；三个包也分别暴露为 flake 构建目标。`pythonImportsCheck` 覆盖 `vibe.app_server._agents_md_hooks` 与 `_unified_harness_backend_adapter`，避免只检查懒加载的 `import vibe` 而漏掉运行时依赖。
 
 与 `pkgs.mistral-vibe` 的区别：nixpkgs 那条路线从源码重建 Rust TUI 与 V8 扩展，版本随频道走（锁定 nixpkgs 是 3.2.2）；本地包只做安装，版本立刻跟上游，代价是不覆盖其它架构，且要自己复核依赖放宽。
 
-两个包都接在 `home/dev/ai.nix`：CLI 用本地 3.2.4 wheel，Vibe Desktop 作为桌面应用一起安装。nixpkgs 的 `pkgs.mistral-vibe`（3.2.2）留在频道里但不再被消费。
+两个包都接在 `home/dev/ai.nix`：CLI 用本地 3.2.5 wheel，Vibe Desktop 作为桌面应用一起安装。nixpkgs 的 `pkgs.mistral-vibe`（3.2.2）留在频道里但不再被消费。Paseo 0.22.4 起要求 CLI >= 3.2.5（低版本切模型会改写全局配置，被标记为不可用），CLI 包需紧跟上游；Desktop 内置独立核心（1.9.0 内置 3.2.2），与 CLI 版本无关，但两者共享 `~/.vibe` 配置。
 
 桌面端是另一条产物线：官方发 `vibe-<version>-x86_64-linux.AppImage`（Electron，内部主程序仍叫 `le-chat-desktop`，`.desktop` 里 `Name=Vibe`）。`local-deriv/vibe-desktop.nix` 用 `appimageTools.wrapType2`：构建期解包，运行期在 FHS 环境里跑 `AppRun`，因此不必 patch Electron 与 Chromium 的动态库，附带的 `rg`、`vibe-app-server` 与音频 helper 一并保留。
 
@@ -258,6 +259,42 @@ nixos-rebuild dry-build --flake .
 ```
 
 若出现 `No module named 'mistralai.vibe'`，先检查独立 harness 是否进入闭包，以及 app-server 懒加载模块是否通过导入检查；不要仅以 `vibe --version` 判断修复完成。
+
+升级后还必须做一次 ACP initialize 握手（构建通过不代表 app-server/harness 链路运行时正常，Paseo 就是用这条协议连接的）：
+
+```bash
+python3 scripts/acp-smoke.py "$(nix build .#mistral-vibe --no-link --print-out-paths)/bin/vibe-acp"
+# 期望输出：OK: protocolVersion=1 agent=@mistralai/mistral-vibe 3.2.5
+```
+
+### Token Monitor
+
+上游 [Javis603/token-monitor](https://github.com/Javis603/token-monitor) 只在
+GitHub Release 发 AppImage（Electron，MIT），AUR 的 `token-monitor-bin` 也只是
+解包重打。`local-deriv/token-monitor.nix` 与 `vibe-desktop` 走同一条路线：
+`appimageTools.wrapType2` 构建期解包、运行期 FHS 执行 `AppRun`，默认 FHS 集合
+已够用（未加 `extraPkgs`）。包自己写入 desktop 入口（`Exec` 附带
+`--ozone-platform=wayland`）和图标（取 AppImage 内 1024×1024 PNG）。
+
+2026-12-28 从 arch 容器迁移到宿主时，版本刻意保持 0.114.0（与容器内已验证版本
+一致），避免迁移同时跨数据格式版本。上游发版频繁（2026-12 月平均每 1–2 天一个
+版本），升级只改 `version` / `hash`：
+
+```bash
+# 1. 取新版本 AppImage 的 sha256（GitHub release 页面或 AUR PKGBUILD）
+# 2. 转成 SRI
+nix hash convert --hash-algo sha256 --to sri <sha256>
+# 3. 改 version / hash 后验证
+nix-instantiate --parse local-deriv/token-monitor.nix
+nix build .#token-monitor -L --no-link --print-out-paths
+nix flake check . --no-build
+nixos-rebuild dry-build --flake .
+```
+
+构建通过不代表运行时正常：Electron 包必须做一次启动冒烟——启动后
+`ss -ltnp '( sport = :17321 )'` 看到 Hub 监听，并用凭据里的 hostSecret 请求
+`/api/stats` 返回 200 才算通过；非正常退出会在 `~/.config/Token Monitor/`
+留下 `Singleton*` 锁，清理时一并删除。用法与排查见 [Token Monitor](token-monitor.md)。
 
 ## 已投稿包：Strata
 

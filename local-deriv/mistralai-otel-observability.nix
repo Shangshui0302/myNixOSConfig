@@ -6,12 +6,12 @@
 
 python3.pkgs.buildPythonPackage rec {
   pname = "mistralai-otel-observability";
-  version = "0.5.2";
+  version = "0.6.1";
   format = "wheel";
 
   src = fetchurl {
-    url = "https://files.pythonhosted.org/packages/a9/53/735e125476740043b5f5978b6989defbeea57e40f514c2c30798f409b1c7/mistralai_otel_observability-${version}-py3-none-any.whl";
-    hash = "sha256-poK+6dI1Lz9jB4p8zx3o06TG9ejG0zWT0haoqmCwYp4=";
+    url = "https://files.pythonhosted.org/packages/ff/f8/7bea7d5936b075e9c624ed569b1f10922af175300a0af74cfcc1249654d4/mistralai_otel_observability-${version}-py3-none-any.whl";
+    hash = "sha256-gGdzXhSzzFrrKqbwBPMCsfYypSoqdfpUbWuOIBzXoE0=";
   };
 
   dependencies = with python3.pkgs; [
@@ -20,7 +20,8 @@ python3.pkgs.buildPythonPackage rec {
     opentelemetry-exporter-otlp-proto-http
   ];
 
-  # locked nixpkgs provides OpenTelemetry 1.43.0, older than the upstream pin.
+  # 0.6.1 pins opentelemetry-api>=1.45.1; locked nixpkgs provides 1.43.0,
+  # older than the upstream pin, so relax this dependency.
   pythonRelaxDeps = [ "opentelemetry-api" ];
 
   pythonImportsCheck = [ "mistralai.observability.otel" ];
