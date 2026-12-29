@@ -38,10 +38,14 @@
     };
   };
 
+  # 全局默认降为 sufficient（本地刷脸失败自动回退密码），并对远程 sshd 禁用刷脸。
+  security.pam.howdy.control = "sufficient";
+
   security.pam.services = {
     sudo.howdy = { enable = true; control = "sufficient"; };
     su.howdy = { enable = true; control = "sufficient"; };
     login.howdy = { enable = true; control = "sufficient"; };
+    sshd.howdy.enable = false;
   };
 
   # 会话前置进程（greetd → uwsm → systemctl --user）不经 systemd unit，
