@@ -65,7 +65,7 @@ docs:
     memory:  []
 
   productivity/office.md:
-    sources: [host/base/input-method.nix, home/productivity/office.nix, host/base/nix.nix, flake.lock, flake.nix, local-deriv/zotero-bin.nix]
+    sources: [host/base/input-method.nix, home/productivity/office.nix, home/productivity/default.nix, home/theme/base.nix, host/base/desktop.nix, host/base/locale.nix, host/base/services.nix, host/base/nix.nix, flake.lock, flake.nix, local-deriv/zotero-bin.nix]
     memory:  []
   productivity/graphics.md:
     sources: [home/productivity/graphics.nix, home/leisure/player.nix]

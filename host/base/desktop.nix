@@ -61,6 +61,10 @@ in
       pdfViewer = "org.gnome.Papers.desktop";
       ebookReader = "com.github.johnfactotum.Foliate.desktop";
       archiveManager = if plasma then "org.kde.ark.desktop" else "org.gnome.FileRoller.desktop";
+      # 办公套件默认用 ONLYOFFICE（用户层 home/productivity/office.nix 安装，
+      # 主桌面与 NextKDE 经共享 home/base.nix 均可用）。2026-12-28 添加：
+      # 原先办公格式无明确默认，WPS 注册大量 MimeType 后 Strata 兜底误选 WPS。
+      officeSuite = "onlyoffice-desktopeditors.desktop";
       # 辅助函数：把同一组 MIME 映射到同一个 .desktop
       bind = app: mimes: lib.genAttrs mimes (_: app);
     in
@@ -148,6 +152,30 @@ in
       "video/webm"
       "video/quicktime"
       "video/x-msvideo"
+    ]
+    // bind officeSuite [
+      # Word
+      "application/msword"
+      "application/msword-template"
+      "application/vnd.ms-word"
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.template"
+      # Excel
+      "application/vnd.ms-excel"
+      "application/vnd.ms-excel.sheet.macroEnabled.12"
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.template"
+      # PowerPoint
+      "application/vnd.ms-powerpoint"
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      "application/vnd.openxmlformats-officedocument.presentationml.slideshow"
+      "application/vnd.openxmlformats-officedocument.presentationml.template"
+      # ODF
+      "application/vnd.oasis.opendocument.text"
+      "application/vnd.oasis.opendocument.spreadsheet"
+      "application/vnd.oasis.opendocument.presentation"
+      # RTF
+      "application/rtf"
     ];
 
   # 主桌面的手机互联；原生模块同时安装 KDE Connect 并开放发现所需端口。

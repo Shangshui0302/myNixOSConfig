@@ -1,8 +1,8 @@
 ---
 title: 办公软件套件
 category: 生产力
-tags: [office, libreoffice, fonts, cjk, zotero]
-updated: 2026-12-24
+tags: [office, libreoffice, onlyoffice, wps, fonts, cjk, zotero]
+updated: 2026-12-29
 ---
 
 # 办公软件套件
@@ -14,11 +14,33 @@ updated: 2026-12-24
 `home/productivity/office.nix` 通过 `home.packages` 安装：
 
 - **LibreOffice Stable** — 文档 / 表格 / 演示，全能主力
+- **ONLYOFFICE Desktop Editors**（`onlyoffice-desktopeditors` 10.0.0）— 微软 Office 格式兼容优先的办公套件，AGPL 3.0，仅 x86_64-linux
+- **WPS Office 中国版**（`wpsoffice-cn` 12.1.2.30327）— 金山国内个人版，闭源 unfree，中文界面，国内模板/云功能齐全，对中文排版和国内文档格式兼容最好。（国际版为 `wpsoffice`，wps.com 源，界面英文。）
 - **笔记 / Markdown**：Obsidian、Typora、Ghostwriter
 - **文献管理**：Zotero（`local-deriv/zotero-bin.nix` 重打包的官方 Linux 二进制包）
 - **文档与电子书阅读器**：Papers（PDF/DjVu）、Foliate（EPUB/MOBI/AZW3/FB2）
 
-办公套件保留 LibreOffice；默认打开方式可在桌面的文件关联设置中选择。
+办公套件保留 LibreOffice 作为主力，ONLYOFFICE 与 WPS 作为候选替代品并存试用。
+
+**默认打开方式**（2026-12-28）：办公文档（docx/xlsx/pptx/doc/xls/ppt/ODF/RTF）声明式默认用 **ONLYOFFICE** 打开，在系统级 `host/base/desktop.nix` 的 `xdg.mime.defaultApplications` 中配置（生成 `/etc/xdg/mimeapps.list`）。项目既有架构刻意**不用** HM 的 `xdg.mimeApps` 整份接管 `mimeapps.list`（避免锁成只读），办公关联跟随该系统级配置。此前因未设置明确默认，WPS 注册大量 MimeType 后各文件管理器兜底逻辑不一致（Strata 误选 WPS），现已统一。
+
+## ONLYOFFICE 已知问题与处理
+
+`home/productivity/office.nix` 中的 `onlyoffice-customized` 通过 `buildFHSEnv (passthru.args // { ... })` 重建包，声明式修复以下两个问题（2026-12-28 诊断确认）。
+
+### Qt 文件对话框/提示框中文方框
+
+**根因**：ONLYOFFICE 自带 Qt5 的 freetype 版本较旧，扫描宿主机新版思源字体（SourceHanSans 2.005）时报告 `offending font` 并中止整个 fontconfig 初始化，导致 Qt 文件选择器/提示框取不到任何中文字体。文档编辑区使用自带扫描器（`AllFonts.js`），不受影响——所以文档中文正常、对话框中文方框。
+
+**Evidence**：在相同容器环境内用宿主机 fontconfig 2.17.1 扫描，2252 字体全部正常、零报错；仅 ONLYOFFICE 自带 Qt 栈报错。
+
+**修复**：为 FHS 容器生成独立的 fontconfig 配置（`ooFontsConf`），只扫描 `~/.local/share/fonts/MS` 下旧版 freetype 能正确解析的静态中文字体（宋体/雅黑/黑体/楷体/仿宋），排除 `/nix/store` 中的思源等有问题字体，通过 `extraBwrapArgs` 注入 `FONTCONFIG_FILE`。验证：自定义配置下中文字体齐全（含中文名称）、零 `offending font` 报错。
+
+### 窗口周围一圈模糊边距
+
+**根因**：ONLYOFFICE 10.0 无原生 Wayland 支持（nixpkgs 包强制 `QT_QPA_PLATFORM=xcb` 走 XWayland）。XWayland 下窗口内容小于窗口表面，周围出现模糊边距（upstream [DesktopEditors#2518](https://github.com/ONLYOFFICE/DesktopEditors/issues/2518)），最大化时消失。叠加 1.5 分数缩放（XWayland 不支持）更明显。
+
+**修复**：`extraInstallCommands` 中向 desktop 文件的 Exec 添加官方参数 `--system-title-bar`，使用系统标题栏替代自绘标题栏。根治需等上游原生 Wayland 支持（issues #561、#1259）。
 
 ## Zotero 文献管理
 
@@ -48,7 +70,7 @@ S3["locale.nix<br/>时区/区域设置"]
 end
 subgraph "用户层(home)"
 U1["productivity/default.nix<br/>导入办公模块"]
-U2["productivity/office.nix<br/>安装LibreOffice"]
+U2["productivity/office.nix<br/>安装办公套件"]
 U3["home/theme/base.nix<br/>fontconfig规则"]
 end
 U1 --> U2
@@ -63,7 +85,7 @@ S3 --> U2
 中文显示是办公场景的关键，字体来自三处：
 
 - **系统开源字体**（`host/base/desktop.nix`）：WQY、Noto CJK、思源宋体/黑体、方正系列、Emoji、多种等宽字体。
-- **MS 授权字体**：`office.nix` 里有一段 activation 脚本，每次 rebuild 把 `/persist/Fonts/` 下的 `.ttf`/`.ttc` 复制到 `~/.local/share/fonts/MS/` 并刷新 `fc-cache`，避免首次部署缺字。
+- **MS 授权字体**：`home/theme/base.nix` 里有一段 activation 脚本，每次 rebuild 把 `/persist/Fonts/` 下的 `.ttf`/`.ttc` 复制到 `~/.local/share/fonts/MS/` 并刷新 `fc-cache`，避免首次部署缺字。
 - **fontconfig 替换链**（`home/theme/base.nix`）：实现"原生优先、开源回退"，让 Office 中英文混排更自然。
 
 ```mermaid
@@ -77,11 +99,11 @@ Rule --> End(["应用生效"])
 ## 输入法与本地化
 
 - **Fcitx5 + Rime**（`host/base/input-method.nix`）：GTK/Qt/X11/Wayland 多环境兼容，Office 中文输入体验一致。
-- **区域设置**（`host/locale.nix`）：时区 Asia/Shanghai，语言 zh_CN.UTF-8，数字 / 日期 / 排序符合中文习惯。
+- **区域设置**（`host/base/locale.nix`）：时区 Asia/Shanghai，语言 zh_CN.UTF-8，数字 / 日期 / 排序符合中文习惯。
 
 ## 打印与 PDF 导出
 
-- 系统层 `host/services.nix` 启用 CUPS，为 LibreOffice 提供打印能力。
+- 系统层 `host/base/services.nix` 启用 CUPS，为 LibreOffice 提供打印能力。
 - LibreOffice 支持"导出为 PDF"，底层依赖系统字体与渲染管线，中文排版正确的前提是字体回退链生效。
 - 批量转换用无头模式命令行，例如脚本化 `docx → pdf`：
 
