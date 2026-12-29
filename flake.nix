@@ -101,6 +101,8 @@
         nextkde-session-tools = pkgs.callPackage ./local-deriv/nextkde-session-tools.nix { };
         kmusic = pkgs.callPackage ./local-deriv/kmusic.nix { };
         mygo-music = pkgs.callPackage ./local-deriv/mygo-music.nix { };
+        go-musicfox-icon = pkgs.callPackage ./local-deriv/go-musicfox-icon.nix { };
+        darkman-icon = pkgs.callPackage ./local-deriv/darkman-icon.nix { };
         # Upstream defaults; host/base/input-method.nix selects this host's options.
         fcitx5-wetypex = inputs.wetypex.packages.${system}.fcitx5-wetypex;
         zotero-bin = pkgs.callPackage ./local-deriv/zotero-bin.nix { };

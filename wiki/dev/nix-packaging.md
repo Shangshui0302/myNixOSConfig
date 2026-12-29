@@ -2,7 +2,7 @@
 title: Nix 手工打包
 category: 开发与工具
 tags: [nix, packaging, local-deriv, development]
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 # Nix 手工打包
 
@@ -184,7 +184,9 @@ sudo nixos-rebuild switch --flake .
 | Vibe Desktop | `nix build .#vibe-desktop` | 官方 1.9.0 AppImage（Electron），`appimageTools.wrapType2` 构建期解包 + FHS 运行，额外补 `libxkbfile`；见 [Mistral Vibe](#mistral-vibe) |
 | Token Monitor | `nix build .#token-monitor` | 官方 0.114.0 AppImage（Electron），`appimageTools.wrapType2` 与 Vibe Desktop 同路线；2026-12-28 从 arch 容器迁移到宿主，上游发版频繁需勤跟进；见 [Token Monitor](#token-monitor) |
 | WeTypeX | `nix build .#fcitx5-wetypex` | 直接构建 `wetypex` input（`Shangshui0302/fcitx5-wetypex` 独立维护分支）的默认包，`flake.lock` 固定源码；系统中的个人选项在 `host/base/input-method.nix` 通过 `.override` 设置，无本地包定义或补丁，原版引擎由用户初始化，见 [Fcitx5](../desktop/fcitx5.md#wetypex-首次使用) |
-| MyGo Music | `nix build .#mygo-music` | 固定官方 0.1.27 Linux tarball：保留本地快速跟进上游的预编译封装；二进制无 cgo，GTK/WebKit/托盘等靠 `dlopen`，由 wrapper 补 `LD_LIBRARY_PATH` 与 `GDK_PIXBUF_MODULE_FILE`；见 [媒体播放](../leisure/media.md) |
+| MyGo Music | `nix build .#mygo-music` | 固定官方 0.1.27 Linux tarball：保留本地快速跟进上游的预编译封装；二进制无 cgo，GTK/WebKit/托盘等靠 `dlopen`，由 wrapper 补 `LD_LIBRARY_PATH` 与 `GDK_PIXBUF_MODULE_FILE`；保留官方 1024 图标并生成 512/256 标准尺寸；见 [媒体播放](../leisure/media.md) |
+| go-musicfox 图标 | `nix build .#go-musicfox-icon` | `stdenvNoCC` 数据包，直接复用 locked nixpkgs go-musicfox 5.4.0 源码中的官方 `previews/logo.png`，生成 512/256 hicolor 图标并附 LICENSE；HM 桌面项使用 `Icon=musicfox`，见 [媒体播放](../leisure/media.md) |
+| Darkman 图标 | `nix build .#darkman-icon` | `stdenvNoCC` 数据包，使用随包入库且已审阅的 Noto Color Emoji 🌇 渲染母版，生成 512/256 hicolor 图标并附 OFL/Apache 许可；已检查的上游分支和标签未提供现成图标，HM 同名桌面项保留原命令并启用 `Icon=darkman`；见 [深色模式](../desktop/darkmode.md#切换模式) |
 | Waypaper | `nix build .#waypaper` | 固定上游 2.9 源码构建，接管 nixpkgs 长期滞后的 `2.8`；供主桌面壁纸与 Matugen 管线使用 |
 | ani-cli | `nix build .#ani-cli` | 固定上游 v5.2 源码封装，接管 nixpkgs 滞后的 `5.1`（切换到 Miruro 源）；见 [媒体播放](../leisure/media.md) |
 | cat-cursors | `nix build .#cat-cursors` | 「普通的鼠标指针」V1.5 修复版官方 Linux XCursor 包随包入库（上游仅 bilibili 动态分发，无固定 URL），默认保留全部六档原生尺寸（24–128，约 369MB，`sizes` 参数可裁剪）；替换 Bibata 作为 `home.pointerCursor`；见 [Hyprland 光标](../desktop/hyprland.md#光标) |
@@ -333,7 +335,7 @@ nixos-rebuild dry-build --flake .#MechRevo-NixOS
 
 ### GUI 命令可运行但启动器不可见
 
-检查 `$out/share/applications`、desktop entry 的 `Exec`、图标安装位置，以及 Home Manager 是否安装了正确输出。dry-build 不代表 launcher 已经刷新。
+检查 `$out/share/applications`、desktop entry 的 `Exec`、图标安装位置，以及 Home Manager 是否安装了正确输出。dry-build 不代表 launcher 已经刷新。若上游只有 1024×1024 图标，还需确认 `index.theme` 的 `Directories` 是否包含对应目录；Noctalia 不扫描未列出的目录，应安装 512/256 等标准尺寸。
 
 ### 出现意外的大闭包
 
@@ -352,3 +354,5 @@ nix why-depends .#<pname> <依赖 store path>
 - [nix.dev：打包现有软件](https://nix.dev/tutorials/packaging-existing-software.html)
 - [Nixpkgs Standard Environment](https://nixos.org/manual/nixpkgs/stable/#chap-stdenv)
 - [Nixpkgs package tests](https://github.com/NixOS/nixpkgs/blob/master/pkgs/README.md#package-tests)
+- memory：[noctalia-hicolor-icon-sizes](../../memory/cards/noctalia-hicolor-icon-sizes.md) — Noctalia 图标目录、标准尺寸与资产来源约束
+- memory：[darkman-toggle-emoji-icon](../../memory/cards/darkman-toggle-emoji-icon.md) — 上游无图标时，经用户确认的本地 🌇 母版、许可证与同名桌面项覆盖决策

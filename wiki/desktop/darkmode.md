@@ -2,7 +2,7 @@
 title: 深色模式与动态配色
 category: desktop
 tags: [darkmode, darkman, matugen, gtk, qt, portal, btop, yazi, mpv, modernz, zellij, nvim, obsidian, vscode, strata]
-updated: 2026-12-24
+updated: 2026-12-29
 ---
 
 # 深色模式与动态配色
@@ -50,7 +50,7 @@ KDE 必须启用“从当前壁纸获取强调色”。KOS 换壁纸后会将取
 | 强制浅色 | `darkman set light` |
 | 查看当前模式 | `darkman get` |
 
-Darkman 自带“Toggle darkman”桌面入口，可从任意启动器调用。Noctalia 不再提供 DarkMode 开关；它只显示并跟随 Darkman 已选择的模式。
+Darkman 自带“Toggle darkman”桌面入口，可从任意启动器调用。主桌面用同名 `darkman.desktop` 保留原来的 `darkman toggle` 行为，并启用本地生成的 🌇 512/256 hicolor 图标；已检查的上游分支和标签未提供现成图标，所以这是本地美术资产，不是上游官方图标。Noctalia 不再提供 DarkMode 开关；它只显示并跟随 Darkman 已选择的模式。
 
 ## 自动调度
 
@@ -166,5 +166,6 @@ journalctl --user -u darkman -b
 - [Yazi](../productivity/yazi.md) — Matugen 深色 flavor 与运行时路径
 - [Fcitx5](fcitx5.md) — 候选窗深浅主题
 - [Darkman 主题状态决策卡](../../memory/cards/darkman-theme-authority.md)
+- [Toggle darkman 🌇 图标决策卡](../../memory/cards/darkman-toggle-emoji-icon.md)
 - [portal-gtk 故障决策卡](../../memory/cards/portal-gtk-dangling-symlink.md)
 - [Matugen 动态取色决策卡](../../memory/cards/matugen-wallpaper-theming.md)

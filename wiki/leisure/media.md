@@ -2,7 +2,7 @@
 title: 媒体播放
 category: 娱乐
 tags: [mpv, modernz, matugen, media, pipewire, ani-cli, kazumi, go-musicfox, mygo-music, obs]
-updated: 2026-12-17
+updated: 2026-12-29
 ---
 
 # 媒体播放
@@ -38,12 +38,14 @@ N --> |"运行依赖"| H
 | --- | --- |
 | `gwenview` | 图片查看器；主桌面单独安装，NextKDE 由 Plasma 提供 |
 | `mpv` + ModernZ | 通用视频/音频播放器；ModernZ 提供 Material 风格 OSC 控件 |
-| `go-musicfox` | 终端网易云音乐播放器（附桌面入口 `foot -e musicfox`） |
+| `go-musicfox` | 终端网易云音乐播放器（桌面入口 `foot -e musicfox`，使用上游官方 Logo） |
 | `obs-studio` | 直播与本地录制 |
 | `ani-cli` | 命令行动漫搜索与播放，默认调用 mpv；本地派生 `local-deriv/ani-cli.nix`（v5.2，使用 Miruro 源）；使用 `ani-cli` 启动 |
 | Kazumi | 图形化动漫聚合播放器，支持自定义规则、字幕与弹幕；由 nixpkgs 提供桌面入口 |
 | 网易云网页版 | 本地派生 `local-deriv/netease-cloud-music-web-player.nix` Electron 打包 |
 | MyGo Music | 原生 Go 音乐播放器，本地曲库 + 插件扩展；本地派生 `local-deriv/mygo-music.nix` |
+
+go-musicfox 的桌面入口仍由 Home Manager 保留为 `foot -e musicfox`，图标改用上游 v5.4.0 的 `previews/logo.png`。`local-deriv/go-musicfox-icon.nix` 直接复用 locked nixpkgs 源码，生成 512×512、256×256 的 hicolor 图标，独立构建为 `nix build .#go-musicfox-icon --no-link`。不要依赖手动放入 `~/.local/share/icons` 的同名文件；构建和 dry-build 通过不代表启动器已经刷新，switch 后再检查实际显示。
 
 网易云网页版基于上游 1.6.2 的 `app.asar`，使用锁定的 nixpkgs Electron（上游已合入首次启动窗口缩放默认值修复）。启动器保留 Electron 默认沙箱，不注入 `--no-sandbox` 或 `--disable-gpu-sandbox`。独立构建：`nix build .#netease-cloud-music-web-player --no-link -L`；构建和隔离启动检查不替代登录与实际播放验收。
 
@@ -53,7 +55,7 @@ N --> |"运行依赖"| H
 
 独立构建命令为 `nix build .#kmusic --no-link`。Nix 构建与辅助程序检查不能替代应用界面、账户登录或实际播放验收；这些需要应用配置后另行检查。
 
-[MyGo Music](https://github.com/egoist/mygo-music) 同样由 `home/leisure/player.nix` 安装，从启动器打开或运行 `mygo-music`。包定义封装官方 Linux tarball（`local-deriv/mygo-music.nix`，0.1.27）。它的二进制是无 cgo 的 Go 程序，ELF 只依赖 libc/libdl/libpthread，GTK、GDK、layer-shell、托盘、libsecret、X11/Wayland 与 ALSA/Pulse 都在运行时 `dlopen`，所以 `autoPatchelfHook` 只能修解释器，这些库必须由 wrapper 的 `LD_LIBRARY_PATH` 提供；漏掉 `gtk-layer-shell` 或 `libsecret` 不会报错但会退化窗口行为与凭据存储。插件网页登录需要 WebKitGTK 4.1（闭包约 837 MiB），播客字幕在运行时下载 sherpa-onnx（依赖 `libstdc++`）。插件调用的 `ffmpeg`/`yt-dlp`/`deno` 故意不并入闭包，按用户环境 PATH 解析。独立构建：`nix build .#mygo-music --no-link`。
+[MyGo Music](https://github.com/egoist/mygo-music) 同样由 `home/leisure/player.nix` 安装，从启动器打开或运行 `mygo-music`。包定义封装官方 Linux tarball（`local-deriv/mygo-music.nix`，0.1.27）。它的二进制是无 cgo 的 Go 程序，ELF 只依赖 libc/libdl/libpthread，GTK、GDK、layer-shell、托盘、libsecret、X11/Wayland 与 ALSA/Pulse 都在运行时 `dlopen`，所以 `autoPatchelfHook` 只能修解释器，这些库必须由 wrapper 的 `LD_LIBRARY_PATH` 提供；漏掉 `gtk-layer-shell` 或 `libsecret` 不会报错但会退化窗口行为与凭据存储。插件网页登录需要 WebKitGTK 4.1（闭包约 837 MiB），播客字幕在运行时下载 sherpa-onnx（依赖 `libstdc++`）。插件调用的 `ffmpeg`/`yt-dlp`/`deno` 故意不并入闭包，按用户环境 PATH 解析。独立构建：`nix build .#mygo-music --no-link`。包保留官方 1024×1024 图标，并从同一官方 PNG 生成 512×512、256×256 标准 hicolor 尺寸供 Noctalia 使用；上游官方 `.deb` 也提供这两档成品，升级时可优先复用。
 
 浏览器（Firefox、Google Chrome）在 `home/leisure/browser.nix`，用于访问 Netflix、YouTube、Bilibili 等在线流媒体。
 
@@ -108,3 +110,4 @@ Matugen 会把当前壁纸生成的 Material 3 语义色写入 `~/.config/mpv/sc
 - [系统服务](../services.md) — PipeWire 音频栈与蓝牙
 - [故障排除总览](../troubleshooting.md)
 - memory：[ai-tools-source](../../memory/cards/ai-tools-source.md) — 本地派生包（AppImage/Electron）打包思路参考
+- memory：[noctalia-hicolor-icon-sizes](../../memory/cards/noctalia-hicolor-icon-sizes.md) — 启动器图标目录、标准尺寸与官方资产来源约束

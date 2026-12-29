@@ -330,7 +330,10 @@ let
   };
 in
 {
-  home.packages = [ pkgs.matugen ];
+  home.packages = [
+    pkgs.matugen
+    (pkgs.callPackage ../../local-deriv/darkman-icon.nix { })
+  ];
 
   programs.fcitx5-matugen = {
     enable = true;
@@ -341,6 +344,21 @@ in
 
   xdg.configFile."fish/completions/darkman.fish".source =
     "${pkgs.darkman}/share/fish/vendor_completions.d/darkman.fish";
+
+  # Preserve the upstream Toggle darkman behavior and replace only its icon.
+  xdg.desktopEntries.darkman = {
+    name = "Toggle darkman";
+    genericName = "Toggle dark mode";
+    comment = "Toggle dark mode via darkman";
+    exec = "darkman toggle";
+    icon = "darkman";
+    terminal = false;
+    categories = [ "Settings" ];
+    settings = {
+      TryExec = "darkman";
+      Keywords = "dark;light;colour-preference;theme;";
+    };
+  };
 
   # Fixed coordinates avoid Geoclue and proxy-dependent location. This small
   # static file doesn't need a YAML generator at build time.

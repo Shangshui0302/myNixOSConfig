@@ -4,6 +4,7 @@
   fetchurl,
   makeWrapper,
   autoPatchelfHook,
+  imagemagick,
   glib,
   gtk3,
   gtk-layer-shell,
@@ -71,6 +72,7 @@ stdenv.mkDerivation {
   nativeBuildInputs = [
     makeWrapper
     autoPatchelfHook
+    imagemagick
   ];
 
   buildInputs = [ stdenv.cc.cc.lib ];
@@ -87,6 +89,15 @@ stdenv.mkDerivation {
     install -Dm644 mygo-music.desktop $out/share/applications/mygo-music.desktop
     install -Dm644 mygo-music.png \
       $out/share/icons/hicolor/1024x1024/apps/mygo-music.png
+
+    # The Linux tarball only ships 1024x1024 PNGs. Keep the original and add
+    # the standard hicolor sizes scanned by Noctalia and other launchers.
+    magick mygo-music.png -resize 512x512 mygo-music-512.png
+    install -Dm644 mygo-music-512.png \
+      $out/share/icons/hicolor/512x512/apps/mygo-music.png
+    magick mygo-music.png -resize 256x256 mygo-music-256.png
+    install -Dm644 mygo-music-256.png \
+      $out/share/icons/hicolor/256x256/apps/mygo-music.png
 
     makeWrapper $out/lib/mygo-music/mygo-music $out/bin/mygo-music \
       --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath runtimeLibs}" \

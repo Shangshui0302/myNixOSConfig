@@ -16,6 +16,7 @@ in
     obs-studio
     (import ../../local-deriv/netease-cloud-music-web-player.nix { inherit pkgs; })
     go-musicfox
+    (pkgs.callPackage ../../local-deriv/go-musicfox-icon.nix { })
     (pkgs.callPackage ../../local-deriv/kmusic.nix { })
     (pkgs.callPackage ../../local-deriv/mygo-music.nix { })
   ] ++ lib.optionals (!osConfig.services.desktopManager.plasma6.enable) [ kdePackages.gwenview ];
@@ -36,7 +37,7 @@ in
     genericName = "Terminal Music Player";
     comment = "网易云音乐命令行客户端";
     exec = "foot -e musicfox";
-    icon = "terminal";
+    icon = "musicfox";
     terminal = false;
     categories = [
       "AudioVideo"
