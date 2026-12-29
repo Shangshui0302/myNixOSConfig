@@ -15,11 +15,10 @@
   ];
 
   home.shellAliases = {
-    cat = "bat";
-    grep = "rg";
-    find = "fd";
-    top = "btop";
-    tree = "eza --tree --icons=auto";
+    # 2026-12-28: 移除 cat/grep/find/top/tree 的现代工具别名，恢复系统原始命令。
+    # 原别名（cat=bat、grep=rg、find=fd、top=btop、tree=eza）导致传统命令参数
+    # 不兼容（如 grep -iE 被 rg 解析为编码参数而报错）。现代工具仍可直接以
+    # bat、rg、fd、btop、eza 调用（均有独立安装）。
     # host/base/desktop.nix sets SUDO_EDITOR = "nvim"; sudoedit avoids creating
     # root-owned state/cache files under $HOME.
     snvim = "sudoedit";

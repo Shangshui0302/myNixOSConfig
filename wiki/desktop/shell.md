@@ -2,7 +2,7 @@
 title: Shell 环境
 category: desktop
 tags: [shell, fish, bash, starship, zellij]
-updated: 2026-12-24
+updated: 2026-12-29
 ---
 
 # Shell 环境指南
@@ -51,13 +51,11 @@ niri 的 `home/de/niri.nix` 有匹配 Foot 的窗口规则，启用 `background-
 |------|----------|------|
 | `ls` | `eza --icons=auto` | 彩色文件列表 + Nerd 图标 |
 | `ll` | `eza -l --icons=auto` | 详细列表 |
-| `la` | `eza -la --icons=auto` | 显示隐藏文件 |
+| `la` | `eza -a --icons=auto` | 显示隐藏文件 |
+| `lla` | `eza -la --icons=auto` | 详细列表并显示隐藏文件 |
 | `lt` | `eza -T --icons=auto` | 树形展示 |
-| `tree` | `eza -T --icons=auto` | 同上 |
-| `cat` | `bat` | 语法高亮预览 |
-| `grep` | `rg` | ripgrep 搜索 |
-| `find` | `fd` | fd 查找文件 |
-| `top` | `btop` | 系统监视器 |
+
+`cat`、`grep`、`find`、`top`、`tree` 不再覆盖系统原命令，避免 `grep -iE` 等传统参数被现代工具误解析。需要这些工具时直接运行 `bat`、`rg`、`fd`、`btop`、`eza`；树形查看仍可使用 `lt` 或 `eza -T`。
 
 主 DE 与 NextKDE 的 btop 使用 `matugen` 主题的深色变体。由于 Foot 背景固定为深色，Darkman 切换深浅色时 btop 不切换背景；主 DE 的 `theme-apply` 在色板变化时发送 `SIGUSR2` 让运行中的 btop 重读文件。静态 `blackgolden` 主题仍保留作备用。
 
