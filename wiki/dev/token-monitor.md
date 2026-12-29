@@ -27,6 +27,12 @@ Exec=token-monitor --ozone-platform=wayland %U
 Icon=token-monitor
 ```
 
+Nix 包没有 AppImage 运行时的 `APPIMAGE` 环境，应用内“登录时启动”开关不可用并显示
+`false`；以 HM 管理的 XDG autostart 为准，不要据此删除自启链接。
+
+包保留 AppImage 官方的 1024×1024 图标，另生成 512×512 和 256×256 标准尺寸；
+Noctalia 等启动器扫描这些标准目录，避免只安装 1024×1024 时回退成通用齿轮。
+
 应用的账号、Hub 密钥和窗口设置保存在宿主 `~/.config/Token Monitor/`。
 
 若在托盘菜单中主动退出，可在桌面启动器搜索 **Token Monitor** 重新启动。
@@ -36,6 +42,21 @@ Icon=token-monitor
 副本已移到 `~/.local/state/token-monitor-migration/20261228-host-migration/`；
 容器内旧配置目录 `~/distrobox/arch/.config/Token Monitor/` 保留作备份，
 确认宿主运行稳定后可手动删除。
+
+## 设备标识与改名
+
+当前 `deviceId` 为 `MechRevo-NixOS`（迁移初期保留容器名 `arch-dbx`）。它同时是
+界面名称和 Hub 同步身份，不只是显示名。
+
+需要再次改名时，先通过托盘 **Quit** 退出应用并备份，再结构化迁移：
+
+- `settings.json` 的 `deviceId`、`lastPostedDeviceId` 和 `credentials.json` 的 `deviceId`；
+- Hub 库中 `devices`、`fixedRanges`、`projectPages`、`syncSettings`、`syncTitlePolicies`
+  的设备键及记录内的 `deviceId`。
+
+不要直接改运行中的配置或全局替换 `arch-dbx`：旧项目的 `projectLabel` 也可能包含
+该字符串，必须保留；直接换 ID 还会在下次 Hub 写入时清理旧设备、固定范围和项目记录。
+完成后检查 SQLite 完整性、checkpoint WAL，并用应用自身的 Hub 解析器及历史总额验证。
 
 ## 托盘与窗口尺寸
 
@@ -96,7 +117,8 @@ readlink ~/.config/autostart/token-monitor.desktop        # 自启入口
 | 现象 | 排查 |
 | --- | --- |
 | 启动器找不到应用 | 确认已 switch 到包含 `token-monitor` 的 configuration；包自带 `share/applications/token-monitor.desktop` |
-| 启动器显示通用齿轮 | 检查包内 `share/icons/hicolor/1024x1024/apps/token-monitor.png` |
+| 启动器显示通用齿轮 | 确认已 switch 到包含 `512x512`、`256x256` 图标的包，并重启 Noctalia 刷新图标缓存；`1024x1024` 原图仅作保留 |
+| 启动器出现两个 Token Monitor | 按会话的 `XDG_DATA_DIRS` 检查应用目录，当前只应有 `token-monitor.desktop`；确认旧的 `arch-token-monitor.desktop`、`token-monitor-distrobox.desktop` 不在活动目录，再重启 Noctalia 刷新缓存 |
 | 登录后没有托盘图标 | 确认自启链接有效，检查桌面会话的自启日志 |
 | 点击图标后很快消失 | 检查焦点是否转到其他窗口；仅托盘模式会在失焦时隐藏 |
 | 额度停止更新 | 确认应用仍运行、Host hub 已启用，再使用插件的 Test connection |

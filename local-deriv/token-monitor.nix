@@ -2,6 +2,7 @@
   lib,
   fetchurl,
   appimageTools,
+  imagemagick,
 }:
 
 # Token Monitor 是 Electron 应用，上游只在 GitHub Release 发 AppImage，
@@ -27,9 +28,19 @@ in
 appimageTools.wrapType2 {
   inherit pname version src;
 
+  nativeBuildInputs = [ imagemagick ];
+
   extraInstallCommands = ''
     install -Dm444 ${appimageContents}/usr/share/icons/hicolor/1024x1024/apps/token-monitor.png \
       $out/share/icons/hicolor/1024x1024/apps/${pname}.png
+
+    # 上游只提供 1024x1024；Noctalia 等启动器不扫描该尺寸，补充标准目录。
+    magick ${appimageContents}/usr/share/icons/hicolor/1024x1024/apps/token-monitor.png \
+      -resize 512x512 ${pname}-512.png
+    install -Dm444 ${pname}-512.png $out/share/icons/hicolor/512x512/apps/${pname}.png
+    magick ${appimageContents}/usr/share/icons/hicolor/1024x1024/apps/token-monitor.png \
+      -resize 256x256 ${pname}-256.png
+    install -Dm444 ${pname}-256.png $out/share/icons/hicolor/256x256/apps/${pname}.png
 
     mkdir -p $out/share/applications
     cat > $out/share/applications/${pname}.desktop <<EOF

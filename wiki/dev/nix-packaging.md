@@ -276,7 +276,9 @@ GitHub Release 发 AppImage（Electron，MIT），AUR 的 `token-monitor-bin` �
 解包重打。`local-deriv/token-monitor.nix` 与 `vibe-desktop` 走同一条路线：
 `appimageTools.wrapType2` 构建期解包、运行期 FHS 执行 `AppRun`，默认 FHS 集合
 已够用（未加 `extraPkgs`）。包自己写入 desktop 入口（`Exec` 附带
-`--ozone-platform=wayland`）和图标（取 AppImage 内 1024×1024 PNG）。
+`--ozone-platform=wayland`）。图标保留 AppImage 内 1024×1024 原图，并通过
+`nativeBuildInputs` 中的 ImageMagick 生成 512×512、256×256 标准尺寸，供
+Noctalia 等不扫描 1024×1024 目录的启动器使用。
 
 2026-12-28 从 arch 容器迁移到宿主时，版本刻意保持 0.114.0（与容器内已验证版本
 一致），避免迁移同时跨数据格式版本。上游发版频繁（2026-12 月平均每 1–2 天一个
