@@ -454,11 +454,13 @@ class NixOSTailscaleOverlayTests(unittest.TestCase):
                 return 204, b""
             if method == "GET" and endpoint == "/proxies":
                 if len(reloads) == 1:
-                    # Simulate a controller still serving unmodified DIRECT group -> must fail verify_running.
+                    # Simulate a controller that loaded Tailscale-Direct node but kept unmodified DIRECT group
+                    # so verify_running exercises the group-member mismatch path (not missing-node early exit).
                     return 200, json.dumps({
                         "proxies": {
                             "fresh-node": {"type": "Shadowsocks"},
                             "Tailscale": {"type": "Tailscale"},
+                            sync.TAILSCALE_DIRECT_NAME: {"type": "Direct"},
                             "Select": {"all": ["fresh-node", "DIRECT"]},
                             sync.TAILSCALE_GROUP_NAME: {"all": ["DIRECT", "Tailscale"]},
                         }
@@ -475,7 +477,7 @@ class NixOSTailscaleOverlayTests(unittest.TestCase):
         with patch.object(sync, "fetch_sub_store", return_value=sync.yaml_bytes(remote)), \
              patch.object(sync, "validate"), \
              patch.object(sync, "api", side_effect=fake_api):
-            with self.assertRaisesRegex(RuntimeError, "running nodes do not match candidate"):
+            with self.assertRaisesRegex(RuntimeError, "running policy group members do not match candidate"):
                 self.invoke("update", ["--sub-store-url", "unused"])
         self.assertEqual(len(reloads), 2)
         self.assertEqual(reloads[1].encode("utf-8"), self.active)

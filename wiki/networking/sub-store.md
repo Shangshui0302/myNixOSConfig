@@ -2,7 +2,7 @@
 title: 本机 Sub-Store
 category: networking
 tags: [sub-store, mihomo, gist, backup, systemd]
-updated: 2026-12-16
+updated: 2026-12-30
 ---
 
 # 本机 Sub-Store
@@ -45,7 +45,7 @@ journalctl -u sub-store.service -n 50 --no-pager
 - **多机手动发布：**先导出备份副本，在副本中清除所有同步任务的 cron，再将副本恢复到各实例；保留手动同步。
 - **转移唯一自动发布端：**先停用旧端自动计划，再将备份恢复到新端，并只在新端启用自动发布和备份计划。
 
-恢复后逐项核对订阅、模板地址、成品地址、脚本和同步任务。需要向订阅 Gist 成品的客户端分发时，手动发布 `mihomo-dual.yaml`，确认成品已更新，再让这些客户端刷新。本机可以直接消费下述生成接口。
+恢复后逐项核对订阅、模板地址、成品地址、脚本链接和同步任务。需要向订阅 Gist 成品的客户端分发时，分别发布桌面端 `mihomo-dual.yaml` 与 Android 独立成品 `mihomo-android.yaml`，确认成品已更新，再让对应客户端刷新。本机可以直接消费下述生成接口。
 
 ## 本机消费与管理边界
 
@@ -55,13 +55,13 @@ journalctl -u sub-store.service -n 50 --no-pager
 
 | 管理位置 | 负责内容 |
 | --- | --- |
-| Gist `mihomo-template.yaml` | 完整公共配置，包括 TUN、DNS、端口、策略组、规则、规则集和节点分组指令；节点由 Sub-Store 填入 |
-| Sub-Store | 机场订阅地址、生成脚本、发布与备份设置；状态保存在持久目录 |
-| NixOS | 服务、更新周期、网络权限、本机控制端及密钥；校验完整生成结果 |
+| Secret Gist（`mihomo-template.yaml`、`dual-provider-mihomo.js`、`android-magicdns.js`） | 完整公共配置（TUN、DNS、端口、策略组、规则、规则集与节点分组指令）以及两份生成脚本源码的版本管理；节点由 Sub-Store 填入 |
+| Sub-Store | 机场订阅地址、文件配置（`dual-provider-mihomo` 与 `dual-provider-mihomo-android`，保存指向 Gist 的 `#noCache` 远程脚本链接）、发布与加密备份设置；状态保存在持久目录 |
+| NixOS | 服务、更新周期、网络权限、本机控制端、密钥以及 `tailscale0` 直连覆写；校验有效生成结果 |
 
-NixOS 更新器消费完整生成配置，只覆盖回环控制端和本机密钥，移除其他控制入口，不重写 Sub-Store 数据库或 Gist 模板。正常 rebuild 保留 Sub-Store 中的订阅编辑；日常改模板和订阅无需 rebuild。DNS/TUN 在远端共享模板维护，生成后进入本机配置；其他设备可通过 GUI 覆盖。不要手改运行快照。
+NixOS 更新器消费完整生成配置，除覆盖回环控制端、本机密钥并移除其他控制入口外，还对共享配置做深拷贝以注入绑定 `tailscale0` 的 `Tailscale-Direct` 覆写（同时保持 `shared-lastgood.yaml` 为未改写的共享快照），不重写 Sub-Store 数据库或 Gist 模板。正常 rebuild 保留 Sub-Store 中的订阅编辑；日常改模板、Gist 脚本和订阅无需 rebuild。DNS/TUN 在远端共享模板维护，生成后进入本机配置；其他设备可通过 GUI 覆盖。不要手改运行快照。
 
-Gist 成品发布与加密备份仍为手动任务。本机更新仅生成、读取和应用配置，不上传 Gist；其他订阅 Gist 成品的客户端仍需先发布再刷新。
+Sub-Store 加密备份（`substore-full-backup`）保存的是各实例的订阅、任务和远程脚本链接，不替代 Gist 中的脚本源码版本管理；唯一自动发布端按 6 小时计划同步 `mihomo-dual.yaml`、`mihomo-android.yaml` 与加密备份，其余实例保留手动发布。本机 `mihomo-config-update` 仅生成、读取和应用配置，不上传 Gist；其他订阅 Gist 成品的客户端仍需先发布再刷新。
 
 ## 多实例与模板更新
 

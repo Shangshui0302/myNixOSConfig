@@ -2,7 +2,7 @@
 title: Mihomo 代理
 category: networking
 tags: [mihomo, tun, proxy, nftables, vpn]
-updated: 2026-12-16
+updated: 2026-12-30
 ---
 
 # Mihomo 代理
@@ -19,9 +19,9 @@ updated: 2026-12-16
 > 7. [nix 下载慢](#nix-下载慢大文件极慢--挂起--curl-正常-nix-卡死)
 > 8. [相关链接](#相关链接)
 
-Mihomo（原 Clash Meta）以 TUN 模式运行，配合 nftables 防火墙实现全局透明代理。本机消费 Sub-Store 生成的完整 YAML，DNS、TUN、端口和路由规则统一由远端模板提供；仅覆盖本机控制端地址和密钥，不再维护本地配置模板。
+Mihomo（原 Clash Meta）以 TUN 模式运行，配合 nftables 防火墙实现全局透明代理。本机消费 Sub-Store 生成的完整 YAML，DNS、TUN、端口和路由规则统一由远端模板提供；更新器在保留原共享快照的前提下，通过深拷贝注入本机控制端地址、密钥以及绑定 `tailscale0` 的 `Tailscale-Direct` 覆写，不再维护本地配置模板。
 
-共享配置由 Sub-Store 管理：Secret Gist 的 `mihomo-template.yaml` 是保留注释的人工编辑源；本机更新器每 6 小时请求本机 Sub-Store，重新获取模板和 IKUUU、PPVPN 节点，生成成品供本机消费。只编辑模板，不手改会被生成覆盖的成品；修改后可立即运行本机更新服务。需要分发给订阅 Gist 的其他客户端时，再手动发布 `mihomo-dual.yaml`。
+共享配置由 Sub-Store 管理：Secret Gist 中的 `mihomo-template.yaml` 与 `dual-provider-mihomo.js`、`android-magicdns.js` 是保留注释的人工编辑源；本机更新器每 6 小时请求本机 Sub-Store，重新获取模板和 IKUUU、PPVPN 节点，生成成品供本机消费。只编辑模板与脚本源，不手改会被生成覆盖的成品；修改后可立即运行本机更新服务。需要分发给订阅 Gist 的其他客户端时，再发布桌面端 `mihomo-dual.yaml` 与 Android 独立成品 `mihomo-android.yaml`。
 
 共享配置保留模板中的策略组及节点原名，组数随模板修改：`🤖 AI/Dev`、`🐙 GitHub` 默认使用 `🏠 PPVPN 住宅`，可选 `🏢 PPVPN 机房`；`📦 大流量` 只列 IKUUU 节点，地区组仅保留美国。下载分流按目标域名判断，不按传输大小自动切换；Nix 缓存、容器镜像、包和模型下载已有专门规则。各设备独立保存具体节点选择。
 

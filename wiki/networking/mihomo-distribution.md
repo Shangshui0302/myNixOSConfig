@@ -15,9 +15,9 @@ updated: 2026-12-29
 | --- | --- |
 | Secret Gist：`mihomo-template.yaml`、`dual-provider-mihomo.js`、`android-magicdns.js` | 人工维护的公共配置与 Sub-Store 生成脚本：模板含 TUN、DNS、端口、规则、策略组、内置 Tailscale 节点及生成指令；两个脚本分别负责双机场节点组装与 Android MagicDNS 改写 |
 | Sub-Store 原始订阅：`IKUUU`、`PPVPN` | 两家机场订阅地址；URL 变化时在这里修改，不写入模板或仓库 |
-| Sub-Store 文件：「双机场」（`dual-provider-mihomo`） | 桌面端正式 Mihomo 配置，远程来源读取上述模板，脚本操作引用 Gist 的 `dual-provider-mihomo.js`（`main(config)`）负责获取节点和填充组成员 |
-| Sub-Store 文件：Android 副本（`dual-provider-mihomo` + `android-magicdns.js`） | 复制 `dual-provider-mihomo` 后追加第二个 Script Operator（引用 Gist 的 `android-magicdns.js`），将 MagicDNS 裸 `100.100.100.100` 改写为 `ts://Tailscale` 并将 `Tailscale` 置于「🔗 Tailscale 内网」首位，仅供 Android 使用 |
-| Sub-Store 同步：`mihomo-dual.yaml` / `mihomo-android.yaml` | 分别生成并上传桌面端与 Android 端 Gist 成品；本机保留手动发布，订阅 Gist 的客户端使用不固定 revision 的 raw HTTPS 地址 |
+| Sub-Store 文件：「双机场」（`dual-provider-mihomo`） | 桌面端正式 Mihomo 配置，远程来源读取上述模板，Script Operator 引用 Gist 的 `dual-provider-mihomo.js#noCache`（`main(config)`）负责获取节点和填充组成员 |
+| Sub-Store 文件：「双机场 Android」（`dual-provider-mihomo-android`） | 复制 `dual-provider-mihomo`，按顺序挂载两个远程 Script Operator：`dual-provider-mihomo.js#noCache` → `android-magicdns.js#noCache`；仅供 Android 使用，改写 MagicDNS 上游、开启子网路由并注入实验室 `.lan` 精确规则与 `hosts` |
+| Sub-Store 同步：`mihomo-dual.yaml` / `mihomo-android.yaml` | 分别生成并上传桌面端与 Android 端 Gist 成品（两份同步任务均在唯一自动发布端按 6 小时计划运行，其余实例保留手动发布）；订阅 Gist 的客户端使用不固定 revision 的 raw HTTPS 地址 |
 | NixOS：`host/base/mihomo.nix`、`host/mihomo-config-sync.py` | 服务和更新逻辑：除注入回环控制端与本机密钥外，对共享配置做深拷贝并注入绑定 `tailscale0` 的 `Tailscale-Direct` 覆写；修改实现后需要正常 rebuild |
 | NixOS：`host/base/sub-store.nix` | 本机 Sub-Store 服务；恢复数据后可手动发布，也可作为自动发布端 |
 | 设备本地策略选择 | 具体节点选择各设备分别保存，不作为共享模板的当前选择上传 |
@@ -27,7 +27,10 @@ updated: 2026-12-29
 - **共享模板（`mihomo-template.yaml`）**：保留 `direct-nameserver-follow-policy: true`、`fake-ip-filter` 中的 Tailnet 域名、`nameserver-policy` 的 `100.100.100.100` 以及位于私有/CGNAT 规则之前的 `DOMAIN-SUFFIX` 规则。
 - **NixOS**：因 `tun.auto-detect-interface: true` 会让 `DIRECT` 绑定物理网卡绕开 Tailscale `table 52`，`host/mihomo-config-sync.py` 在合成有效配置时做深拷贝，注入 `Tailscale-Direct`（`type: direct`、`interface-name: tailscale0`）、在「🔗 Tailscale 内网」首位替代 `DIRECT` 并将裸 `100.100.100.100` 改写为 `100.100.100.100#Tailscale-Direct`，同时保持 `shared-lastgood.yaml` 为未改写的共享快照。
 - **Windows**：消费 `mihomo-dual.yaml`，沿用共享模板的 `100.100.100.100` 与系统 Tailscale（`DIRECT`）；不运行内置 `tsnet`。
-- **Android**：因 Mihomo 内置 `type: tailscale`（`tsnet`）的普通 UDP 不经过 Quad100 拦截，且 `ts://Tailscale` 会无视策略组强行启动独立 `tsnet` 实例而不能放入桌面共享配置，Android 端通过独立成品 `mihomo-android.yaml`（追加 `android-magicdns.js`）改走 `ts://Tailscale`。
+- **Android**：因 Mihomo 内置 `type: tailscale`（`tsnet`）的普通 UDP 不经过 Quad100 拦截，且 `ts://Tailscale` 会无视策略组强行启动独立 `tsnet` 实例而不能放入桌面共享配置，Android 端通过独立文件 `dual-provider-mihomo-android`（依次执行 `dual-provider-mihomo.js#noCache` 与 `android-magicdns.js#noCache`）生成 `mihomo-android.yaml`：
+  - 按规则中的 Tailnet 后缀校验 `fake-ip-filter` 与 `nameserver-policy`，将裸 `100.100.100.100` 改写为 `ts://Tailscale`，并将 `Tailscale` 置于「🔗 Tailscale 内网」首位；
+  - 开启内置 `Tailscale` 出站的 `accept-routes: true`，新增独立策略组「🏠 实验室局域网」（`[Tailscale, DIRECT]`），在最早的 `geosite-private`/`.lan`/`192.168.0.0/16` 拦截规则之前插入 3 条精确 `DOMAIN` 规则（`xr30.lan`、`mylabwin.lan`、`mechrevo-nixos.lan`）与 `IP-CIDR,192.168.123.0/24,🏠 实验室局域网,no-resolve`，并在 `hosts` 写入这 3 条静态 IP（不依赖远程查 XR30 DNS）；其余 `.lan` 域名继续走原 `system` DNS 与 `DIRECT`。
+  - **边界提示**：外网/家宽环境不应与实验室同为 `192.168.123.0/24` 网段（避免子网冲突）；回到实验室连 `shimmer_5GHz` 时可将「🏠 实验室局域网」切回 `DIRECT` 走纯局域网直连，同时保持「🔗 Tailscale 内网」在 `Tailscale`；若客户端在旧配置上覆盖更新，本地 `store-selected` 缓存可能保留旧选择，需核对策略组当前选中项。
 
 生成脚本需要保留模板中的固定节点，并仅用机场节点填充 `x-sub-store-source` 策略组；Windows 与 NixOS 的 Sub-Store 均已同步该逻辑。手机使用 Clash Meta 时关闭“绕过私有网络”，首次连接电脑后从日志中的链接登录；内置出站主要用于手机主动访问电脑。
 
@@ -62,7 +65,7 @@ Windows Clash Party 内置 Sub-Store 当前已经在使用。NixOS 的独立本�
 2. DNS、TUN、监听端口等公共默认值也在此模板维护，GUI 客户端可以覆盖。NixOS 使用启用的 TUN 和 DNS；`tun.device` 保持 `Meta`，与本机防火墙信任接口一致。规则变更按顺序修改 `rules`、`rule-providers` 或 `proxy-groups`。下载域名特例放在通用 GitHub、Google 等大类前面；规则按顺序匹配。
 3. 组名更改时同步修改规则目标和其他组的引用。自动填节点的组保留 `x-sub-store-source`；需要节点优先排列时使用 `x-sub-store-nodes-first`。这些是生成器指令，成品中会移除。
 4. 本机 NixOS 运行下文更新服务，或等六小时更新任务；它请求本机 Sub-Store 生成并应用，无需先发布。确认组成员和实际节点选择。
-5. 要分发给订阅 Gist 的客户端，到 Sub-Store「同步」执行 `mihomo-dual.yaml`，或等唯一自动发布端的计划，确认成功后再刷新这些客户端。
+5. 要分发给订阅 Gist 的客户端，到 Sub-Store「同步」分别执行 `mihomo-dual.yaml`（桌面）与 `mihomo-android.yaml`（Android），或等唯一自动发布端的 6 小时计划，确认成功后再刷新对应客户端。注意 Sub-Store 加密备份保存的是文件配置与远程脚本链接（`#noCache`），而两份 `.js` 脚本源码本身由 Secret Gist（Git 历史）单独做版本管理，两者职责分离。
 
 Sub-Store 关闭「合并来源」、关闭缓存，远程文件失败时报错；它会读取最新远程模板，不将备份快照作为网络失败时的发布后备。「远程优先」只是来源排列方式，不是保护 Gist 的开关，不能用它代替模板与成品分离。
 
