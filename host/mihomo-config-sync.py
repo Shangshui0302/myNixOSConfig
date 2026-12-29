@@ -2,6 +2,7 @@
 """Keep a validated full Sub-Store snapshot with private local controller settings."""
 
 import argparse
+import copy
 import errno
 import fcntl
 import json
@@ -21,6 +22,17 @@ import yaml
 
 ROUTING_KEYS = ("proxies", "proxy-groups", "rule-providers", "rules")
 BUILTIN_POLICIES = {"DIRECT", "REJECT", "REJECT-DROP", "PASS", "COMPATIBLE", "GLOBAL"}
+TAILSCALE_GROUP_NAME = "🔗 Tailscale 内网"
+TAILSCALE_DIRECT_NAME = "Tailscale-Direct"
+TAILSCALE_DIRECT_PROXY = {
+    "name": TAILSCALE_DIRECT_NAME,
+    "type": "direct",
+    "interface-name": "tailscale0",
+}
+QUAD100_BARE_RE = re.compile(r"^(?:(?:udp|tcp)://)?100\.100\.100\.100(?::53)?$")
+QUAD100_BOUND_RE = re.compile(
+    r"^(?:(?:udp|tcp)://)?100\.100\.100\.100(?::53)?#" + re.escape(TAILSCALE_DIRECT_NAME) + r"$"
+)
 MAX_BYTES = 10 * 1024 * 1024
 
 
@@ -235,17 +247,92 @@ def fetch_sub_store(url):
     return body
 
 
-def compose(source, secret, controller):
+def _rewrite_quad100_server(value):
+    """Bind bare Quad100 MagicDNS entries to Tailscale-Direct idempotently."""
+    if isinstance(value, str):
+        if QUAD100_BARE_RE.match(value):
+            return f"{value}#{TAILSCALE_DIRECT_NAME}", True
+        if QUAD100_BOUND_RE.match(value):
+            return value, True
+        return value, False
+    if isinstance(value, list):
+        changed_or_used = False
+        updated = []
+        seen = set()
+        for item in value:
+            new_item, used = _rewrite_quad100_server(item)
+            changed_or_used = changed_or_used or used
+            if isinstance(new_item, str):
+                if new_item not in seen:
+                    seen.add(new_item)
+                    updated.append(new_item)
+            else:
+                updated.append(new_item)
+        return (updated, True) if changed_or_used else (value, False)
+    return value, False
+
+
+def apply_nixos_tailscale_overlay(source):
+    """Return a deep-copied NixOS effective config binding Tailscale traffic to tailscale0."""
+    config = copy.deepcopy(source)
+    proxies = config.get("proxies")
+    groups = config.get("proxy-groups")
+    needs_proxy = False
+
+    if isinstance(groups, list):
+        for group in groups:
+            if isinstance(group, dict) and group.get("name") == TAILSCALE_GROUP_NAME:
+                members = group.get("proxies")
+                if isinstance(members, list) and ("DIRECT" in members or TAILSCALE_DIRECT_NAME in members):
+                    rest = [m for m in members if m not in ("DIRECT", TAILSCALE_DIRECT_NAME)]
+                    group["proxies"] = [TAILSCALE_DIRECT_NAME] + list(dict.fromkeys(rest))
+                    needs_proxy = True
+
+    dns = config.get("dns")
+    if isinstance(dns, dict):
+        policy = dns.get("nameserver-policy")
+        if isinstance(policy, dict):
+            for key, target in list(policy.items()):
+                rewritten, used = _rewrite_quad100_server(target)
+                if used:
+                    policy[key] = rewritten
+                    needs_proxy = True
+
+    if needs_proxy:
+        if not isinstance(proxies, list):
+            raise ValueError("proxies must be a list for Tailscale-Direct overlay")
+        if isinstance(groups, list) and any(
+            isinstance(group, dict) and group.get("name") == TAILSCALE_DIRECT_NAME for group in groups
+        ):
+            raise ValueError("Tailscale-Direct conflicts with an existing policy group")
+        existing = [
+            item for item in proxies
+            if isinstance(item, dict) and item.get("name") == TAILSCALE_DIRECT_NAME
+        ]
+        if existing:
+            if len(existing) != 1 or existing[0] != TAILSCALE_DIRECT_PROXY:
+                raise ValueError("Tailscale-Direct conflicts with an existing proxy")
+        else:
+            proxies.append(copy.deepcopy(TAILSCALE_DIRECT_PROXY))
+
+    return config
+
+
+def compose_config(source, secret, controller):
     if not secret:
         raise ValueError("MIHOMO_SECRET is empty")
-    config = dict(source)
+    config = apply_nixos_tailscale_overlay(source)
     # Keep management on the service-owned endpoint even if a shared template
     # contains controller settings intended for a different client.
     for key in ("external-controller-tls", "external-controller-unix", "external-controller-pipe"):
         config.pop(key, None)
     config["external-controller"] = urllib.parse.urlsplit(controller).netloc
     config["secret"] = secret
-    return yaml_bytes(config)
+    return config
+
+
+def compose(source, secret, controller):
+    return yaml_bytes(compose_config(source, secret, controller))
 
 
 def atomic_write(path, data):
@@ -295,7 +382,7 @@ def reload_config(controller, candidate, auth_secret):
         raise RuntimeError("controller did not confirm reload")
 
 
-def verify_running(controller, shared, auth_secret):
+def verify_running(controller, expected_config, auth_secret):
     status, body = api(controller, "GET", "/proxies", auth_secret)
     if status != 200:
         raise RuntimeError("controller proxy inspection failed")
@@ -305,10 +392,10 @@ def verify_running(controller, shared, auth_secret):
         raise RuntimeError("controller proxy inspection was invalid") from exc
     if not isinstance(proxies, dict):
         raise RuntimeError("controller proxy inspection was invalid")
-    expected = {item["name"] for item in shared["proxies"]}
+    expected = {item["name"] for item in expected_config["proxies"]}
     if not expected.issubset(proxies):
         raise RuntimeError("running nodes do not match candidate")
-    expected_groups = group_members(shared["proxies"], shared["proxy-groups"])
+    expected_groups = group_members(expected_config["proxies"], expected_config["proxy-groups"])
     for group_name, expected_members in expected_groups.items():
         running_group = proxies.get(group_name)
         if not isinstance(running_group, dict) or not isinstance(running_group.get("all"), list):
@@ -349,7 +436,9 @@ def main():
             else:
                 shared = source_config(fetch_sub_store(args.sub_store_url))
             shared_data = yaml_bytes(shared)
-            candidate = compose(shared, os.environ["MIHOMO_SECRET"], args.controller)
+            candidate_config = compose_config(shared, os.environ["MIHOMO_SECRET"], args.controller)
+            candidate = yaml_bytes(candidate_config)
+            effective = source_config(candidate)
         except Exception:
             if args.mode == "seed" and previous is not None:
                 print("Mihomo seed retained existing active config after source failure", file=sys.stderr)
@@ -376,7 +465,7 @@ def main():
         if previous is None:
             raise RuntimeError("running config is absent; seed first")
         old_secret = read_yaml(previous)["secret"]
-        new_secret = read_yaml(candidate)["secret"]
+        new_secret = candidate_config["secret"]
         rejected_without_apply = False
         try:
             try:
@@ -385,7 +474,7 @@ def main():
                 if exc.code in (400, 401, 403):
                     rejected_without_apply = True
                 raise
-            verify_running(args.controller, shared, new_secret)
+            verify_running(args.controller, effective, new_secret)
             atomic_write(shared_path, shared_data)
             atomic_write(active_path, candidate)
         except Exception:

@@ -1,8 +1,10 @@
 """Isolated full-source and lifecycle checks; no real subscriptions, controller or secrets."""
 
 from contextlib import contextmanager, redirect_stdout
+import copy
 import importlib.util
 import io
+import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import os
 from pathlib import Path
@@ -301,6 +303,182 @@ class StateTests(unittest.TestCase):
             self.assertEqual(error.exception.code, 2)
             self.assertIn("update requires --sub-store-url", stderr.getvalue())
             source.assert_not_called()
+        self.assertEqual((self.state / "active.yaml").read_bytes(), self.active)
+        self.assertEqual((self.state / "shared-lastgood.yaml").read_bytes(), self.shared)
+
+
+def tailscale_shared_fixture(name="synthetic-node"):
+    fixture = shared_fixture(name)
+    fixture["dns"]["direct-nameserver-follow-policy"] = True
+    fixture["dns"]["fake-ip-filter"] = ["+.tailscale.com", "+.tailscale.io", "+.anaconda-cichlid.ts.net"]
+    fixture["dns"]["nameserver-policy"] = {
+        "+.lan": "system",
+        "+.anaconda-cichlid.ts.net": "100.100.100.100",
+        "+.other.ts.net": ["udp://100.100.100.100:53", "udp://100.100.100.100:53#Tailscale-Direct", "ts://Tailscale"],
+        "+.custom.ts.net": "100.100.100.100#Custom-Dialer",
+    }
+    fixture["proxies"].append({"name": "Tailscale", "type": "tailscale", "udp": True, "accept-routes": False})
+    fixture["proxy-groups"].append({
+        "name": sync.TAILSCALE_GROUP_NAME,
+        "type": "select",
+        "proxies": ["DIRECT", "Tailscale"],
+    })
+    fixture["rules"] = [
+        f"DOMAIN-SUFFIX,anaconda-cichlid.ts.net,{sync.TAILSCALE_GROUP_NAME}",
+        f"IP-CIDR,100.64.0.0/10,{sync.TAILSCALE_GROUP_NAME},no-resolve",
+        "MATCH,Select",
+    ]
+    return fixture
+
+
+class NixOSTailscaleOverlayTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.state = self.root / "state"
+        self.state.mkdir()
+        self.controller = "http://127.0.0.1:9090"
+        self.shared = sync.yaml_bytes(shared_fixture())
+        self.active = sync.compose(shared_fixture(), "old-synthetic-secret", self.controller)
+        (self.state / "shared-lastgood.yaml").write_bytes(self.shared)
+        (self.state / "active.yaml").write_bytes(self.active)
+
+    def invoke(self, mode, extra=()):
+        argv = ["mihomo-config-sync", mode,
+                "--state-dir", str(self.state), "--mihomo", "unused-core", *extra]
+        with patch("sys.argv", argv), patch.dict(os.environ, {"MIHOMO_SECRET": "new-synthetic-secret"}), redirect_stdout(io.StringIO()):
+            sync.main()
+
+    def test_overlay_deep_copies_and_is_idempotent(self):
+        source = tailscale_shared_fixture()
+        snapshot = copy.deepcopy(source)
+        # Put DIRECT second to verify Tailscale-Direct is promoted to index 0.
+        source["proxy-groups"][1]["proxies"] = ["Tailscale", "DIRECT"]
+        snapshot["proxy-groups"][1]["proxies"] = ["Tailscale", "DIRECT"]
+
+        effective = sync.compose_config(source, "new-synthetic-secret", self.controller)
+        # Original shared dict (including nested objects) must never be mutated.
+        self.assertEqual(source, snapshot)
+        self.assertIn(sync.TAILSCALE_DIRECT_PROXY, effective["proxies"])
+        self.assertEqual(
+            [p for p in effective["proxies"] if p["name"] == sync.TAILSCALE_DIRECT_NAME],
+            [sync.TAILSCALE_DIRECT_PROXY],
+        )
+        ts_group = next(g for g in effective["proxy-groups"] if g["name"] == sync.TAILSCALE_GROUP_NAME)
+        self.assertEqual(ts_group["proxies"], [sync.TAILSCALE_DIRECT_NAME, "Tailscale"])
+        policy = effective["dns"]["nameserver-policy"]
+        self.assertEqual(policy["+.lan"], "system")
+        self.assertEqual(policy["+.anaconda-cichlid.ts.net"], "100.100.100.100#Tailscale-Direct")
+        self.assertEqual(policy["+.other.ts.net"], ["udp://100.100.100.100:53#Tailscale-Direct", "ts://Tailscale"])
+        self.assertEqual(policy["+.custom.ts.net"], "100.100.100.100#Custom-Dialer")
+
+        # Strict idempotency when composed a second time.
+        recomposed = sync.compose_config(effective, "new-synthetic-secret", self.controller)
+        self.assertEqual(recomposed, effective)
+
+    def test_overlay_rejects_name_collisions_without_touching_snapshots(self):
+        proxy_collision = tailscale_shared_fixture()
+        proxy_collision["proxies"].append({
+            "name": sync.TAILSCALE_DIRECT_NAME,
+            "type": "direct",
+            "interface-name": "eth0",
+        })
+        group_collision = tailscale_shared_fixture()
+        group_collision["proxy-groups"].append({
+            "name": sync.TAILSCALE_DIRECT_NAME,
+            "type": "select",
+            "proxies": ["DIRECT"],
+        })
+        for label, remote in [("proxy", proxy_collision), ("group", group_collision)]:
+            with self.subTest(collision=label), patch.object(
+                sync, "fetch_sub_store", return_value=sync.yaml_bytes(remote)
+            ), patch.object(sync, "reload_config") as reload:
+                with self.assertRaisesRegex(ValueError, "conflicts"):
+                    self.invoke("update", ["--sub-store-url", "unused"])
+                reload.assert_not_called()
+            self.assertEqual((self.state / "active.yaml").read_bytes(), self.active)
+            self.assertEqual((self.state / "shared-lastgood.yaml").read_bytes(), self.shared)
+
+    def test_update_verifies_effective_running_config_and_preserves_shared_snapshot(self):
+        remote = tailscale_shared_fixture("fresh-node")
+
+        def fake_api(controller, method, endpoint, secret, payload=None):
+            if method == "PUT" and endpoint == "/configs?force=true":
+                return 204, b""
+            if method == "GET" and endpoint == "/proxies":
+                # Controller exposes the effective config (with Tailscale-Direct, not DIRECT in group).
+                return 200, json.dumps({
+                    "proxies": {
+                        "fresh-node": {"type": "Shadowsocks"},
+                        "Tailscale": {"type": "Tailscale"},
+                        sync.TAILSCALE_DIRECT_NAME: {"type": "Direct"},
+                        "Select": {"all": ["fresh-node", "DIRECT"]},
+                        sync.TAILSCALE_GROUP_NAME: {"all": [sync.TAILSCALE_DIRECT_NAME, "Tailscale"]},
+                    }
+                }).encode("utf-8")
+            raise AssertionError(f"unexpected api call: {method} {endpoint}")
+
+        with patch.object(sync, "fetch_sub_store", return_value=sync.yaml_bytes(remote)), \
+             patch.object(sync, "validate") as validate, \
+             patch.object(sync, "api", side_effect=fake_api):
+            self.invoke("update", ["--sub-store-url", "unused"])
+            validate.assert_called_once()
+
+        # shared-lastgood.yaml keeps the original shared source unmodified.
+        saved_shared = sync.read_yaml((self.state / "shared-lastgood.yaml").read_bytes())
+        self.assertEqual(saved_shared, remote)
+        self.assertNotIn(sync.TAILSCALE_DIRECT_NAME, [p["name"] for p in saved_shared["proxies"]])
+
+        # active.yaml holds the NixOS effective config.
+        saved_active = sync.read_yaml((self.state / "active.yaml").read_bytes())
+        self.assertIn(sync.TAILSCALE_DIRECT_PROXY, saved_active["proxies"])
+        self.assertEqual(
+            saved_active["dns"]["nameserver-policy"]["+.anaconda-cichlid.ts.net"],
+            "100.100.100.100#Tailscale-Direct",
+        )
+
+        # Re-seeding from shared-lastgood.yaml must produce identical active.yaml (no rewrite).
+        with patch.object(sync, "fetch_sub_store") as fetch, patch.object(sync, "validate") as validate:
+            self.invoke("seed")
+            fetch.assert_not_called()
+            validate.assert_not_called()
+
+    def test_verify_running_mismatch_against_unoverlaid_group_triggers_rollback(self):
+        remote = tailscale_shared_fixture("fresh-node")
+        reloads = []
+
+        def fake_api(controller, method, endpoint, secret, payload=None):
+            if method == "PUT" and endpoint == "/configs?force=true":
+                reloads.append(payload["payload"])
+                return 204, b""
+            if method == "GET" and endpoint == "/proxies":
+                if len(reloads) == 1:
+                    # Simulate a controller still serving unmodified DIRECT group -> must fail verify_running.
+                    return 200, json.dumps({
+                        "proxies": {
+                            "fresh-node": {"type": "Shadowsocks"},
+                            "Tailscale": {"type": "Tailscale"},
+                            "Select": {"all": ["fresh-node", "DIRECT"]},
+                            sync.TAILSCALE_GROUP_NAME: {"all": ["DIRECT", "Tailscale"]},
+                        }
+                    }).encode("utf-8")
+                # Rollback verification matches original self.active fixture.
+                return 200, json.dumps({
+                    "proxies": {
+                        "synthetic-node": {"type": "Shadowsocks"},
+                        "Select": {"all": ["synthetic-node", "DIRECT"]},
+                    }
+                }).encode("utf-8")
+            raise AssertionError(f"unexpected api call: {method} {endpoint}")
+
+        with patch.object(sync, "fetch_sub_store", return_value=sync.yaml_bytes(remote)), \
+             patch.object(sync, "validate"), \
+             patch.object(sync, "api", side_effect=fake_api):
+            with self.assertRaisesRegex(RuntimeError, "running nodes do not match candidate"):
+                self.invoke("update", ["--sub-store-url", "unused"])
+        self.assertEqual(len(reloads), 2)
+        self.assertEqual(reloads[1].encode("utf-8"), self.active)
         self.assertEqual((self.state / "active.yaml").read_bytes(), self.active)
         self.assertEqual((self.state / "shared-lastgood.yaml").read_bytes(), self.shared)
 

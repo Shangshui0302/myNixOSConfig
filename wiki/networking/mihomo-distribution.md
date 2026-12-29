@@ -2,26 +2,32 @@
 title: Mihomo 配置修改与分发
 category: networking
 tags: [mihomo, sub-store, gist, sops, backup]
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # Mihomo 配置修改与分发
 
-日常规则、策略组、DNS 与 TUN 只在 Secret Gist 的 `mihomo-template.yaml` 修改。各实例的 Sub-Store 读取同一模板和两家最新节点生成成品；本机 NixOS 直接消费本机生成结果，订阅 Gist 的 Windows 和 Android 客户端消费已发布的 `mihomo-dual.yaml`。本机更新触发生成但不上传；Gist 发布与其他客户端刷新仍是两步。
+日常规则、策略组、DNS 与 TUN 只在 Secret Gist 的 `mihomo-template.yaml` 修改。各实例的 Sub-Store 读取同一模板和两家最新节点生成成品；本机 NixOS 直接消费本机生成结果并注入 `tailscale0` 直连覆写，Windows 客户端消费 `mihomo-dual.yaml`，Android 客户端消费独立的 `mihomo-android.yaml`。本机更新触发生成但不上传；Gist 发布与其他客户端刷新仍是两步。
 
 ## 哪一份负责什么
 
 | 位置 | 内容与维护入口 |
 | --- | --- |
-| Secret Gist：`mihomo-template.yaml` | 人工维护的完整公共配置，包括 TUN、DNS、端口、规则、策略组及生成指令；保留注释、分段及内置 Tailscale 节点；机场节点由生成器追加 |
+| Secret Gist：`mihomo-template.yaml`、`dual-provider-mihomo.js`、`android-magicdns.js` | 人工维护的公共配置与 Sub-Store 生成脚本：模板含 TUN、DNS、端口、规则、策略组、内置 Tailscale 节点及生成指令；两个脚本分别负责双机场节点组装与 Android MagicDNS 改写 |
 | Sub-Store 原始订阅：`IKUUU`、`PPVPN` | 两家机场订阅地址；URL 变化时在这里修改，不写入模板或仓库 |
-| Sub-Store 文件：「双机场」（`dual-provider-mihomo`） | 唯一正式 Mihomo 配置，远程来源读取上述模板，脚本操作 `main(config)` 负责获取节点和填充组成员 |
-| Sub-Store 同步：`mihomo-dual.yaml` | 生成并上传 Gist 成品；本机保留手动发布，订阅 Gist 的客户端使用不固定 revision 的 raw HTTPS 地址 |
-| NixOS：`host/base/mihomo.nix`、`host/mihomo-config-sync.py` | 服务和更新逻辑，仅注入回环控制端及本机密钥；修改实现后需要正常 rebuild |
+| Sub-Store 文件：「双机场」（`dual-provider-mihomo`） | 桌面端正式 Mihomo 配置，远程来源读取上述模板，脚本操作引用 Gist 的 `dual-provider-mihomo.js`（`main(config)`）负责获取节点和填充组成员 |
+| Sub-Store 文件：Android 副本（`dual-provider-mihomo` + `android-magicdns.js`） | 复制 `dual-provider-mihomo` 后追加第二个 Script Operator（引用 Gist 的 `android-magicdns.js`），将 MagicDNS 裸 `100.100.100.100` 改写为 `ts://Tailscale` 并将 `Tailscale` 置于「🔗 Tailscale 内网」首位，仅供 Android 使用 |
+| Sub-Store 同步：`mihomo-dual.yaml` / `mihomo-android.yaml` | 分别生成并上传桌面端与 Android 端 Gist 成品；本机保留手动发布，订阅 Gist 的客户端使用不固定 revision 的 raw HTTPS 地址 |
+| NixOS：`host/base/mihomo.nix`、`host/mihomo-config-sync.py` | 服务和更新逻辑：除注入回环控制端与本机密钥外，对共享配置做深拷贝并注入绑定 `tailscale0` 的 `Tailscale-Direct` 覆写；修改实现后需要正常 rebuild |
 | NixOS：`host/base/sub-store.nix` | 本机 Sub-Store 服务；恢复数据后可手动发布，也可作为自动发布端 |
 | 设备本地策略选择 | 具体节点选择各设备分别保存，不作为共享模板的当前选择上传 |
 
-三端共用同一份 `mihomo-dual.yaml`，不再生成手机专用成品。「Tailscale 内网」组默认选 `DIRECT`：Windows/NixOS 保持该选择，使用系统 Tailscale；手机改选 `Tailscale`，使用 Mihomo 内置出站。各端通过 `profile.store-selected` 保存选择，不按 User-Agent 或系统类型自动分流。Tailscale 网段规则放在私有地址规则前，内置节点不加入普通机场策略组。
+桌面端（Windows/NixOS）与 Android 仍由同一份 `mihomo-template.yaml` 派生，但 MagicDNS 上游按端隔离，避免互相污染：
+
+- **共享模板（`mihomo-template.yaml`）**：保留 `direct-nameserver-follow-policy: true`、`fake-ip-filter` 中的 Tailnet 域名、`nameserver-policy` 的 `100.100.100.100` 以及位于私有/CGNAT 规则之前的 `DOMAIN-SUFFIX` 规则。
+- **NixOS**：因 `tun.auto-detect-interface: true` 会让 `DIRECT` 绑定物理网卡绕开 Tailscale `table 52`，`host/mihomo-config-sync.py` 在合成有效配置时做深拷贝，注入 `Tailscale-Direct`（`type: direct`、`interface-name: tailscale0`）、在「🔗 Tailscale 内网」首位替代 `DIRECT` 并将裸 `100.100.100.100` 改写为 `100.100.100.100#Tailscale-Direct`，同时保持 `shared-lastgood.yaml` 为未改写的共享快照。
+- **Windows**：消费 `mihomo-dual.yaml`，沿用共享模板的 `100.100.100.100` 与系统 Tailscale（`DIRECT`）；不运行内置 `tsnet`。
+- **Android**：因 Mihomo 内置 `type: tailscale`（`tsnet`）的普通 UDP 不经过 Quad100 拦截，且 `ts://Tailscale` 会无视策略组强行启动独立 `tsnet` 实例而不能放入桌面共享配置，Android 端通过独立成品 `mihomo-android.yaml`（追加 `android-magicdns.js`）改走 `ts://Tailscale`。
 
 生成脚本需要保留模板中的固定节点，并仅用机场节点填充 `x-sub-store-source` 策略组；Windows 与 NixOS 的 Sub-Store 均已同步该逻辑。手机使用 Clash Meta 时关闭“绕过私有网络”，首次连接电脑后从日志中的链接登录；内置出站主要用于手机主动访问电脑。
 
@@ -35,11 +41,12 @@ flowchart TD
   I[IKUUU 原始订阅] --> S
   P[PPVPN 原始订阅] --> S
   S --> V[获取最新节点、填充成员、结构检查]
-  V -->|手动或唯一发布端计划| O[Secret Gist: mihomo-dual.yaml]
+  V -->|桌面端同步| O[Secret Gist: mihomo-dual.yaml]
+  V -->|Android 副本追加 android-magicdns.js| OA[Secret Gist: mihomo-android.yaml]
   O --> W[Windows Clash Party]
-  O --> A[Android Clash Meta]
+  OA --> A[Android Clash Meta]
   V -->|本机回环生成接口| N[NixOS 更新服务]
-  L[NixOS 控制端与 SOPS 密钥] --> N
+  L[NixOS 控制端、SOPS 密钥与 tailscale0 覆写] --> N
   N --> C[Mihomo 校验、热加载、核对与快照]
 ```
 
@@ -81,9 +88,9 @@ Sub-Store 关闭「合并来源」、关闭缓存，远程文件失败时报错�
 
 | 客户端 | 日常更新 | 立即更新 |
 | --- | --- | --- |
-| Windows Clash Party | 「双机场」使用 Gist 成品 URL，自动更新设为 360 分钟 | 点该订阅的更新；新导入或直接改持久化元数据后重开客户端以登记计划 |
-| Android Clash Meta | 配置 → `+` → 从 URL 导入同一成品，名称「双机场」，更新间隔 6 小时 | 手动更新并选中配置；AnyTLS 节点要求内核支持该协议 |
-| NixOS | `mihomo-config-update.timer` 请求本机 Sub-Store 生成，校验后热加载 | 运行下面的更新服务命令，不必先上传 Gist |
+| Windows Clash Party | 「双机场」使用 Gist 成品 `mihomo-dual.yaml` URL，自动更新设为 360 分钟 | 点该订阅的更新；新导入或直接改持久化元数据后重开客户端以登记计划 |
+| Android Clash Meta | 配置 → `+` → 从 URL 导入独立成品 `mihomo-android.yaml`，名称「双机场」，更新间隔 6 小时 | 手动更新并选中配置；AnyTLS 节点要求内核支持该协议 |
+| NixOS | `mihomo-config-update.timer` 请求本机 Sub-Store 生成，叠加 `tailscale0` 覆写并校验后热加载 | 运行下面的更新服务命令，不必先上传 Gist |
 
 ```bash
 sudo systemctl start mihomo-config-update.service
@@ -91,21 +98,21 @@ systemctl status mihomo.service mihomo-config-update.service mihomo-config-updat
 journalctl -u mihomo-config-update.service -n 30 --no-pager
 ```
 
-订阅 Gist 的客户端取成品 `mihomo-dual.yaml` 的 raw 链接，不能使用模板链接、GitHub 编辑页或另一台电脑的 `127.0.0.1` 地址。本机更新器则直连自己的 `127.0.0.1:3001/backend/api/file/dual-provider-mihomo?noCache=true`。不要将固定 revision 的 raw 地址用于长期更新。Secret Gist 是持链接可读的分发方式；原始订阅 URL、写入 Token、age 私钥和明文完整配置不提交到本仓库。
+订阅 Gist 的客户端分别取成品 `mihomo-dual.yaml`（桌面）或 `mihomo-android.yaml`（Android）的 raw 链接，不能使用模板链接、GitHub 编辑页或另一台电脑的 `127.0.0.1` 地址。本机更新器则直连自己的 `127.0.0.1:3001/backend/api/file/dual-provider-mihomo?noCache=true`。不要将固定 revision 的 raw 地址用于长期更新。Secret Gist 是持链接可读的分发方式；原始订阅 URL、写入 Token、age 私钥和明文完整配置不提交到本仓库。
 
 ## NixOS 服务与配置文件
 
 | 单元 / 文件 | 职责 |
 | --- | --- |
 | `mihomo.service` | 常驻核心；系统级单元，通过动态用户 `mihomo` 和网络能力运行 TUN |
-| `mihomo-config-seed.service` | 核心启动前，使用最后有效完整快照或 SOPS bootstrap；注入控制端和密钥、校验启动配置后退出，不联网获取 |
-| `mihomo-config-update.service` | 请求本机 Sub-Store 生成完整配置，仅覆盖本机控制端及密钥，内核校验、热加载并核对成员，成功后更新快照 |
+| `mihomo-config-seed.service` | 核心启动前，使用最后有效完整快照或 SOPS bootstrap；应用本机 `tailscale0` 覆写、注入控制端和密钥、校验启动配置后退出，不联网获取 |
+| `mihomo-config-update.service` | 请求本机 Sub-Store 生成完整配置，应用本机 `tailscale0` 覆写并覆盖本机控制端及密钥，内核校验、热加载并按有效配置核对成员，成功后更新快照 |
 | `mihomo-config-update.timer` | 开机后 15 分钟首次触发，随后按距上次启动更新任务 6 小时触发；不为更新唤醒休眠笔记本 |
 | `host/base/mihomo.nix` | 上述单元的声明、依赖和命令参数；配置交付沿用 NixOS 原生 Mihomo 模块 |
-| `host/mihomo-config-sync.py` | 同一 Python 程序的 `seed` / `update` 模式；校验不依赖组名或节点前缀 |
+| `host/mihomo-config-sync.py` | 同一 Python 程序的 `seed` / `update` 模式；深拷贝生成含 `Tailscale-Direct` 的有效配置，校验不依赖普通机场组名或节点前缀 |
 | `host/base/sops.nix`、`.sops.yaml` | SOPS 机密来源、接收者规则及 root-only 权限 |
 | `host/secrets/mihomo-gist.yaml` | 沿用密文内的 bootstrap，沿用 SSH host key 作为解密依据；旧 Gist URL 不部署 |
-| `/var/lib/mihomo-config/` | systemd 管理的 root 私有运行状态；`shared-lastgood.yaml` 保存完整生成配置，`active.yaml` 是注入本机控制端和密钥后的启动配置 |
+| `/var/lib/mihomo-config/` | systemd 管理的 root 私有运行状态；`shared-lastgood.yaml` 保留未改写的完整共享生成配置，`active.yaml` 是叠加 `Tailscale-Direct`、本机控制端和密钥后的启动配置 |
 | `/var/lib/sub-store/` | systemd 管理的 Sub-Store 私有数据库；包含订阅、脚本及发布/备份设置 |
 
 seed 与 update 都是 root 执行的 oneshot，平时没有更新脚本常驻；Mihomo 核心不以 root 常驻。系统级管理用于全机 TUN、登录前代理和系统级 SOPS；核心通过 systemd credential 接收有效配置，不直接读取原始 SOPS 文件。共享配置不应携带本机密钥；更新器固定回环控制端，并移除共享来源中的额外 TLS、Unix socket 和 named pipe 控制入口。
