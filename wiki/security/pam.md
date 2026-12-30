@@ -2,7 +2,7 @@
 title: PAM — 可插拔认证模块
 category: 安全
 tags: [pam, authentication, security, login, sudo, keyring]
-updated: 2026-11-13
+updated: 2026-12-30
 ---
 # PAM — 可插拔认证模块
 
@@ -63,6 +63,8 @@ PAM 的核心思想是**分离策略和机制**：
 主桌面会话还为 `polkit-1` 服务接入 Howdy。图形授权请求可先尝试人脸识别；`sufficient` 成功时认证通过，失败则继续到密码模块。此项位于 `host/de/sessions.nix`。桌面认证提示由会话级 KDE 官方代理 `polkit-kde-agent-1` 显示，见[系统服务](../services.md#权限与安全)和 [Hyprland](../desktop/hyprland.md)。
 
 `host/base/services.nix` 开启 Howdy 的 `core.detection_notice`，通过 PAM 文本消息提示正在识别人脸；该全局设置也会让 sudo 等终端认证显示提示。KDE 代理通过 PolkitQt/libpolkit-agent 处理 PAM 会话与转义消息；密码回退仍由原有 PAM 链决定。
+
+在远程登录与全局回退策略上，`host/base/services.nix` 将 `security.pam.howdy.control` 设为 `"sufficient"`（本地人脸识别失败自动回退到密码），并显式设置 `security.pam.services.sshd.howdy.enable = false` 仅对 `sshd` 禁用 Howdy，避免手机或异地 SSH 接入时阻塞在本地红外摄像头识别上。此设置**不会关闭 PAM，也不会让 SSH 免认证**；SSH 入站仍按原有公钥与密码认证策略校验。
 
 `host/de/sessions.nix` 为 polkit 的认证辅助服务放行 Howdy 使用的红外摄像头，解决 polkit 127 私有设备目录导致的摄像头不可见问题。设备路径统一引用 `services.howdy.settings.video.device_path`，保留严格设备白名单与其余保护。
 
