@@ -105,6 +105,7 @@
         darkman-icon = pkgs.callPackage ./local-deriv/darkman-icon.nix { };
         # Upstream defaults; host/base/input-method.nix selects this host's options.
         fcitx5-wetypex = inputs.wetypex.packages.${system}.fcitx5-wetypex;
+        wps-guarded = pkgs.callPackage ./local-deriv/wps-guarded.nix { };
         zotero-bin = pkgs.callPackage ./local-deriv/zotero-bin.nix { };
         digup = pkgs.callPackage ./local-deriv/digup.nix { };
         dsh-x = pkgs.callPackage ./local-deriv/dsh-x.nix { };

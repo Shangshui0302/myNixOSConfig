@@ -37,6 +37,7 @@ updated: 2026-12-24
 - 文本 / 脚本 / 配置文件（含 `text/plain`、`text/markdown`、`text/x-shellscript`、`application/x-shellscript`、`application/json` 等）：`nvim.desktop`
 - 音视频（`audio/*`、`video/*` 常见格式）：`mpv.desktop`
 - 网页（`text/html`、`http`/`https`）：`google-chrome.desktop`
+- Word、PowerPoint、Excel（doc/docx、ppt/pptx、xls/xlsx）默认用 ONLYOFFICE。WPS 仅保留手动启动入口，不注册文件类型或打开方式。排查时用 `gio info -a standard::content-type 文件路径` 查看实际类型，再用 `gio mime 类型` 查询默认应用。
 - 文档（PDF/DjVu）：`org.gnome.Papers.desktop`
 - 电子书（EPUB/MOBI/AZW3/FB2）：`com.github.johnfactotum.Foliate.desktop`
 

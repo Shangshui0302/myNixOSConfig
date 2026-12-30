@@ -22,7 +22,13 @@ updated: 2026-12-29
 
 办公套件保留 LibreOffice 作为主力，ONLYOFFICE 与 WPS 作为候选替代品并存试用。
 
-**默认打开方式**（2026-12-28）：办公文档（docx/xlsx/pptx/doc/xls/ppt/ODF/RTF）声明式默认用 **ONLYOFFICE** 打开，在系统级 `host/base/desktop.nix` 的 `xdg.mime.defaultApplications` 中配置（生成 `/etc/xdg/mimeapps.list`）。项目既有架构刻意**不用** HM 的 `xdg.mimeApps` 整份接管 `mimeapps.list`（避免锁成只读），办公关联跟随该系统级配置。此前因未设置明确默认，WPS 注册大量 MimeType 后各文件管理器兜底逻辑不一致（Strata 误选 WPS），现已统一。
+**默认打开方式**（2026-12-28）：办公文档（docx/xlsx/pptx/doc/xls/ppt/ODF/RTF）声明式默认用 **ONLYOFFICE** 打开，在系统级 `host/base/desktop.nix` 的 `xdg.mime.defaultApplications` 中配置（生成 `/etc/xdg/mimeapps.list`）。项目既有架构刻意**不用** HM 的 `xdg.mimeApps` 整份接管 `mimeapps.list`（避免锁成只读），办公关联跟随该系统级配置。WPS 的 `custom-wps-office.xml` 会为同一扩展名注册与标准类型同权重的私有 MIME 类型，导致 Strata 可能绕过标准关联。
+
+`local-deriv/wps-guarded.nix` 用 `symlinkJoin` 复用原包，仅从包装层移除该 XML 和所有启动器的 `MimeType` 声明（含 PDF 和 WPS 专有格式）。可用 `nix build .#wps-guarded` 单独构建。菜单和命令行都经 Bubblewrap 启动，对 XDG 配置中的 `mimeapps.list`（缺失时创建空文件）、数据目录中的 `mime/` 和 `applications/` 做只读绑定。普通文档仍可写。仅限制这些路径的直接写入，未隔离网络或会话总线。直接运行原包、已启动的旧进程不受限制。
+
+Hyprland 开启 `force_zero_scaling`，WPS 试用 `WPS_FORCED_DPI=120`，niri 和 Plasma 保持原设置。完全退出 WPS 后可用 `WPS_FORCED_DPI=144 wps` 试调，实机确认菜单和工具栏大小。恢复原始行为可移除包装脚本内设置 DPI 的条件块。
+
+Home Manager 仅将内容与已核对的 24 条 WPS 规则完全一致的 `~/.local/share/mime/packages/Override.xml` 移到 `~/.local/share/mime/Override.xml.wps-backup` 并刷新缓存。恢复时需先停用该迁移，再将备份移回原位并运行 `update-mime-database ~/.local/share/mime`。
 
 ## ONLYOFFICE 已知问题与处理
 

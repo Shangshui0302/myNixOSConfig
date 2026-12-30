@@ -173,6 +173,7 @@ sudo nixos-rebuild switch --flake .
 | Agent Reach | `nix build .#agent-reach` | 固定上游 1.6.2 提交（`3bf3f00`）的 Python 应用，使用方式见 [Agent Reach 与 OpenCLI](agent-reach.md) |
 | OpenCLI | `nix build .#opencli` | 使用上游 npm lock 的 2.1.0 包，不在构建时执行用户目录迁移与补全安装 |
 | mcporter | `nix build .#mcporter` | 固定 0.18.0（pnpm 构建），接管 nixpkgs 长期滞后的 `0.15.0`；见 [Agent Reach 与 OpenCLI](agent-reach.md) |
+| WPS 中国版 | `nix build .#wps-guarded` | `symlinkJoin` 复用 `wpsoffice-cn`，过滤 MIME 注册，Bubblewrap 保护文件关联，见[办公软件套件](../productivity/office.md) |
 | Zotero | `nix build .#zotero-bin` | 固定官方 Linux 10.0.11 二进制包，`autoPatchelfHook` + `patchelfUnstable` + `wrapGAppsHook3` 重打包，避开上游因 unfree/EOL 运行时缺少缓存导致的本机编译；见 [办公软件套件](../productivity/office.md#zotero-文献管理) |
 | DigUp | `nix build .#digup` | 固定官方 Linux 0.7.0-beta.3 `.deb`，修正动态库路径并保留 Vulkan 后端；见 [DigUp 本地搜索](../productivity/digup.md) |
 | DSH-X | `nix build .#dsh-x` | 固定 0.3.0 AppImage，解包并适配 Nix 动态库及 tar 路径，见 [DSH-X](dsh-x.md) |

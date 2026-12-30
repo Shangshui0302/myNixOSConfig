@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   # ONLYOFFICE 修复（2026-12-28）：
@@ -42,10 +42,23 @@ let
   );
 in
 {
+  # 仅迁移已核对的 24 条 WPS 私有类型，保留备份，跳过用户修改过的文件。
+  home.activation.retireWpsMimeOverride = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    (
+      mimeDir="$HOME/.local/share/mime"
+      override="$mimeDir/packages/Override.xml"
+      if [[ -f "$override" && ! -L "$override" ]] &&
+         [[ "$(sha256sum < "$override")" == "cabe3e2d011593dacb663f1ae9bdc72fe00ac4e24dbf5f5c2a0109beb8ce8f4d "* ]]; then
+        run mv --backup=numbered "$override" "$mimeDir/Override.xml.wps-backup"
+        run ${pkgs.shared-mime-info}/bin/update-mime-database "$mimeDir"
+      fi
+    )
+  '';
+
   home.packages = with pkgs; [
     libreoffice-stable
     onlyoffice-customized
-    wpsoffice-cn
+    (pkgs.callPackage ../../local-deriv/wps-guarded.nix { })
     obsidian
     typora
     kdePackages.ghostwriter

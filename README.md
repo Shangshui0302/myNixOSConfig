@@ -23,7 +23,7 @@ Noctalia 启动器保留该 PATH，供桌面应用继承。路径修改需应用
 | Shell | fish、bash/ble.sh、Starship、zellij |
 | 终端 | Foot，由 Home Manager 管理，半透明背景与合成器模糊 |
 | 音频 | PipeWire（PulseAudio/ALSA）；JACK 程序按需通过 `pw-jack` 启动 |
-| Word、PowerPoint、Excel 默认打开 | ONLYOFFICE（WPS 仅手动启动，不注册文件关联） |
+| Word、PowerPoint、Excel 默认打开 | ONLYOFFICE（WPS 手动启动，Bubblewrap 保护文件关联，Hyprland 下试用 120 DPI） |
 | 文件夹默认打开 | 主桌面 Strata；NextKDE 变体 Dolphin |
 | AI 工具 | Codex、Pi、Antigravity CLI/Agents、Paseo、Agent Reach、OpenCLI、mcporter、DSH-X、Mnemon；Token Monitor 宿主 Nix 包 |
 | 电子书与资料 | Papers（PDF）、Foliate（电子书）、Zotero 文献管理；[DigUp](wiki/productivity/digup.md) 本地语义文件搜索（主桌面 `Super+Shift+Space`） |
