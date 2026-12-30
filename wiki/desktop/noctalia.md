@@ -125,7 +125,7 @@ profile 提供，保留手机操作功能；从菜单启动的 Paseo 等应用�
 
 - **插件来源**：个人 `Shangshui0302/community-plugins` fork 排在 official、community 之前，与界面覆盖中的顺序一致。
 - **GitHub Kanban**：通知已读状态采用 `synced`，仓库使用网格布局。
-- **Token Monitor**：使用本机 `127.0.0.1:17321`，每 60 秒刷新；凭据文件仅引用容器目录路径，内容不进入 Nix。
+- **Token Monitor**：默认指向本机 `127.0.0.1:17321`，每 60 秒刷新；凭据文件引用宿主 `~/.config/Token Monitor/credentials.json`，内容不进入 Nix。
 - **配置同步**：界面覆盖位于 `~/.local/state/noctalia/settings.toml`，优先于 Nix 生成的 `~/.config/noctalia/config.toml`。2026-11-25 已将非敏感运行态覆盖（`dock.pinned`、`shell.launcher.pinned`、`token-monitor` 顶栏显示项、`widget.workspaces.monitors = [ "*" ]`）同步到 `home/de/noctalia.nix`，并清理了本机 `settings.toml` 中停用插件（GitHub Activity、Obsidian、Git Companion）的残留节及 `bar.main.center` 中的 `status_3`。Mihomo 密钥、当前主题模式和壁纸状态不纳入 Nix 同步。
 
 ## Dock

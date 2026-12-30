@@ -426,7 +426,7 @@ in
           panel_placement = "floating";
           auto_discover_credentials = true;
           auto_refresh = true;
-          credentials_file = "/home/lishangshui/distrobox/arch/.config/Token Monitor/credentials.json";
+          credentials_file = "/home/lishangshui/.config/Token Monitor/credentials.json";
           hub_url = "http://127.0.0.1:17321";
           refresh_interval_seconds = 60;
         };
